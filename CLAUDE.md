@@ -13,10 +13,9 @@ Slash-command skills live in `.claude/skills/`; each `SKILL.md` carries its own
 ## MCP Servers
 - **GitHub MCP** — Repository access for file browsing (read-only)
 - **Launchpad Bridge MCP** — Custom MCP server wrapping launchpadlib
-  - 8 tools: auth check, profile, karma, teams, translation groups, top contributors, search, progress
-  - Setup: `python ~/.claude/mcp-servers/launchpad-bridge/setup_auth.py`
+  - 7 tools: profile, karma, teams, translation groups, top contributors, search, progress
   - Source: `.claude/mcp-servers/launchpad-bridge/server.py`
-  - Anonymous read access works without setup
+  - Uses anonymous Launchpad access (no authentication required)
 
 ## Subagent Architecture
 - `translate-batch` — Gemini batch translator (`.claude/agents/translate-batch.md`)

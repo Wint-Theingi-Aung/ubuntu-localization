@@ -159,8 +159,7 @@ that file are **project-relative** (no personal home-directory paths). Servers:
 - **launchpad-bridge** — in-repo Python server at
   `.claude/mcp-servers/launchpad-bridge/run.sh`. It uses a project `venv/`
   with `launchpadlib` and `mcp`. Create the venv and install dependencies
-  before first use; optional OAuth setup is `setup_auth.py` in the same
-  directory. Anonymous Launchpad reads work without login.
+  before first use. It uses anonymous Launchpad access (no login required).
 - **postgres** — `npx -y @modelcontextprotocol/server-postgres` against a
   local `ubuntu_localization` database. Adjust the connection string in
   `.mcp.json` if your database differs.

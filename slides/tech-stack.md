@@ -154,8 +154,7 @@ npm run dev          # → http://localhost:3000
 ### MCP Server Setup
 ```bash
 # Launchpad Bridge (custom MCP)
-python ~/.claude/mcp-servers/launchpad-bridge/setup_auth.py
-# Anonymous read access works without setup
+# Anonymous Launchpad API access — no authentication required
 ```
 
 ### Vercel Deploy

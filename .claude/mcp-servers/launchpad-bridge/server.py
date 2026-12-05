@@ -12,9 +12,7 @@ Exposes tools for:
 - Person-specific translation contributions
 
 Authentication:
-- Read-only operations use anonymous login (no credentials needed)
-- Authenticated operations use cached OAuth credentials
-- First-time setup: run `python setup_auth.py` to authorize
+- All operations use anonymous login (no credentials needed)
 """
 
 import json
@@ -22,23 +20,18 @@ import os
 import sys
 import asyncio
 from datetime import datetime
-from pathlib import Path
 
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp.types import Tool, TextContent, ListToolsResult, CallToolResult
 
 from launchpadlib.launchpad import Launchpad
-from launchpadlib.credentials import Credentials
 from launchpadlib.errors import HTTPError
 
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
 
-CREDENTIALS_DIR = Path.home() / ".cache" / "launchpad-bridge"
-CREDENTIALS_DIR.mkdir(parents=True, exist_ok=True)
-CREDENTIALS_FILE = CREDENTIALS_DIR / "credentials"
 APP_NAME = "ubuntu-localization-tool"
 
 # Ubuntu distribution name on Launchpad
@@ -71,8 +64,8 @@ LANG_MAP = {
 
 _launchpad_cache = None
 
-def _get_launchpad(anonymous: bool = True):
-    """Get a Launchpad connection, with caching."""
+def _get_launchpad():
+    """Get an anonymous Launchpad connection, with caching."""
     global _launchpad_cache
     if _launchpad_cache is not None:
         try:
@@ -83,57 +76,17 @@ def _get_launchpad(anonymous: bool = True):
             _launchpad_cache = None
 
     try:
-        if anonymous:
-            lp = Launchpad.login_anonymously(
-                consumer_name=APP_NAME,
-                service_root="production",
-                launchpadlib_dir=str(CREDENTIALS_DIR),
-                version="devel",
-            )
-        else:
-            lp = Launchpad.login_with(
-                application_name=APP_NAME,
-                service_root="production",
-                launchpadlib_dir=str(CREDENTIALS_DIR),
-                credentials_file=str(CREDENTIALS_FILE),
-                version="devel",
-            )
+        lp = Launchpad.login_anonymously(
+            consumer_name=APP_NAME,
+            service_root="production",
+            launchpadlib_dir="/tmp/launchpad-bridge",
+            version="devel",
+        )
         _launchpad_cache = lp
         return lp
     except Exception as e:
         print(f"Launchpad connection error: {e}", file=sys.stderr)
         return None
-
-
-def _check_auth_available() -> dict:
-    """Check if authenticated access is available."""
-    if CREDENTIALS_FILE.exists():
-        try:
-            lp = Launchpad.login_with(
-                application_name=APP_NAME,
-                service_root="production",
-                launchpadlib_dir=str(CREDENTIALS_DIR),
-                credentials_file=str(CREDENTIALS_FILE),
-                version="devel",
-            )
-            me = lp.me
-            return {
-                "authenticated": True,
-                "username": me.name,
-                "display_name": me.display_name,
-            }
-        except Exception as e:
-            return {
-                "authenticated": False,
-                "reason": str(e),
-                "setup_required": True,
-                "setup_command": f"python {Path(__file__).parent}/setup_auth.py",
-            }
-    return {
-        "authenticated": False,
-        "reason": "No credentials file found. Run setup_auth.py first.",
-        "setup_required": True,
-    }
 
 
 # ---------------------------------------------------------------------------
@@ -170,8 +123,6 @@ def _person_to_dict(person) -> dict:
 # ---------------------------------------------------------------------------
 
 
-# ── Tool: check_auth_status ─────────────────────────────────────────────
-
 # ── Single dispatcher ───────────────────────────────────────────────────
 # The MCP Python SDK registers ONE call_tool handler. Multiple
 # @server.call_tool() decorators overwrite each other, so every tool
@@ -198,16 +149,6 @@ async def dispatch_call_tool(name: str, arguments: dict) -> list[TextContent]:
     return await handler(name, arguments or {})
 
 
-@_tool("launchpad_check_auth_status")
-async def check_auth_status(name: str, arguments: dict) -> list[TextContent]:
-    """Check Launchpad authentication status."""
-    status = _check_auth_available()
-    return [TextContent(
-        type="text",
-        text=json.dumps(status, indent=2, ensure_ascii=False)
-    )]
-
-
 # ── Tool: get_profile ───────────────────────────────────────────────────
 
 @_tool("launchpad_get_profile")
@@ -223,7 +164,7 @@ async def get_profile(name: str, arguments: dict) -> list[TextContent]:
             {"error": "username is required"}, indent=2
         ))]
 
-    lp = _get_launchpad(anonymous=True)
+    lp = _get_launchpad()
     if lp is None:
         return [TextContent(type="text", text=json.dumps(
             {"error": "Failed to connect to Launchpad"}, indent=2
@@ -275,7 +216,7 @@ async def get_karma(name: str, arguments: dict) -> list[TextContent]:
             {"error": "username is required"}, indent=2
         ))]
 
-    lp = _get_launchpad(anonymous=True)
+    lp = _get_launchpad()
     if lp is None:
         return [TextContent(type="text", text=json.dumps(
             {"error": "Failed to connect to Launchpad"}, indent=2
@@ -340,7 +281,7 @@ async def get_teams(name: str, arguments: dict) -> list[TextContent]:
             {"error": "username is required"}, indent=2
         ))]
 
-    lp = _get_launchpad(anonymous=True)
+    lp = _get_launchpad()
     if lp is None:
         return [TextContent(type="text", text=json.dumps(
             {"error": "Failed to connect to Launchpad"}, indent=2
@@ -406,7 +347,7 @@ async def get_translation_groups(name: str, arguments: dict) -> list[TextContent
     """
     group_name = arguments.get("group_name", "").strip()
 
-    lp = _get_launchpad(anonymous=True)
+    lp = _get_launchpad()
     if lp is None:
         return [TextContent(type="text", text=json.dumps(
             {"error": "Failed to connect to Launchpad"}, indent=2
@@ -486,7 +427,7 @@ async def get_top_contributors(name: str, arguments: dict) -> list[TextContent]:
     """
     limit = int(arguments.get("limit", 20) or 20)
 
-    lp = _get_launchpad(anonymous=True)
+    lp = _get_launchpad()
     if lp is None:
         return [TextContent(type="text", text=json.dumps(
             {"error": "Failed to connect to Launchpad"}, indent=2
@@ -543,83 +484,6 @@ async def get_top_contributors(name: str, arguments: dict) -> list[TextContent]:
         ))]
 
 
-# ── Tool: get_my_profile ────────────────────────────────────────────────
-
-@_tool("launchpad_get_my_profile")
-async def get_my_profile(name: str, arguments: dict) -> list[TextContent]:
-    """Get the authenticated user's own profile, karma, and teams summary.
-
-    Requires authentication via setup_auth.py first.
-    """
-    auth_status = _check_auth_available()
-    if not auth_status["authenticated"]:
-        return [TextContent(type="text", text=json.dumps({
-            "error": "Not authenticated",
-            "setup_required": True,
-            "setup_command": f"python {Path(__file__).parent}/setup_auth.py",
-            "setup_url": "https://help.launchpad.net/API/SigningRequests",
-        }, indent=2))]
-
-    try:
-        lp = _get_launchpad(anonymous=False)
-        if lp is None:
-            return [TextContent(type="text", text=json.dumps(
-                {"error": "Failed to connect to Launchpad (authenticated)"}, indent=2
-            ))]
-
-        me = lp.me
-        me.lp_refresh()
-
-        # Profile
-        profile = _person_to_dict(me)
-        for field in ["time_zone", "wiki_url", "irc_nicks"]:
-            val = _safe_get(me, field, None)
-            if val:
-                profile[field] = val
-
-        # Karma
-        karma_total = _safe_get(me, "karma", 0)
-        if isinstance(karma_total, str):
-            karma_total = int(karma_total) if karma_total.isdigit() else 0
-
-        # Teams
-        teams = []
-        try:
-            for membership in me.memberships_details:
-                try:
-                    team = membership.team
-                    teams.append({
-                        "team_name": _safe_get(team, "name", ""),
-                        "display_name": _safe_get(team, "display_name", ""),
-                        "status": _safe_get(membership, "status", ""),
-                        "web_link": _safe_get(team, "web_link", ""),
-                    })
-                except Exception:
-                    pass
-        except Exception:
-            pass
-
-        result = {
-            "profile": profile,
-            "total_karma": karma_total,
-            "teams": teams,
-            "team_count": len(teams),
-            "suggested_languages": [
-                lang for code, lang in LANG_MAP.items()
-                if any(code.lower() in t["team_name"].lower() for t in teams)
-            ] or list(LANG_MAP.values()),
-        }
-
-        return [TextContent(
-            type="text",
-            text=json.dumps(result, indent=2, ensure_ascii=False)
-        )]
-    except Exception as e:
-        return [TextContent(type="text", text=json.dumps(
-            {"error": str(e)}, indent=2
-        ))]
-
-
 # ── Tool: search_people ─────────────────────────────────────────────────
 
 @_tool("launchpad_search_people")
@@ -638,7 +502,7 @@ async def search_people(name: str, arguments: dict) -> list[TextContent]:
             {"error": "query must be at least 2 characters"}, indent=2
         ))]
 
-    lp = _get_launchpad(anonymous=True)
+    lp = _get_launchpad()
     if lp is None:
         return [TextContent(type="text", text=json.dumps(
             {"error": "Failed to connect to Launchpad"}, indent=2
@@ -702,7 +566,7 @@ async def get_translation_progress(name: str, arguments: dict) -> list[TextConte
             "supported_names": list(LANG_MAP.values()),
         }, indent=2))]
 
-    lp = _get_launchpad(anonymous=True)
+    lp = _get_launchpad()
     if lp is None:
         return [TextContent(type="text", text=json.dumps(
             {"error": "Failed to connect to Launchpad"}, indent=2
@@ -788,14 +652,6 @@ async def get_translation_progress(name: str, arguments: dict) -> list[TextConte
 async def list_tools() -> list[Tool]:
     return [
         Tool(
-            name="launchpad_check_auth_status",
-            description="Check if Launchpad authentication is set up. Returns auth status and setup instructions if needed.",
-            inputSchema={
-                "type": "object",
-                "properties": {},
-            },
-        ),
-        Tool(
             name="launchpad_get_profile",
             description="Get a Launchpad user's public profile by username. Returns name, display name, karma, web links.",
             inputSchema={
@@ -867,14 +723,6 @@ async def list_tools() -> list[Tool]:
                         "default": 20,
                     },
                 },
-            },
-        ),
-        Tool(
-            name="launchpad_get_my_profile",
-            description="Get YOUR authenticated profile, karma, and team memberships. Requires running setup_auth.py first for OAuth login.",
-            inputSchema={
-                "type": "object",
-                "properties": {},
             },
         ),
         Tool(
