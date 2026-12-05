@@ -8,11 +8,13 @@ interface LanguageCardProps {
   name: string
   native: string
   color: string
-  progress: number
-  totalEntries: number
-  translatedEntries: number
+  progress?: number
+  totalEntries?: number
+  translatedEntries?: number
   untranslatedEntries?: number
   needReview?: number
+  changed?: number
+  templateCount?: number
 }
 
 function formatProgress(value: number): string {
@@ -22,7 +24,7 @@ function formatProgress(value: number): string {
 
 export default function LanguageCard({
   code, name, native, color, progress, totalEntries, translatedEntries,
-  untranslatedEntries, needReview,
+  untranslatedEntries, needReview, changed, templateCount,
 }: LanguageCardProps) {
   return (
     <div className="glass-card glass-card-hover p-6 card-lift cursor-pointer group">
@@ -33,8 +35,8 @@ export default function LanguageCard({
         </div>
         <div className="w-20 h-20 relative">
           <CircularProgressbar
-            value={progress}
-            text={`${formatProgress(progress)}%`}
+            value={progress ?? 0}
+            text={progress === undefined ? '—' : `${formatProgress(progress)}%`}
             styles={buildStyles({
               textSize: '22px',
               pathColor: color,
@@ -46,27 +48,32 @@ export default function LanguageCard({
       </div>
 
       <div className="flex justify-between text-sm text-[var(--tx-secondary)]">
-        <span>{translatedEntries.toLocaleString('en-US')} translated</span>
-        <span>{totalEntries.toLocaleString('en-US')} total</span>
+        <span>{translatedEntries?.toLocaleString('en-US') ?? '—'} translated</span>
+        <span>{totalEntries?.toLocaleString('en-US') ?? '—'} total</span>
       </div>
 
-      {(untranslatedEntries !== undefined || (needReview !== undefined && needReview > 0)) && (
+      {(untranslatedEntries !== undefined || (needReview !== undefined)) && (
         <div className="mt-1 flex justify-between text-xs text-[var(--tx-dim)]">
           <span>
             {untranslatedEntries !== undefined
               ? `${untranslatedEntries.toLocaleString('en-US')} untranslated`
               : ''}
           </span>
-          {needReview !== undefined && needReview > 0 && (
+          {needReview !== undefined && (
             <span>{needReview.toLocaleString('en-US')} need review</span>
           )}
         </div>
       )}
 
+      <div className="mt-1 flex justify-between text-xs text-[var(--tx-dim)]">
+        <span>{templateCount?.toLocaleString('en-US') ?? '—'} templates</span>
+        <span>{changed?.toLocaleString('en-US') ?? '—'} changed</span>
+      </div>
+
       <div className="mt-4 w-full bg-[var(--surface-progress)] rounded-full h-2">
         <div
           className="h-2 rounded-full transition-all duration-500"
-          style={{ width: `${progress}%`, backgroundColor: color }}
+          style={{ width: `${progress ?? 0}%`, backgroundColor: color }}
         />
       </div>
 

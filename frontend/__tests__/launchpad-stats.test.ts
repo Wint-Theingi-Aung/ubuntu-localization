@@ -3,9 +3,9 @@
  *
  * Fixtures mirror the public Launchpad HTML/JSON shapes; expected totals are
  * the values verified against
- * https://translations.launchpad.net/ubuntu/stonking/+lang/my/ (552
- * templates, 401,656 source messages, 324,340 untranslated, 161 need review)
- * and https://launchpad.net/~ubuntu-l10n-my (116 active members).
+ * https://translations.launchpad.net/ubuntu/tenacious/+lang/my/ (552
+ * templates, 400,749 source messages, 324,019 untranslated, 161 need review,
+ * 192 changed) and https://launchpad.net/~ubuntu-l10n-my (116 active members).
  */
 
 import {
@@ -23,7 +23,7 @@ import {
 
 const overviewRow = (lang: string, pct: string, counts: number[]) => `
 <tr class="preferred-language">
-  <td><a href="/ubuntu/stonking/+lang/${lang}">Language</a></td>
+  <td><a href="/ubuntu/tenacious/+lang/${lang}">Language</a></td>
   <td>
     <span class="sortkey">080.75</span>
     <img alt=" ${100 - parseFloat(pct)}% translated " title="Translated: ${100 - parseFloat(pct)} %" />
@@ -34,10 +34,10 @@ const overviewRow = (lang: string, pct: string, counts: number[]) => `
 
 describe('parseLanguageOverview', () => {
   it('reads untranslated, need-review, changed and contributor counts', () => {
-    const html = overviewRow('my', '80.75069213456291', [324340, 161, 192, 63])
+    const html = overviewRow('my', '80.85335209819613', [324019, 161, 192, 63])
     expect(parseLanguageOverview(html, 'my')).toEqual({
-      untranslatedPct: 80.75069213456291,
-      untranslated: 324340,
+      untranslatedPct: 80.85335209819613,
+      untranslated: 324019,
       needReview: 161,
       changed: 192,
       contributors: 63,
@@ -47,8 +47,8 @@ describe('parseLanguageOverview', () => {
   it('does not match a different language whose code starts with the same letters', () => {
     const html =
       overviewRow('myv', '50', [10, 0, 0, 1]) +
-      overviewRow('my', '80.75069213456291', [324340, 161, 192, 63])
-    expect(parseLanguageOverview(html, 'my')?.untranslated).toBe(324340)
+      overviewRow('my', '80.85335209819613', [324019, 161, 192, 63])
+    expect(parseLanguageOverview(html, 'my')?.untranslated).toBe(324019)
   })
 
   it('returns null when the language is absent', () => {
@@ -58,11 +58,11 @@ describe('parseLanguageOverview', () => {
 
 describe('deriveTotalMessages', () => {
   it('recovers the exact total for the current series and language', () => {
-    expect(deriveTotalMessages(324340, 80.75069213456291)).toBe(401656)
+    expect(deriveTotalMessages(324019, 80.85335209819613)).toBe(400749)
   })
 
   it('recovers the total when nothing is translated', () => {
-    expect(deriveTotalMessages(401656, 100)).toBe(401656)
+    expect(deriveTotalMessages(400749, 100)).toBe(400749)
   })
 
   it('returns null when no total can be recovered (0% untranslated)', () => {
@@ -97,9 +97,9 @@ describe('parseResultsTotal', () => {
 
 describe('parseTemplatePage', () => {
   const templateRow = (name: string, pkg: string, lang: string, values: number[]) => `
-<tr id="ubuntu/stonking/+source/${pkg}/+pots/${name}/${lang}">
+<tr id="ubuntu/tenacious/+source/${pkg}/+pots/${name}/${lang}">
   <td class="template-name">
-    <a href="https://translations.launchpad.net/ubuntu/stonking/+source/${pkg}/+pots/${name}/${lang}/+translate">${name}</a>
+    <a href="https://translations.launchpad.net/ubuntu/tenacious/+source/${pkg}/+pots/${name}/${lang}/+translate">${name}</a>
   </td>
   <td>98.0 2.00</td>
   ${values.map(v => `<td><span class="sortkey">${v}</span>${v}</td>`).join('')}
@@ -117,6 +117,11 @@ describe('parseTemplatePage', () => {
         needReview: 0,
         changed: 0,
         completionPct: 88.89,
+        status: '88.89%',
+        lastEdited: null,
+        lastEditedAt: null,
+        lastEditedBy: null,
+        lastEditedByUrl: null,
       },
     ])
   })
@@ -133,6 +138,75 @@ describe('parseTemplatePage', () => {
     expect(countTemplateRows(html)).toBe(2)
     expect(parseTemplatePage(html, 'my')).toHaveLength(2)
   })
+
+  it('parses a row captured verbatim from Launchpad', () => {
+    const html = `
+        <tr id="gnome-remote-desktop">
+          <td class="template-name">
+            <a href="/ubuntu/tenacious/+source/gnome-remote-desktop/+pots/gnome-remote-desktop/my/+translate">gnome-remote-desktop</a>
+          </td>
+          <td>
+            
+            <span class="sortkey">98.0</span>
+            <span style="white-space: nowrap">
+
+<span class="sortkey">002.00</span>
+
+<img height="10" src="/@@/green-bar" style="height: 1em;" alt=" 98.0% translated " title="Translated: 98.0 %" width="98.0" /><img height="10" src="/@@/red-bar" style="height: 1em;" alt=" 2.0% untranslated" title=" Untranslated: 2.0 %
+  " width="2.0" />
+
+</span>
+          </td>
+          <td>
+            <span class="sortkey">1</span>
+            <a href="/ubuntu/tenacious/+source/gnome-remote-desktop/+pots/gnome-remote-desktop/my/+translate?show=untranslated">1</a>
+            
+          </td>
+          <td>
+            <span class="sortkey">0</span>
+            
+            
+                &mdash;
+            
+          </td>
+          <td>
+            <span class="sortkey">0</span>
+            
+            
+                &mdash;
+            
+          </td>
+          <td>50</td>
+          <td id="gnome-remote-desktop-time">
+            <span class="sortkey">2026-04-11 13:52:06 UTC</span>
+            <time title="2026-04-11 13:52:06 UTC" datetime="2026-04-11T13:52:06.667816+00:00">2026-04-11</time>
+            
+          </td>
+          <td id="gnome-remote-desktop-person">
+            
+              <a href="https://launchpad.net/~wint-theingi-aung">Wint Theingi Aung</a>
+            
+            
+          </td>
+        </tr>`
+    expect(parseTemplatePage(html, 'my')).toEqual([
+      {
+        name: 'gnome-remote-desktop',
+        sourcePackage: 'gnome-remote-desktop',
+        total: 50,
+        translated: 49,
+        untranslated: 1,
+        needReview: 0,
+        changed: 0,
+        completionPct: 98,
+        status: '98.0%',
+        lastEdited: '2026-04-11',
+        lastEditedAt: '2026-04-11T13:52:06.667816+00:00',
+        lastEditedBy: 'Wint Theingi Aung',
+        lastEditedByUrl: 'https://launchpad.net/~wint-theingi-aung',
+      },
+    ])
+  })
 })
 
 describe('statsFromTemplates', () => {
@@ -143,19 +217,19 @@ describe('statsFromTemplates', () => {
         untranslated: 121590, needReview: 147, changed: 131, completionPct: 0,
       },
       {
-        name: 'b', sourcePackage: 'pkg-b', total: 221697, translated: 18947,
-        untranslated: 202750, needReview: 14, changed: 61, completionPct: 0,
+        name: 'b', sourcePackage: 'pkg-b', total: 220790, translated: 18361,
+        untranslated: 202429, needReview: 14, changed: 61, completionPct: 0,
       },
     ]
     expect(statsFromTemplates(templates)).toEqual({
       templateCount: 2,
-      totalMessages: 401656,
-      translated: 77316,
-      untranslated: 324340,
+      totalMessages: 400749,
+      translated: 76730,
+      untranslated: 324019,
       needReview: 161,
       changed: 192,
       contributors: 0,
-      completionPct: 19.25,
+      completionPct: 19.15,
     })
   })
 })
@@ -163,16 +237,16 @@ describe('statsFromTemplates', () => {
 describe('statsFromOverview + mergeStats', () => {
   it('keeps exact message counts and adds the overview contributor count', () => {
     const row = {
-      untranslatedPct: 80.75069213456291,
-      untranslated: 324340,
+      untranslatedPct: 80.85335209819613,
+      untranslated: 324019,
       needReview: 161,
       changed: 192,
       contributors: 63,
     }
     const total = deriveTotalMessages(row.untranslated, row.untranslatedPct)!
     const overview = statsFromOverview(row, total)
-    expect(overview.totalMessages).toBe(401656)
-    expect(overview.translated).toBe(77316)
+    expect(overview.totalMessages).toBe(400749)
+    expect(overview.translated).toBe(76730)
     expect(overview.contributors).toBe(63)
 
     const exact = { ...overview, templateCount: 552, contributors: 0 }

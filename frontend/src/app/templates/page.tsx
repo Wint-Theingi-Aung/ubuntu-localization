@@ -5,9 +5,8 @@ import SearchInput from '@/components/SearchInput'
 import Pagination from '@/components/Pagination'
 import { ExternalLink, Package, ArrowUpDown, Filter, Loader2 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
-import { lpTranslateUrl, lpUbuntuUrl, LANGUAGES, UBUNTU_RELEASE } from '@/lib/constants'
+import { lpTranslateUrl, lpLanguageUrl, LANGUAGES, UBUNTU_RELEASE } from '@/lib/constants'
 import templatesData from '@/data/templates.json'
-import staticMetrics from '@/data/metrics-my.json'
 import type { TranslationTemplate } from '@/lib/types'
 
 const ITEMS_PER_PAGE = 20
@@ -37,76 +36,58 @@ export default function TemplatesPage() {
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
 
   // ── Localization metrics state ────────────────────────────────────
+  const [selectedLang, setSelectedLang] = useState('my')
   const [metrics, setMetrics] = useState<MetricsMap>({})
   const [metricsLoading, setMetricsLoading] = useState(false)
   const [metricsError, setMetricsError] = useState(false)
 
-  const fetchMetrics = useCallback(async () => {
+  useEffect(() => {
+    const controller = new AbortController()
+    setMetrics({})
     setMetricsLoading(true)
     setMetricsError(false)
-    try {
-      const res = await fetch('/api/translation-progress?lang=my&mode=full')
-      const data = await res.json()
-      if (data.templates && Array.isArray(data.templates) && data.templates.length > 0) {
-        const newMap: MetricsMap = {}
-        for (const tmpl of data.templates) {
-          const key = tmpl.sourcePackage ? `${tmpl.sourcePackage}/${tmpl.name}` : tmpl.name
-          newMap[key] = tmpl
+    async function load() {
+      try {
+        const res = await fetch(`/api/translation-progress?lang=${selectedLang}&mode=full`, { signal: controller.signal })
+        const data = await res.json()
+        if (!res.ok || !Array.isArray(data.templates) || !data.stats) throw new Error('Metrics unavailable')
+        const next: MetricsMap = {}
+        for (const template of data.templates as TranslationTemplate[]) {
+          next[`${template.sourcePackage}/${template.name}`] = template
         }
-        // Functional update to MERGE instead of replace
-        setMetrics(prev => ({ ...prev, ...newMap }))
-      } else {
-        setMetricsError(true)
-      }
-    } catch {
-      setMetricsError(true)
-    } finally {
-      setMetricsLoading(false)
-    }
-  }, [])
-
-  // Load static metrics instantly, then refresh from API in background
-  useEffect(() => {
-    // Instant: load from bundled static JSON (keyed by sourcePackage/template)
-    const map: MetricsMap = {}
-    for (const [key, m] of Object.entries(staticMetrics as Record<string, any>)) {
-      const [sourcePackage, name] = m.sourcePackage && m.name
-        ? [m.sourcePackage, m.name]
-        : key.includes('/')
-          ? [key.slice(0, key.indexOf('/')), key.slice(key.indexOf('/') + 1)]
-          : ['', key]
-      map[key] = {
-        name,
-        sourcePackage,
-        total: m.total,
-        translated: m.translated,
-        untranslated: m.untranslated,
-        needReview: m.needReview ?? 0,
-        changed: m.changed ?? 0,
-        completionPct: m.completionPct,
+        if (!controller.signal.aborted) {
+          setMetrics(next)
+          setMetricsError(!!data.error)
+        }
+      } catch {
+        if (!controller.signal.aborted) setMetricsError(true)
+      } finally {
+        if (!controller.signal.aborted) setMetricsLoading(false)
       }
     }
-    setMetrics(map)
-    // Background: refresh from API (gets latest data)
-    fetchMetrics()
-  }, [fetchMetrics])
+    load()
+    return () => controller.abort()
+  }, [selectedLang])
 
-  // Resolve metrics for a catalog row. Exact composite keys are used for all
-  // current Launchpad templates; the other keys keep older placeholder rows working.
-  const metricForPackage = useCallback((pkg: any): TranslationTemplate | null => {
-    const keys: string[] = []
-    const placeholder = /^(.+) \(([^()]*)\)$/.exec(pkg.name)
-    if (placeholder) keys.push(`${placeholder[2]}/${placeholder[1]}`)
-    if (pkg.sourcePackage) keys.push(`${pkg.sourcePackage}/${pkg.name}`)
-    keys.push(pkg.name)
-    for (const key of keys) {
-      if (metrics[key]) return metrics[key]
+  // Static catalog supplies optional editorial labels only, never rows or counts.
+  const packages = useMemo(() => Object.entries(metrics).map(([id, metric]) => {
+    const metadata = templatesData.packages.find(p => p.name === metric.name && p.sourcePackage === metric.sourcePackage)
+    return {
+      ...metadata,
+      id,
+      name: metric.name,
+      sourcePackage: metric.sourcePackage,
+      description: metadata?.description || metric.sourcePackage,
+      category: metadata?.category || 'Other',
+      priority: metadata?.priority || 'medium',
+      metrics: metric,
     }
-    return null
-  }, [metrics])
+  }), [metrics])
+
+  const metricForPackage = useCallback((pkg: { metrics: TranslationTemplate }) => pkg.metrics, [])
 
   const filtered = useMemo(() => {
-    let result = templatesData.packages as any[]
+    let result = packages
     if (search) {
       const q = search.toLowerCase()
       result = result.filter((p: any) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q))
@@ -134,7 +115,7 @@ export default function TemplatesPage() {
       return sortDir === 'asc' ? cmp : -cmp
     })
     return result
-  }, [search, category, priority, sortBy, sortDir, metricForPackage])
+  }, [packages, search, category, priority, sortBy, sortDir, metricForPackage])
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
   const paginated = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
@@ -158,10 +139,10 @@ export default function TemplatesPage() {
         <div>
           <h1 className="text-3xl font-bold text-[var(--tx-primary)]">{t('templates_title', 'Templates')}</h1>
           <p className="text-[var(--tx-muted)] mt-1">
-            {t('templates_subtitle', 'Ubuntu packages requiring translation')} — {templatesData.packages.length} {t('templates_total', 'total')}
+            {t('templates_subtitle', 'Ubuntu packages requiring translation')} — {packages.length} {t('templates_total', 'total')}
           </p>
         </div>
-        <a href={lpUbuntuUrl()} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex items-center gap-2 text-sm">
+        <a href={lpLanguageUrl(selectedLang)} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex items-center gap-2 text-sm">
           {t('templates_view_launchpad', 'View on Launchpad')} ({UBUNTU_RELEASE})
           <ExternalLink size={14} />
         </a>
@@ -172,6 +153,9 @@ export default function TemplatesPage() {
           <SearchInput value={search} onChange={(v) => { setSearch(v); setCurrentPage(1) }} placeholder={t('templates_search', 'Search packages by name or description...')} />
         </div>
         <div className="flex gap-2 flex-wrap shrink-0">
+          <select aria-label="Template language" value={selectedLang} onChange={e => { setSelectedLang(e.target.value); setCurrentPage(1) }} className="input-field text-sm">
+            {LANGUAGES.map(language => <option key={language.code} value={language.code}>{language.name}</option>)}
+          </select>
           <select value={category} onChange={(e) => { setCategory(e.target.value); setCurrentPage(1) }} className="input-field text-sm">
             {categories.map((c: string) => (
               <option key={c} value={c}>{c === 'All' ? t('templates_all_categories', 'All Categories') : c}</option>
@@ -223,13 +207,17 @@ export default function TemplatesPage() {
                     <ArrowUpDown size={12} />
                   </button>
                 </th>
-                <th className="text-sm font-semibold">{t('templates_completion', 'Completion')}</th>
+                <th className="text-sm font-semibold">{t('templates_status', 'Status')}</th>
                 <th>
                   <button onClick={() => toggleSort('total')} className="flex items-center gap-1 hover:text-[var(--tx-secondary)] transition-colors text-sm font-semibold">
                     {t('templates_total_strings', 'Total')}
                     <ArrowUpDown size={12} />
                   </button>
                 </th>
+                <th className="text-sm font-semibold">Need review</th>
+                <th className="text-sm font-semibold">Changed</th>
+                <th className="text-sm font-semibold">Last edited</th>
+                <th className="text-sm font-semibold">Last edited by</th>
                 <th className="text-sm font-semibold">{t('templates_translate', 'Translate')}</th>
               </tr>
             </thead>
@@ -260,7 +248,7 @@ export default function TemplatesPage() {
                       <span className="text-xs text-[var(--tx-faint)]">—</span>
                     )}
                   </td>
-                  <td data-label={t('templates_completion', 'Completion')}>
+                  <td data-label={t('templates_status', 'Status')}>
                     {pkg.metrics ? (
                       <div
                         className="flex items-center gap-2"
@@ -270,13 +258,13 @@ export default function TemplatesPage() {
                           <div
                             className="h-full rounded-full transition-all duration-500"
                             style={{
-                              width: `${pkg.metrics.completionPct}%`,
+                              width: `${pkg.metrics.status ?? `${pkg.metrics.completionPct}%`}`,
                               backgroundColor: pkg.metrics.completionPct >= 50 ? '#22c55e' : pkg.metrics.completionPct >= 20 ? '#eab308' : '#ef4444',
                             }}
                           />
                         </div>
                         <span className={`text-xs font-mono font-semibold ${pkg.metrics.completionPct >= 50 ? 'text-green-400' : pkg.metrics.completionPct >= 20 ? 'text-yellow-400' : 'text-red-400'}`}>
-                          {pkg.metrics.completionPct}%
+                          {pkg.metrics.status ?? `${pkg.metrics.completionPct}%`}
                         </span>
                       </div>
                     ) : (
@@ -286,6 +274,10 @@ export default function TemplatesPage() {
                   <td data-label={t('templates_total_strings', 'Total')} className="font-mono text-sm font-semibold text-sky-400">
                     {pkg.metrics ? pkg.metrics.total.toLocaleString('en-US') : <span className="text-xs text-[var(--tx-faint)]">—</span>}
                   </td>
+                  <td data-label="Need review" className="font-mono text-sm">{pkg.metrics.needReview?.toLocaleString('en-US') ?? '—'}</td>
+                  <td data-label="Changed" className="font-mono text-sm">{pkg.metrics.changed?.toLocaleString('en-US') ?? '—'}</td>
+                  <td data-label="Last edited" className="text-xs whitespace-nowrap"><time dateTime={pkg.metrics.lastEditedAt ?? undefined}>{pkg.metrics.lastEdited ?? '—'}</time></td>
+                  <td data-label="Last edited by" className="text-xs">{pkg.metrics.lastEditedByUrl ? <a href={pkg.metrics.lastEditedByUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">{pkg.metrics.lastEditedBy}</a> : '—'}</td>
                   <td data-label={t('templates_translate', 'Translate')}>
                     <div className="flex gap-1">
                       {langLinks.map((lang) => (
@@ -330,13 +322,13 @@ export default function TemplatesPage() {
                     <div
                       className="h-full rounded-full"
                       style={{
-                        width: `${pkg.metrics.completionPct}%`,
+                        width: `${pkg.metrics.status ?? `${pkg.metrics.completionPct}%`}`,
                         backgroundColor: pkg.metrics.completionPct >= 50 ? '#22c55e' : pkg.metrics.completionPct >= 20 ? '#eab308' : '#ef4444',
                       }}
                     />
                   </div>
                   <span className={`font-mono font-semibold ${pkg.metrics.completionPct >= 50 ? 'text-green-400' : pkg.metrics.completionPct >= 20 ? 'text-yellow-400' : 'text-red-400'}`}>
-                    {pkg.metrics.completionPct}%
+                    {pkg.metrics.status ?? `${pkg.metrics.completionPct}%`}
                   </span>
                 </div>
                 <span className="font-mono font-semibold text-sky-400">
@@ -345,6 +337,12 @@ export default function TemplatesPage() {
               </div>
             )}
 
+            <div className="text-xs text-[var(--tx-dim)] flex flex-wrap gap-x-4 gap-y-1">
+              <span>{pkg.metrics.needReview ?? 0} need review</span>
+              <span>{pkg.metrics.changed ?? 0} changed</span>
+              <span>Last edited: {pkg.metrics.lastEdited ?? '—'}</span>
+              <span>By: {pkg.metrics.lastEditedByUrl ? <a href={pkg.metrics.lastEditedByUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">{pkg.metrics.lastEditedBy}</a> : '—'}</span>
+            </div>
             <div className="flex items-center justify-end">
               <div className="flex gap-1.5 lp-links-cell">
                 {langLinks.map((lang) => (
@@ -360,7 +358,7 @@ export default function TemplatesPage() {
         ))}
       </div>
 
-      {filtered.length === 0 && (
+      {!metricsLoading && !metricsError && filtered.length === 0 && (
         <div className="text-center py-16">
           <Package className="mx-auto text-[var(--tx-faint)] mb-4" size={48} />
           <p className="text-[var(--tx-dim)] text-lg font-medium">{t('templates_empty', 'No packages match your filters')}</p>

@@ -14,6 +14,12 @@ export interface TranslationTemplate {
   /** Messages whose source changed since they were translated (when available). */
   changed?: number
   completionPct: number
+  /** Status percentage as displayed by Launchpad (may differ in precision). */
+  status?: string
+  lastEdited?: string | null
+  lastEditedAt?: string | null
+  lastEditedBy?: string | null
+  lastEditedByUrl?: string | null
 }
 
 /** Aggregate translation statistics for one language/series. */

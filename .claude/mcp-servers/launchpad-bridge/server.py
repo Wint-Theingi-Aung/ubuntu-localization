@@ -38,7 +38,7 @@ APP_NAME = "ubuntu-localization-tool"
 UBUNTU_DISTRO = "ubuntu"
 
 # Distro series used for translation templates (must match frontend constants.ts)
-UBUNTU_SERIES = "stonking"
+UBUNTU_SERIES = "tenacious"
 
 # Well-known Ubuntu translation teams
 TRANSLATION_TEAMS = [

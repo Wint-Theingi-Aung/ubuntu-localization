@@ -86,6 +86,7 @@ export function parseLanguageOverview(html: string, langCode: string): LanguageO
 }
 
 /**
+ * Legacy helper; never use percentage inversion for live message totals.
  * Recover the exact source-message total from Launchpad's untranslated count
  * and full-precision percentage. Returns null when the total cannot be
  * recovered unambiguously (0% untranslated, missing/invalid percentage), so
@@ -126,7 +127,24 @@ export function statsFromOverview(row: LanguageOverviewRow, totalMessages: numbe
 export function parseResultsTotal(html: string): number | null {
   const match = stripTags(html).match(/of\s+([\d,]+)\s+results/i)
   if (!match) return null
-  return parseInt(match[1].replace(/,/g, ''), 10) || null
+  return parseInt(match[1].replace(/,/g, ''), 10)
+}
+
+/** Follow Launchpad's actual next link, including its memo/start parameters. */
+export function parseNextPageUrl(html: string, currentUrl: string): string | null {
+  for (const match of html.matchAll(/<a\b([^>]+)>/g)) {
+    const attrs = match[1]
+    if (!/\brel=["']next["']/.test(attrs)) continue
+    const href = attrs.match(/\bhref=["']([^"']+)["']/)?.[1]
+    if (!href) throw new Error('Launchpad next link has no URL')
+    const current = new URL(currentUrl)
+    const next = new URL(decodeEntities(href), current)
+    if (next.origin !== current.origin || next.pathname !== current.pathname) {
+      throw new Error('Launchpad pagination left the requested language index')
+    }
+    return next.toString()
+  }
+  return null
 }
 
 /** Number of template rows on an index page (used to advance pagination). */
@@ -157,6 +175,9 @@ export function parseTemplatePage(html: string, langCode: string): TranslationTe
     const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(m => m[1])
     if (cells.length < 6) continue
 
+    const status = cells[1].match(/alt="\s*([\d.]+)%\s*translated\s*"/i)?.[1]
+    const time = cells[6]?.match(/<time\b[^>]*datetime="([^"]+)"[^>]*>([\s\S]*?)<\/time>/)
+    const editor = cells[7]?.match(/<a\b[^>]*href="(https:\/\/launchpad\.net\/~[^"]+)"[^>]*>([\s\S]*?)<\/a>/)
     const untranslated = cellNumber(cells[2])
     const needReview = cellNumber(cells[3])
     const changed = cellNumber(cells[4])
@@ -172,6 +193,11 @@ export function parseTemplatePage(html: string, langCode: string): TranslationTe
       needReview,
       changed,
       completionPct: percentage(translated, total),
+      status: status !== undefined ? `${status}%` : `${percentage(translated, total)}%`,
+      lastEdited: time ? stripTags(time[2]) : null,
+      lastEditedAt: time ? decodeEntities(time[1]) : null,
+      lastEditedBy: editor ? stripTags(editor[2]) : null,
+      lastEditedByUrl: editor ? decodeEntities(editor[1]) : null,
     })
   }
 

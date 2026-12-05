@@ -2,11 +2,11 @@
   "meta": {
     "version": "2.0.0",
     "lastUpdated": "2026-12-05",
-    "description": "Ubuntu Stonking (26.10) translation templates - official Launchpad packages",
+    "description": "Ubuntu Tenacious (27.04) translation templates - official Launchpad packages",
     "totalPackages": 552,
-    "source": "https://translations.launchpad.net/ubuntu/stonking/+index",
+    "source": "https://translations.launchpad.net/ubuntu/tenacious/+index",
     "launchpadTemplateCount": 552,
-    "series": "stonking",
+    "series": "tenacious",
     "fetchedAt": "2026-12-05T16:09:27Z"
   },
   "packages": [

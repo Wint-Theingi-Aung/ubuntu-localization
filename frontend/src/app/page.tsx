@@ -4,26 +4,11 @@ import LanguageCard from '@/components/LanguageCard'
 import { Languages, FileCode, FileText, BookOpen, Users, ArrowRight, Sparkles, ExternalLink, Github, Rocket, Clock, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { useI18n } from '@/lib/i18n'
-import { LANGUAGES, TRANSLATION_STATS, DASHBOARD_STATS, lpLanguageUrl } from '@/lib/constants'
+import { LANGUAGES, DASHBOARD_STATS, lpLanguageUrl, lpUbuntuUrl, UBUNTU_RELEASE } from '@/lib/constants'
 import { getHistory, formatTimestamp, type HistoryEntry } from '@/lib/history'
-import type { TranslationTemplate } from '@/lib/types'
 
 const actionIconMap: Record<string, typeof Languages> = { translate: Languages, export: FileCode, upload: FileText, glossary: BookOpen }
 const actionColorMap: Record<string, string> = { translate: 'text-ubuntu-orange', export: 'text-emerald-400', upload: 'text-blue-400', glossary: 'text-purple-400' }
-
-// Aggregate per-template stats into per-language totals
-function aggregateLangStats(templates: TranslationTemplate[], langCode: string) {
-  // For now, we fetch my (Myanmar) as the primary language for dashboard display
-  // The API returns per-template stats for the requested language
-  let total = 0
-  let translated = 0
-  for (const t of templates) {
-    total += t.total
-    translated += t.translated
-  }
-  const progress = total > 0 ? Math.round((translated / total) * 1000) / 10 : 0
-  return { totalEntries: total, translatedEntries: translated, progress }
-}
 
 export default function Dashboard() {
   const { t, ti, lang } = useI18n()
@@ -34,6 +19,8 @@ export default function Dashboard() {
     translatedEntries: number
     untranslatedEntries: number
     needReview: number
+    changed: number
+    templateCount: number
     progress: number
   }>>({})
   const [liveTemplateCount, setLiveTemplateCount] = useState<number | null>(null)
@@ -47,32 +34,29 @@ export default function Dashboard() {
     let failed = false
     try {
       const results: typeof liveStats = {}
-      let templateCount: number | null = null
+      const templateCounts: number[] = []
 
       // Fetch in parallel for all languages
       const promises = LANGUAGES.map(async (l) => {
         try {
           const res = await fetch(`/api/translation-progress?lang=${l.code}`)
           const data = await res.json()
-          if (data.stats) {
+          if (res.ok && data.stats) {
+            if (data.error) failed = true
             results[l.code] = {
               totalEntries: data.stats.totalMessages,
               translatedEntries: data.stats.translated,
               untranslatedEntries: data.stats.untranslated,
               needReview: data.stats.needReview,
+              changed: data.stats.changed,
+              templateCount: data.stats.templateCount,
               progress: data.stats.completionPct,
             }
-            if (data.stats.templateCount > 0) templateCount = data.stats.templateCount
-          } else if (data.templates && Array.isArray(data.templates) && data.templates.length > 0) {
-            const aggregate = aggregateLangStats(data.templates, l.code)
-            results[l.code] = {
-              ...aggregate,
-              untranslatedEntries: Math.max(aggregate.totalEntries - aggregate.translatedEntries, 0),
-              needReview: 0,
-            }
+            templateCounts.push(data.stats.templateCount)
+          } else {
+            failed = true
           }
         } catch {
-          // Use static fallback
           failed = true
         }
       })
@@ -90,9 +74,10 @@ export default function Dashboard() {
       if (Object.keys(results).length > 0) {
         setLiveStats(results)
       }
-      if (templateCount !== null) {
-        setLiveTemplateCount(templateCount)
-      }
+      // The template count belongs to the series, not one language: show it
+      // only when every language listing agrees.
+      const consistent = templateCounts.length > 0 && templateCounts.every(count => count === templateCounts[0])
+      setLiveTemplateCount(consistent ? templateCounts[0] : null)
       setStatsError(failed || Object.keys(results).length < LANGUAGES.length)
     } finally {
       setStatsLoading(false)
@@ -105,22 +90,14 @@ export default function Dashboard() {
     fetchLiveStats()
   }, [fetchLiveStats])
 
-  const languageData = LANGUAGES.map(lang => {
-    const staticStats = TRANSLATION_STATS.find(s => s.code === lang.code)!
-    const live = liveStats[lang.code]
-    return {
-      ...lang,
-      totalEntries: live?.totalEntries ?? staticStats.totalEntries,
-      translatedEntries: live?.translatedEntries ?? staticStats.translatedEntries,
-      untranslatedEntries: live?.untranslatedEntries ?? staticStats.untranslatedEntries,
-      needReview: live?.needReview ?? staticStats.needReview,
-      progress: live?.progress ?? staticStats.progress,
-    }
-  })
+  const languageData = LANGUAGES.map(language => ({
+    ...language,
+    stats: liveStats[language.code],
+  }))
 
   const stats = [
     { label: t('dashboard_languages', 'Languages'), value: String(DASHBOARD_STATS.languages), icon: Languages, color: 'text-ubuntu-orange', bg: 'bg-ubuntu-orange/10', href: '/translate' },
-    { label: t('dashboard_templates', 'Templates'), value: String(liveTemplateCount ?? DASHBOARD_STATS.templates), icon: FileCode, color: 'text-purple-400', bg: 'bg-purple-500/10', href: '/templates' },
+    { label: t('dashboard_templates', 'Templates'), value: liveTemplateCount === null ? '—' : String(liveTemplateCount), icon: FileCode, color: 'text-purple-400', bg: 'bg-purple-500/10', href: '/templates' },
     { label: t('dashboard_glossary_terms', 'Glossary Terms'), value: String(DASHBOARD_STATS.glossaryTerms), icon: BookOpen, color: 'text-emerald-400', bg: 'bg-emerald-500/10', href: '/glossary' },
     { label: t('dashboard_contributors', 'Contributors'), value: String(liveContributorCount ?? DASHBOARD_STATS.contributors), icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10', href: '/contributors' },
   ]
@@ -142,6 +119,9 @@ export default function Dashboard() {
           </div>
           <p className="text-[var(--tx-secondary)] mt-1">{t('dashboard_subtitle', 'AI-powered Ubuntu localization for indigenous Burmese languages')}</p>
         </div>
+        <a href={lpUbuntuUrl()} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex items-center gap-2 text-sm">
+          Ubuntu Translations <ExternalLink size={14} />
+        </a>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -162,11 +142,11 @@ export default function Dashboard() {
 
       <div>
         <div className="flex items-center gap-2 mb-4 flex-wrap">
-          <h2 className="text-xl font-semibold text-[var(--tx-primary)]">{t('dashboard_translation_progress', 'Translation Progress')}</h2>
+          <h2 className="text-xl font-semibold text-[var(--tx-primary)]">{t('dashboard_translation_progress', 'Translation Progress')} ({UBUNTU_RELEASE})</h2>
           {statsLoading && <Loader2 size={16} className="animate-spin text-ubuntu-orange" />}
           {!statsLoading && statsError && (
             <span className="text-xs text-amber-500">
-              {t('dashboard_stats_stale', 'Live Launchpad stats unavailable — showing last verified snapshot')}
+              Live Launchpad data unavailable for one or more languages. Displayed data is from the last successful fetch.
             </span>
           )}
         </div>
@@ -184,11 +164,13 @@ export default function Dashboard() {
                 name={lang.name}
                 native={lang.native}
                 color={lang.color}
-                progress={lang.progress}
-                totalEntries={lang.totalEntries}
-                translatedEntries={lang.translatedEntries}
-                untranslatedEntries={lang.untranslatedEntries}
-                needReview={lang.needReview}
+                progress={lang.stats?.progress}
+                totalEntries={lang.stats?.totalEntries}
+                translatedEntries={lang.stats?.translatedEntries}
+                untranslatedEntries={lang.stats?.untranslatedEntries}
+                needReview={lang.stats?.needReview}
+                changed={lang.stats?.changed}
+                templateCount={lang.stats?.templateCount}
               />
             </a>
           ))}
