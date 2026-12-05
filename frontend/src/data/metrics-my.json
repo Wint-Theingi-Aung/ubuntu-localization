@@ -1,3074 +1,5522 @@
 {
-  "gnome-remote-desktop": {
+  "gnome-remote-desktop/gnome-remote-desktop": {
+    "name": "gnome-remote-desktop",
+    "sourcePackage": "gnome-remote-desktop",
     "total": 50,
     "translated": 49,
     "untranslated": 1,
-    "completionPct": 98
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 98.0
   },
-  "bootloader": {
+  "gfxboot-theme-ubuntu/bootloader": {
+    "name": "bootloader",
+    "sourcePackage": "gfxboot-theme-ubuntu",
     "total": 118,
     "translated": 118,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "debian-installer": {
+  "debian-installer/debian-installer": {
+    "name": "debian-installer",
+    "sourcePackage": "debian-installer",
     "total": 1729,
     "translated": 1729,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "debian-installer-help": {
+  "debian-installer/debian-installer-help": {
+    "name": "debian-installer-help",
+    "sourcePackage": "debian-installer",
     "total": 177,
     "translated": 177,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "ubiquity-debconf": {
+  "ubiquity/ubiquity-debconf": {
+    "name": "ubiquity-debconf",
+    "sourcePackage": "ubiquity",
     "total": 335,
     "translated": 335,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "ubiquity-desktop": {
+  "ubiquity/ubiquity-desktop": {
+    "name": "ubiquity-desktop",
+    "sourcePackage": "ubiquity",
     "total": 6,
     "translated": 6,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "ubiquity-slideshow-oem-config-ubuntu": {
+  "ubiquity-slideshow-ubuntu/ubiquity-slideshow-oem-config-ubuntu": {
+    "name": "ubiquity-slideshow-oem-config-ubuntu",
+    "sourcePackage": "ubiquity-slideshow-ubuntu",
     "total": 37,
     "translated": 37,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "ubiquity-slideshow-ubuntu": {
+  "ubiquity-slideshow-ubuntu/ubiquity-slideshow-ubuntu": {
+    "name": "ubiquity-slideshow-ubuntu",
+    "sourcePackage": "ubiquity-slideshow-ubuntu",
     "total": 37,
     "translated": 37,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "gnome-initial-setup": {
-    "total": 237,
-    "translated": 235,
-    "untranslated": 2,
-    "completionPct": 99
+  "gnome-initial-setup/gnome-initial-setup": {
+    "name": "gnome-initial-setup",
+    "sourcePackage": "gnome-initial-setup",
+    "total": 238,
+    "translated": 238,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "language-selector": {
+  "language-selector/language-selector": {
+    "name": "language-selector",
+    "sourcePackage": "language-selector",
     "total": 58,
     "translated": 58,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "aptdaemon": {
+  "aptdaemon/aptdaemon": {
+    "name": "aptdaemon",
+    "sourcePackage": "aptdaemon",
     "total": 274,
     "translated": 274,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "update-manager": {
+  "update-manager/update-manager": {
+    "name": "update-manager",
+    "sourcePackage": "update-manager",
     "total": 122,
     "translated": 122,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "ubuntu-release-upgrader": {
-    "total": 314,
-    "translated": 308,
-    "untranslated": 6,
-    "completionPct": 98
+  "ubuntu-release-upgrader/ubuntu-release-upgrader": {
+    "name": "ubuntu-release-upgrader",
+    "sourcePackage": "ubuntu-release-upgrader",
+    "total": 327,
+    "translated": 306,
+    "untranslated": 21,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 93.58
   },
-  "update-notifier": {
-    "total": 83,
-    "translated": 83,
+  "update-notifier/update-notifier": {
+    "name": "update-notifier",
+    "sourcePackage": "update-notifier",
+    "total": 86,
+    "translated": 86,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "landscape-client": {
+  "landscape-client/landscape-client": {
+    "name": "landscape-client",
+    "sourcePackage": "landscape-client",
     "total": 34,
     "translated": 34,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "libdbusmenu": {
+  "libdbusmenu/libdbusmenu": {
+    "name": "libdbusmenu",
+    "sourcePackage": "libdbusmenu",
     "total": 2,
     "translated": 2,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "app-install-data": {
+  "app-install-data-ubuntu/app-install-data": {
+    "name": "app-install-data",
+    "sourcePackage": "app-install-data-ubuntu",
     "total": 6082,
     "translated": 6082,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "friendly-recovery": {
+  "friendly-recovery/friendly-recovery": {
+    "name": "friendly-recovery",
+    "sourcePackage": "friendly-recovery",
     "total": 46,
     "translated": 46,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "example-content": {
+  "example-content/example-content": {
+    "name": "example-content",
+    "sourcePackage": "example-content",
     "total": 2,
     "translated": 2,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "usbcreator": {
+  "usb-creator/usbcreator": {
+    "name": "usbcreator",
+    "sourcePackage": "usb-creator",
     "total": 47,
     "translated": 47,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "software-properties": {
+  "software-properties/software-properties": {
+    "name": "software-properties",
+    "sourcePackage": "software-properties",
     "total": 316,
-    "translated": 308,
-    "untranslated": 8,
-    "completionPct": 97
+    "translated": 314,
+    "untranslated": 2,
+    "needReview": 0,
+    "changed": 1,
+    "completionPct": 99.37
   },
-  "screen-resolution-extra": {
+  "screen-resolution-extra/screen-resolution-extra": {
+    "name": "screen-resolution-extra",
+    "sourcePackage": "screen-resolution-extra",
     "total": 11,
     "translated": 11,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "apport": {
+  "apport/apport": {
+    "name": "apport",
+    "sourcePackage": "apport",
     "total": 193,
     "translated": 193,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "apturl": {
+  "apturl/apturl": {
+    "name": "apturl",
+    "sourcePackage": "apturl",
     "total": 34,
     "translated": 34,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "system-service": {
+  "ubuntu-system-service/system-service": {
+    "name": "system-service",
+    "sourcePackage": "ubuntu-system-service",
     "total": 12,
     "translated": 12,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "ubuntu-default-launchers": {
+  "ubuntu-settings/ubuntu-default-launchers": {
+    "name": "ubuntu-default-launchers",
+    "sourcePackage": "ubuntu-settings",
     "total": 1,
     "translated": 1,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "ecryptfs-utils": {
+  "ecryptfs-utils/ecryptfs-utils": {
+    "name": "ecryptfs-utils",
+    "sourcePackage": "ecryptfs-utils",
     "total": 4,
     "translated": 4,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "gnome-menus": {
+  "gnome-menus/gnome-menus": {
+    "name": "gnome-menus",
+    "sourcePackage": "gnome-menus",
     "total": 38,
     "translated": 38,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "python-apt": {
+  "python-apt/python-apt": {
+    "name": "python-apt",
+    "sourcePackage": "python-apt",
     "total": 67,
     "translated": 67,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "yelp": {
-    "total": 82,
-    "translated": 82,
+  "yelp/yelp": {
+    "name": "yelp",
+    "sourcePackage": "yelp",
+    "total": 1,
+    "translated": 1,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "gtk-3.0": {
+  "gtk+3.0/gtk-3.0": {
+    "name": "gtk-3.0",
+    "sourcePackage": "gtk+3.0",
     "total": 1694,
     "translated": 1694,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 24,
+    "changed": 3,
+    "completionPct": 100.0
   },
-  "gtk-3.0-properties": {
+  "gtk+3.0/gtk-3.0-properties": {
+    "name": "gtk-3.0-properties",
+    "sourcePackage": "gtk+3.0",
     "total": 2242,
     "translated": 2242,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 54,
+    "changed": 1,
+    "completionPct": 100.0
   },
-  "gnome-control-center-2.0": {
-    "total": 2221,
-    "translated": 2028,
-    "untranslated": 193,
-    "completionPct": 91
+  "gnome-control-center/gnome-control-center-2.0": {
+    "name": "gnome-control-center-2.0",
+    "sourcePackage": "gnome-control-center",
+    "total": 2249,
+    "translated": 2013,
+    "untranslated": 236,
+    "needReview": 34,
+    "changed": 16,
+    "completionPct": 89.51
   },
-  "nautilus": {
-    "total": 1178,
+  "nautilus/nautilus": {
+    "name": "nautilus",
+    "sourcePackage": "nautilus",
+    "total": 1180,
     "translated": 1108,
-    "untranslated": 70,
-    "completionPct": 94
+    "untranslated": 72,
+    "needReview": 21,
+    "changed": 63,
+    "completionPct": 93.9
   },
-  "snappy": {
-    "total": 1097,
+  "snapd/snappy": {
+    "name": "snappy",
+    "sourcePackage": "snapd",
+    "total": 1107,
     "translated": 901,
-    "untranslated": 196,
-    "completionPct": 82
+    "untranslated": 206,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 81.39
   },
-  "xdg-user-dirs": {
+  "xdg-user-dirs/xdg-user-dirs": {
+    "name": "xdg-user-dirs",
+    "sourcePackage": "xdg-user-dirs",
     "total": 28,
     "translated": 28,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "nm-applet": {
+  "network-manager-applet/nm-applet": {
+    "name": "nm-applet",
+    "sourcePackage": "network-manager-applet",
     "total": 877,
     "translated": 876,
     "untranslated": 1,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 3,
+    "completionPct": 99.89
   },
-  "deja-dup": {
+  "deja-dup/deja-dup": {
+    "name": "deja-dup",
+    "sourcePackage": "deja-dup",
     "total": 343,
     "translated": 298,
     "untranslated": 45,
-    "completionPct": 87
+    "needReview": 0,
+    "changed": 2,
+    "completionPct": 86.88
   },
-  "shotwell": {
+  "shotwell/shotwell": {
+    "name": "shotwell",
+    "sourcePackage": "shotwell",
     "total": 1244,
     "translated": 1239,
     "untranslated": 5,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 99.6
   },
-  "libwnck": {
+  "libwnck3/libwnck": {
+    "name": "libwnck",
+    "sourcePackage": "libwnck3",
     "total": 231,
     "translated": 231,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "simple-scan": {
-    "total": 217,
-    "translated": 217,
-    "untranslated": 0,
-    "completionPct": 100
+  "simple-scan/simple-scan": {
+    "name": "simple-scan",
+    "sourcePackage": "simple-scan",
+    "total": 220,
+    "translated": 195,
+    "untranslated": 25,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 88.64
   },
-  "system-config-printer": {
+  "system-config-printer/system-config-printer": {
+    "name": "system-config-printer",
+    "sourcePackage": "system-config-printer",
     "total": 930,
     "translated": 930,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "gnome-calendar": {
-    "total": 342,
-    "translated": 257,
-    "untranslated": 85,
-    "completionPct": 75
+  "gnome-calendar/gnome-calendar": {
+    "name": "gnome-calendar",
+    "sourcePackage": "gnome-calendar",
+    "total": 343,
+    "translated": 253,
+    "untranslated": 90,
+    "needReview": 1,
+    "changed": 1,
+    "completionPct": 73.76
   },
-  "gnome-bluetooth2": {
+  "gnome-bluetooth/gnome-bluetooth2": {
+    "name": "gnome-bluetooth2",
+    "sourcePackage": "gnome-bluetooth",
     "total": 110,
     "translated": 110,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "ibus10": {
+  "ibus/ibus10": {
+    "name": "ibus10",
+    "sourcePackage": "ibus",
     "total": 629,
     "translated": 623,
     "untranslated": 6,
-    "completionPct": 99
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 99.05
   },
-  "policykit-1-gnome": {
+  "policykit-1-gnome/policykit-1-gnome": {
+    "name": "policykit-1-gnome",
+    "sourcePackage": "policykit-1-gnome",
     "total": 16,
     "translated": 16,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "alternative-toolbar": {
+  "rhythmbox-plugin-alternative-toolbar/alternative-toolbar": {
+    "name": "alternative-toolbar",
+    "sourcePackage": "rhythmbox-plugin-alternative-toolbar",
     "total": 57,
     "translated": 57,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "atk10": {
+  "atk1.0/atk10": {
+    "name": "atk10",
+    "sourcePackage": "atk1.0",
     "total": 169,
     "translated": 169,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "avahi": {
+  "avahi/avahi": {
+    "name": "avahi",
+    "sourcePackage": "avahi",
     "total": 161,
     "translated": 161,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "baobab": {
-    "total": 78,
-    "translated": 69,
-    "untranslated": 9,
-    "completionPct": 88
-  },
-  "evolution-data-server": {
-    "total": 3,
-    "translated": 3,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "extension-manager": {
-    "total": 83,
-    "translated": 83,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "file-roller": {
-    "total": 300,
-    "translated": 299,
-    "untranslated": 1,
-    "completionPct": 100
-  },
-  "gcr": {
-    "total": 276,
-    "translated": 276,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gdm": {
-    "total": 130,
-    "translated": 118,
-    "untranslated": 12,
-    "completionPct": 91
-  },
-  "gnome-calculator": {
-    "total": 786,
-    "translated": 465,
-    "untranslated": 321,
-    "completionPct": 59
-  },
-  "gnome-desktop-3.0": {
-    "total": 41,
-    "translated": 41,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-disk-utility": {
-    "total": 753,
-    "translated": 753,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-font-viewer": {
-    "total": 206,
-    "translated": 206,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-icon-theme": {
-    "total": 2,
-    "translated": 2,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-keyring": {
-    "total": 99,
-    "translated": 99,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-logs": {
-    "total": 127,
-    "translated": 127,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-online-accounts": {
-    "total": 161,
-    "translated": 161,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-screenshot": {
-    "total": 77,
-    "translated": 77,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-settings-daemon": {
-    "total": 544,
-    "translated": 544,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-shell": {
-    "total": 726,
-    "translated": 707,
-    "untranslated": 19,
-    "completionPct": 97
-  },
-  "gnome-terminal": {
-    "total": 541,
-    "translated": 487,
-    "untranslated": 54,
-    "completionPct": 90
-  },
-  "gnome-todo": {
-    "total": 158,
-    "translated": 158,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-video-effects": {
-    "total": 68,
-    "translated": 20,
-    "untranslated": 48,
-    "completionPct": 29
-  },
-  "gparted": {
-    "total": 513,
-    "translated": 399,
-    "untranslated": 114,
-    "completionPct": 78
-  },
-  "grilo": {
-    "total": 36,
-    "translated": 36,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gsettings-ubuntu-touch-schemas": {
-    "total": 51,
-    "translated": 50,
-    "untranslated": 1,
-    "completionPct": 98
-  },
-  "gspell-1": {
-    "total": 31,
-    "translated": 31,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gtksourceview": {
-    "total": 106,
-    "translated": 106,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gutenprint": {
-    "total": 4864,
-    "translated": 4864,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gvfs": {
-    "total": 422,
-    "translated": 422,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "libgnomekbd": {
-    "total": 39,
-    "translated": 39,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "libgweather-3.0": {
-    "total": 240,
-    "translated": 240,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "libhandy": {
-    "total": 308,
-    "translated": 308,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "libpeas": {
-    "total": 34,
-    "translated": 34,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "libsecret": {
-    "total": 10,
-    "translated": 10,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "linux-pam": {
-    "total": 101,
-    "translated": 101,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "mousetweaks": {
-    "total": 34,
-    "translated": 34,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "mutter": {
-    "total": 174,
-    "translated": 172,
-    "untranslated": 2,
-    "completionPct": 99
-  },
-  "nautilus-sendto": {
-    "total": 10,
-    "translated": 10,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "nautilus-share": {
-    "total": 37,
-    "translated": 37,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "orca": {
-    "total": 1832,
-    "translated": 1832,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "org.gnome.characters": {
-    "total": 56,
-    "translated": 56,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "pulseaudio": {
-    "total": 572,
-    "translated": 572,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "remmina": {
-    "total": 1065,
-    "translated": 1045,
-    "untranslated": 20,
-    "completionPct": 98
-  },
-  "rhythmbox": {
-    "total": 952,
-    "translated": 952,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "seahorse": {
-    "total": 540,
-    "translated": 540,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "sound-theme-freedesktop": {
-    "total": 1,
-    "translated": 1,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "systemd": {
-    "total": 285,
-    "translated": 261,
-    "untranslated": 24,
-    "completionPct": 92
-  },
-  "totem-pl-parser": {
-    "total": 8,
-    "translated": 8,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "tracker": {
-    "total": 372,
-    "translated": 372,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "transmission": {
-    "total": 515,
-    "translated": 515,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "ubuntu-advantage-desktop-daemon": {
-    "total": 11,
-    "translated": 11,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "vino": {
-    "total": 94,
-    "translated": 94,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "vte-2.91": {
-    "total": 9,
-    "translated": 9,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "whoopsie-preferences": {
-    "total": 2,
-    "translated": 2,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "xdg-desktop-portal-gnome": {
+  "baobab/baobab": {
+    "name": "baobab",
+    "sourcePackage": "baobab",
     "total": 78,
     "translated": 78,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "xdg-desktop-portal-gtk": {
-    "total": 64,
-    "translated": 64,
+  "evolution-data-server/evolution-data-server": {
+    "name": "evolution-data-server",
+    "sourcePackage": "evolution-data-server",
+    "total": 1756,
+    "translated": 542,
+    "untranslated": 1214,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 30.87
+  },
+  "gnome-shell-extension-manager/extension-manager": {
+    "name": "extension-manager",
+    "sourcePackage": "gnome-shell-extension-manager",
+    "total": 83,
+    "translated": 83,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "xdg-user-dirs-gtk": {
-    "total": 11,
-    "translated": 11,
+  "file-roller/file-roller": {
+    "name": "file-roller",
+    "sourcePackage": "file-roller",
+    "total": 300,
+    "translated": 299,
+    "untranslated": 1,
+    "needReview": 0,
+    "changed": 8,
+    "completionPct": 99.67
+  },
+  "gcr/gcr": {
+    "name": "gcr",
+    "sourcePackage": "gcr",
+    "total": 276,
+    "translated": 276,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "xdiagnose": {
-    "total": 27,
-    "translated": 27,
+  "gdm3/gdm": {
+    "name": "gdm",
+    "sourcePackage": "gdm3",
+    "total": 126,
+    "translated": 119,
+    "untranslated": 7,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 94.44
+  },
+  "gnome-calculator/gnome-calculator": {
+    "name": "gnome-calculator",
+    "sourcePackage": "gnome-calculator",
+    "total": 786,
+    "translated": 465,
+    "untranslated": 321,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 59.16
+  },
+  "gnome-desktop/gnome-desktop-3.0": {
+    "name": "gnome-desktop-3.0",
+    "sourcePackage": "gnome-desktop",
+    "total": 31,
+    "translated": 31,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "zenity": {
-    "total": 200,
-    "translated": 200,
+  "gnome-disk-utility/gnome-disk-utility": {
+    "name": "gnome-disk-utility",
+    "sourcePackage": "gnome-disk-utility",
+    "total": 753,
+    "translated": 753,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "zeitgeist": {
+  "gnome-font-viewer/gnome-font-viewer": {
+    "name": "gnome-font-viewer",
+    "sourcePackage": "gnome-font-viewer",
+    "total": 206,
+    "translated": 206,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gnome-icon-theme/gnome-icon-theme": {
+    "name": "gnome-icon-theme",
+    "sourcePackage": "gnome-icon-theme",
     "total": 2,
     "translated": 2,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "appstream-glib": {
-    "total": 97,
-    "translated": 97,
+  "gnome-keyring/gnome-keyring": {
+    "name": "gnome-keyring",
+    "sourcePackage": "gnome-keyring",
+    "total": 99,
+    "translated": 99,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "networkmanager-openvpn": {
-    "total": 310,
-    "translated": 310,
+  "gnome-logs/gnome-logs": {
+    "name": "gnome-logs",
+    "sourcePackage": "gnome-logs",
+    "total": 127,
+    "translated": 127,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "networkmanager-pptp": {
-    "total": 94,
-    "translated": 94,
+  "gnome-online-accounts/gnome-online-accounts": {
+    "name": "gnome-online-accounts",
+    "sourcePackage": "gnome-online-accounts",
+    "total": 161,
+    "translated": 161,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "kcm-notificationhelper": {
-    "total": 16,
-    "translated": 16,
+  "gnome-screenshot/gnome-screenshot": {
+    "name": "gnome-screenshot",
+    "sourcePackage": "gnome-screenshot",
+    "total": 77,
+    "translated": 77,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "notificationhelper": {
-    "total": 25,
-    "translated": 25,
+  "gnome-settings-daemon/gnome-settings-daemon": {
+    "name": "gnome-settings-daemon",
+    "sourcePackage": "gnome-settings-daemon",
+    "total": 544,
+    "translated": 544,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "kubuntu-debug-installer": {
-    "total": 14,
-    "translated": 14,
+  "gnome-shell/gnome-shell": {
+    "name": "gnome-shell",
+    "sourcePackage": "gnome-shell",
+    "total": 740,
+    "translated": 701,
+    "untranslated": 39,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 94.73
+  },
+  "gnome-terminal/gnome-terminal": {
+    "name": "gnome-terminal",
+    "sourcePackage": "gnome-terminal",
+    "total": 541,
+    "translated": 487,
+    "untranslated": 54,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 90.02
+  },
+  "gnome-todo/gnome-todo": {
+    "name": "gnome-todo",
+    "sourcePackage": "gnome-todo",
+    "total": 158,
+    "translated": 158,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "polkit-1": {
-    "total": 12,
-    "translated": 12,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "exiv2": {
-    "total": 7380,
-    "translated": 7380,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "xz": {
-    "total": 260,
-    "translated": 260,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity-control-center": {
-    "total": 1266,
-    "translated": 1266,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "indicator-messages": {
-    "total": 10,
-    "translated": 10,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "indicator-sound": {
-    "total": 27,
-    "translated": 27,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "indicator-session": {
-    "total": 29,
-    "translated": 29,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "indicator-printers": {
-    "total": 13,
-    "translated": 13,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "indicator-power": {
-    "total": 37,
-    "translated": 37,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "indicator-keyboard": {
-    "total": 7,
-    "translated": 7,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "indicator-datetime": {
-    "total": 13,
-    "translated": 13,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "indicator-bluetooth": {
-    "total": 11,
-    "translated": 11,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "indicator-appmenu": {
-    "total": 3,
-    "translated": 3,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity-settings-daemon": {
-    "total": 376,
-    "translated": 376,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity-scope-manpages": {
-    "total": 8,
-    "translated": 8,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity-scope-home": {
-    "total": 97,
-    "translated": 97,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity-scope-devhelp": {
-    "total": 7,
-    "translated": 7,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity-scope-calculator": {
-    "total": 7,
-    "translated": 7,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity-lens-video": {
-    "total": 20,
+  "gnome-video-effects/gnome-video-effects": {
+    "name": "gnome-video-effects",
+    "sourcePackage": "gnome-video-effects",
+    "total": 68,
     "translated": 20,
-    "untranslated": 0,
-    "completionPct": 100
+    "untranslated": 48,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 29.41
   },
-  "unity-lens-photos": {
-    "total": 48,
-    "translated": 48,
-    "untranslated": 0,
-    "completionPct": 100
+  "gparted/gparted": {
+    "name": "gparted",
+    "sourcePackage": "gparted",
+    "total": 513,
+    "translated": 399,
+    "untranslated": 114,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 77.78
   },
-  "unity-lens-music": {
-    "total": 41,
-    "translated": 41,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity-lens-files": {
-    "total": 66,
-    "translated": 66,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity-lens-applications": {
-    "total": 55,
-    "translated": 55,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity-greeter": {
-    "total": 44,
-    "translated": 44,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "unity": {
-    "total": 302,
-    "translated": 302,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "command-not-found": {
-    "total": 29,
-    "translated": 29,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "ubuntu-help": {
-    "total": 167,
-    "translated": 167,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "desktop-kubuntu-notification-helper": {
-    "total": 17,
-    "translated": 17,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "desktop-kubuntu-web-shortcuts": {
+  "grilo/grilo": {
+    "name": "grilo",
+    "sourcePackage": "grilo",
     "total": 36,
     "translated": 36,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "kdesudo": {
-    "total": 39,
-    "translated": 39,
-    "untranslated": 0,
-    "completionPct": 100
+  "gsettings-ubuntu-touch-schemas/gsettings-ubuntu-touch-schemas": {
+    "name": "gsettings-ubuntu-touch-schemas",
+    "sourcePackage": "gsettings-ubuntu-touch-schemas",
+    "total": 51,
+    "translated": 50,
+    "untranslated": 1,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 98.04
   },
-  "kubuntu-patched-l10n": {
-    "total": 39,
-    "translated": 39,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "webkitgtk-4.1": {
-    "total": 524,
-    "translated": 524,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "webkitgtk-6.0": {
-    "total": 531,
-    "translated": 531,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "edubuntu-live": {
-    "total": 15,
-    "translated": 15,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "ubiquity-slideshow-xubuntu": {
-    "total": 15,
-    "translated": 15,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "ubiquity-slideshow-kubuntu": {
-    "total": 71,
-    "translated": 71,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "ubiquity-slideshow-ubuntustudio": {
+  "gspell/gspell-1": {
+    "name": "gspell-1",
+    "sourcePackage": "gspell",
     "total": 31,
     "translated": 31,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "slideshow-ubuntukylin": {
-    "total": 16,
-    "translated": 0,
-    "untranslated": 16,
-    "completionPct": 0
+  "gtksourceview3/gtksourceview": {
+    "name": "gtksourceview",
+    "sourcePackage": "gtksourceview3",
+    "total": 106,
+    "translated": 106,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "slideshow-ubuntu-mate": {
-    "total": 59,
-    "translated": 25,
-    "untranslated": 34,
-    "completionPct": 42
+  "gutenprint/gutenprint": {
+    "name": "gutenprint",
+    "sourcePackage": "gutenprint",
+    "total": 4864,
+    "translated": 4864,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "slideshow-oem-config-ubuntu-mate": {
-    "total": 59,
-    "translated": 27,
-    "untranslated": 32,
-    "completionPct": 46
+  "gvfs/gvfs": {
+    "name": "gvfs",
+    "sourcePackage": "gvfs",
+    "total": 419,
+    "translated": 419,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "slideshow-ubuntu-budgie": {
-    "total": 26,
-    "translated": 6,
-    "untranslated": 20,
-    "completionPct": 23
+  "libgnomekbd/libgnomekbd": {
+    "name": "libgnomekbd",
+    "sourcePackage": "libgnomekbd",
+    "total": 39,
+    "translated": 39,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "slideshow-oem-config-ubuntu-budgie": {
-    "total": 26,
-    "translated": 7,
-    "untranslated": 19,
-    "completionPct": 27
+  "libgweather/libgweather-3.0": {
+    "name": "libgweather-3.0",
+    "sourcePackage": "libgweather",
+    "total": 240,
+    "translated": 240,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "colord": {
-    "total": 120,
+  "libhandy-1/libhandy": {
+    "name": "libhandy",
+    "sourcePackage": "libhandy-1",
+    "total": 308,
+    "translated": 308,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "libpeas/libpeas": {
+    "name": "libpeas",
+    "sourcePackage": "libpeas",
+    "total": 34,
     "translated": 34,
-    "untranslated": 86,
-    "completionPct": 28
-  },
-  "gnome-themes-standard": {
-    "total": 6,
-    "translated": 6,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "ltsp-live": {
-    "total": 25,
-    "translated": 25,
+  "libsecret/libsecret": {
+    "name": "libsecret",
+    "sourcePackage": "libsecret",
+    "total": 10,
+    "translated": 10,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "modemmanager": {
-    "total": 19,
-    "translated": 2,
-    "untranslated": 17,
-    "completionPct": 11
+  "pam/linux-pam": {
+    "name": "linux-pam",
+    "sourcePackage": "pam",
+    "total": 101,
+    "translated": 101,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "zenmap": {
-    "total": 503,
-    "translated": 0,
-    "untranslated": 503,
-    "completionPct": 0
+  "mousetweaks/mousetweaks": {
+    "name": "mousetweaks",
+    "sourcePackage": "mousetweaks",
+    "total": 34,
+    "translated": 34,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "cluttergtk-1.0": {
+  "mutter/mutter": {
+    "name": "mutter",
+    "sourcePackage": "mutter",
+    "total": 176,
+    "translated": 170,
+    "untranslated": 6,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 96.59
+  },
+  "nautilus-sendto/nautilus-sendto": {
+    "name": "nautilus-sendto",
+    "sourcePackage": "nautilus-sendto",
+    "total": 10,
+    "translated": 10,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "nautilus-share/nautilus-share": {
+    "name": "nautilus-share",
+    "sourcePackage": "nautilus-share",
+    "total": 37,
+    "translated": 37,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "orca/orca": {
+    "name": "orca",
+    "sourcePackage": "orca",
+    "total": 1878,
+    "translated": 1422,
+    "untranslated": 456,
+    "needReview": 12,
+    "changed": 1,
+    "completionPct": 75.72
+  },
+  "gnome-characters/org.gnome.characters": {
+    "name": "org.gnome.characters",
+    "sourcePackage": "gnome-characters",
+    "total": 56,
+    "translated": 56,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "pulseaudio/pulseaudio": {
+    "name": "pulseaudio",
+    "sourcePackage": "pulseaudio",
+    "total": 572,
+    "translated": 572,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "remmina/remmina": {
+    "name": "remmina",
+    "sourcePackage": "remmina",
+    "total": 1065,
+    "translated": 1045,
+    "untranslated": 20,
+    "needReview": 0,
+    "changed": 3,
+    "completionPct": 98.12
+  },
+  "rhythmbox/rhythmbox": {
+    "name": "rhythmbox",
+    "sourcePackage": "rhythmbox",
+    "total": 952,
+    "translated": 952,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 1,
+    "completionPct": 100.0
+  },
+  "seahorse/seahorse": {
+    "name": "seahorse",
+    "sourcePackage": "seahorse",
+    "total": 540,
+    "translated": 540,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "sound-theme-freedesktop/sound-theme-freedesktop": {
+    "name": "sound-theme-freedesktop",
+    "sourcePackage": "sound-theme-freedesktop",
     "total": 1,
     "translated": 1,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "cinder": {
-    "total": 2242,
-    "translated": 0,
-    "untranslated": 2242,
-    "completionPct": 0
+  "systemd/systemd": {
+    "name": "systemd",
+    "sourcePackage": "systemd",
+    "total": 285,
+    "translated": 261,
+    "untranslated": 24,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 91.58
   },
-  "glance": {
-    "total": 695,
-    "translated": 0,
-    "untranslated": 695,
-    "completionPct": 0
+  "totem-pl-parser/totem-pl-parser": {
+    "name": "totem-pl-parser",
+    "sourcePackage": "totem-pl-parser",
+    "total": 8,
+    "translated": 8,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "keystone": {
-    "total": 323,
-    "translated": 11,
-    "untranslated": 312,
-    "completionPct": 3
+  "tracker/tracker": {
+    "name": "tracker",
+    "sourcePackage": "tracker",
+    "total": 372,
+    "translated": 372,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "nova": {
-    "total": 1313,
-    "translated": 0,
-    "untranslated": 1313,
-    "completionPct": 0
+  "transmission/transmission": {
+    "name": "transmission",
+    "sourcePackage": "transmission",
+    "total": 515,
+    "translated": 515,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "rrdtool": {
-    "total": 32,
-    "translated": 0,
-    "untranslated": 32,
-    "completionPct": 0
-  },
-  "swift": {
-    "total": 196,
-    "translated": 0,
-    "untranslated": 196,
-    "completionPct": 0
-  },
-  "packagekit": {
-    "total": 497,
-    "translated": 0,
-    "untranslated": 497,
-    "completionPct": 0
-  },
-  "glib20": {
-    "total": 1262,
-    "translated": 0,
-    "untranslated": 1262,
-    "completionPct": 0
-  },
-  "gst-plugins-base-1.0": {
-    "total": 237,
-    "translated": 41,
-    "untranslated": 196,
-    "completionPct": 17
-  },
-  "gst-plugins-good-1.0": {
-    "total": 104,
-    "translated": 57,
-    "untranslated": 47,
-    "completionPct": 55
-  },
-  "gstreamer-1.0": {
-    "total": 397,
-    "translated": 136,
-    "untranslated": 261,
-    "completionPct": 34
-  },
-  "doc-base": {
-    "total": 93,
-    "translated": 0,
-    "untranslated": 93,
-    "completionPct": 0
-  },
-  "gsettings-desktop-schemas": {
-    "total": 691,
-    "translated": 1,
-    "untranslated": 690,
-    "completionPct": 0
-  },
-  "duplicity": {
-    "total": 327,
-    "translated": 0,
-    "untranslated": 327,
-    "completionPct": 0
-  },
-  "notification-daemon": {
+  "ubuntu-advantage-desktop-daemon/ubuntu-advantage-desktop-daemon": {
+    "name": "ubuntu-advantage-desktop-daemon",
+    "sourcePackage": "ubuntu-advantage-desktop-daemon",
     "total": 11,
     "translated": 11,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "pastebin": {
-    "total": 32,
-    "translated": 4,
-    "untranslated": 28,
-    "completionPct": 13
+  "vino/vino": {
+    "name": "vino",
+    "sourcePackage": "vino",
+    "total": 94,
+    "translated": 94,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "apt": {
-    "total": 419,
-    "translated": 140,
-    "untranslated": 279,
-    "completionPct": 33
+  "vte2.91/vte-2.91": {
+    "name": "vte-2.91",
+    "sourcePackage": "vte2.91",
+    "total": 9,
+    "translated": 9,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "apt-all": {
-    "total": 768,
-    "translated": 0,
-    "untranslated": 768,
-    "completionPct": 0
+  "whoopsie-preferences/whoopsie-preferences": {
+    "name": "whoopsie-preferences",
+    "sourcePackage": "whoopsie-preferences",
+    "total": 2,
+    "translated": 2,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "apt-utils": {
-    "total": 57,
-    "translated": 0,
-    "untranslated": 57,
-    "completionPct": 0
+  "xdg-desktop-portal-gnome/xdg-desktop-portal-gnome": {
+    "name": "xdg-desktop-portal-gnome",
+    "sourcePackage": "xdg-desktop-portal-gnome",
+    "total": 78,
+    "translated": 78,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "apt.sh": {
-    "total": 8,
-    "translated": 0,
-    "untranslated": 8,
-    "completionPct": 0
+  "xdg-desktop-portal-gtk/xdg-desktop-portal-gtk": {
+    "name": "xdg-desktop-portal-gtk",
+    "sourcePackage": "xdg-desktop-portal-gtk",
+    "total": 64,
+    "translated": 64,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "grub": {
-    "total": 1693,
-    "translated": 23,
-    "untranslated": 1670,
-    "completionPct": 1
+  "xdg-user-dirs-gtk/xdg-user-dirs-gtk": {
+    "name": "xdg-user-dirs-gtk",
+    "sourcePackage": "xdg-user-dirs-gtk",
+    "total": 11,
+    "translated": 11,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "libapt-inst": {
-    "total": 36,
+  "xdiagnose/xdiagnose": {
+    "name": "xdiagnose",
+    "sourcePackage": "xdiagnose",
+    "total": 27,
+    "translated": 27,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "zenity/zenity": {
+    "name": "zenity",
+    "sourcePackage": "zenity",
+    "total": 200,
+    "translated": 200,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "zeitgeist/zeitgeist": {
+    "name": "zeitgeist",
+    "sourcePackage": "zeitgeist",
+    "total": 2,
+    "translated": 2,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "appstream-glib/appstream-glib": {
+    "name": "appstream-glib",
+    "sourcePackage": "appstream-glib",
+    "total": 97,
+    "translated": 97,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "network-manager-openvpn/networkmanager-openvpn": {
+    "name": "networkmanager-openvpn",
+    "sourcePackage": "network-manager-openvpn",
+    "total": 310,
+    "translated": 310,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "network-manager-pptp/networkmanager-pptp": {
+    "name": "networkmanager-pptp",
+    "sourcePackage": "network-manager-pptp",
+    "total": 94,
+    "translated": 94,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "kubuntu-notification-helper/kcm-notificationhelper": {
+    "name": "kcm-notificationhelper",
+    "sourcePackage": "kubuntu-notification-helper",
+    "total": 16,
     "translated": 16,
-    "untranslated": 20,
-    "completionPct": 44
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "libapt-pkg": {
-    "total": 271,
-    "translated": 0,
-    "untranslated": 271,
-    "completionPct": 0
-  },
-  "networkmanager": {
-    "total": 2377,
-    "translated": 62,
-    "untranslated": 2315,
-    "completionPct": 3
-  },
-  "ureadahead": {
+  "kubuntu-notification-helper/notificationhelper": {
+    "name": "notificationhelper",
+    "sourcePackage": "kubuntu-notification-helper",
     "total": 25,
-    "translated": 0,
-    "untranslated": 25,
-    "completionPct": 0
+    "translated": 25,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "ubuntu-wallpapers": {
-    "total": 365,
-    "translated": 96,
-    "untranslated": 269,
-    "completionPct": 26
-  },
-  "e2fsprogs": {
-    "total": 1682,
-    "translated": 0,
-    "untranslated": 1682,
-    "completionPct": 0
-  },
-  "phonon-gstreamer": {
+  "kubuntu-debug-installer/kubuntu-debug-installer": {
+    "name": "kubuntu-debug-installer",
+    "sourcePackage": "kubuntu-debug-installer",
     "total": 14,
     "translated": 14,
     "untranslated": 0,
-    "completionPct": 100
-  },
-  "nano": {
-    "total": 647,
-    "translated": 6,
-    "untranslated": 641,
-    "completionPct": 1
-  },
-  "xkeyboard-config": {
-    "total": 1299,
-    "translated": 0,
-    "untranslated": 1299,
-    "completionPct": 0
-  },
-  "ufw": {
-    "total": 186,
-    "translated": 1,
-    "untranslated": 185,
-    "completionPct": 1
-  },
-  "udisks2": {
-    "total": 636,
-    "translated": 0,
-    "untranslated": 636,
-    "completionPct": 0
-  },
-  "procps-ng": {
-    "total": 925,
-    "translated": 0,
-    "untranslated": 925,
-    "completionPct": 0
-  },
-  "adduser": {
-    "total": 139,
-    "translated": 5,
-    "untranslated": 134,
-    "completionPct": 4
-  },
-  "alsa-utils": {
-    "total": 338,
-    "translated": 0,
-    "untranslated": 338,
-    "completionPct": 0
-  },
-  "apparmorapplet": {
-    "total": 7,
-    "translated": 4,
-    "untranslated": 3,
-    "completionPct": 57
-  },
-  "aptitude": {
-    "total": 1582,
-    "translated": 9,
-    "untranslated": 1573,
-    "completionPct": 1
-  },
-  "aspell": {
-    "total": 302,
-    "translated": 0,
-    "untranslated": 302,
-    "completionPct": 0
-  },
-  "attr": {
-    "total": 33,
-    "translated": 0,
-    "untranslated": 33,
-    "completionPct": 0
-  },
-  "bash": {
-    "total": 612,
-    "translated": 15,
-    "untranslated": 597,
-    "completionPct": 2
-  },
-  "bfd": {
-    "total": 1997,
-    "translated": 0,
-    "untranslated": 1997,
-    "completionPct": 0
-  },
-  "binutils": {
-    "total": 2751,
-    "translated": 0,
-    "untranslated": 2751,
-    "completionPct": 0
-  },
-  "byobu": {
-    "total": 44,
-    "translated": 11,
-    "untranslated": 33,
-    "completionPct": 25
-  },
-  "coreutils": {
-    "total": 1902,
-    "translated": 3,
-    "untranslated": 1899,
-    "completionPct": 0
-  },
-  "cpio": {
-    "total": 317,
-    "translated": 0,
-    "untranslated": 317,
-    "completionPct": 0
-  },
-  "cpplib": {
-    "total": 213,
-    "translated": 0,
-    "untranslated": 213,
-    "completionPct": 0
-  },
-  "cryptsetup": {
-    "total": 919,
-    "translated": 0,
-    "untranslated": 919,
-    "completionPct": 0
-  },
-  "cryptsetup-luks": {
-    "total": 64,
-    "translated": 31,
-    "untranslated": 33,
-    "completionPct": 48
-  },
-  "cups": {
-    "total": 4016,
-    "translated": 0,
-    "untranslated": 4016,
-    "completionPct": 0
-  },
-  "cups-pk-helper": {
-    "total": 22,
-    "translated": 22,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "debconf": {
-    "total": 77,
-    "translated": 0,
-    "untranslated": 77,
-    "completionPct": 0
-  },
-  "debian-tasks": {
-    "total": 2,
-    "translated": 1,
-    "untranslated": 1,
-    "completionPct": 50
-  },
-  "diffutils": {
-    "total": 265,
-    "translated": 0,
-    "untranslated": 265,
-    "completionPct": 0
-  },
-  "dnsmasq": {
-    "total": 309,
-    "translated": 0,
-    "untranslated": 309,
-    "completionPct": 0
-  },
-  "dpkg": {
-    "total": 1209,
-    "translated": 2,
-    "untranslated": 1207,
-    "completionPct": 0
-  },
-  "dpkg-dev": {
-    "total": 714,
-    "translated": 0,
-    "untranslated": 714,
-    "completionPct": 0
-  },
-  "dselect": {
-    "total": 264,
-    "translated": 10,
-    "untranslated": 254,
-    "completionPct": 4
-  },
-  "eject": {
-    "total": 78,
-    "translated": 0,
-    "untranslated": 78,
-    "completionPct": 0
-  },
-  "elfutils": {
-    "total": 1412,
-    "translated": 0,
-    "untranslated": 1412,
-    "completionPct": 0
-  },
-  "findutils": {
-    "total": 247,
-    "translated": 0,
-    "untranslated": 247,
-    "completionPct": 0
-  },
-  "fwupd": {
-    "total": 851,
-    "translated": 0,
-    "untranslated": 851,
-    "completionPct": 0
-  },
-  "gas": {
-    "total": 4969,
-    "translated": 0,
-    "untranslated": 4969,
-    "completionPct": 0
-  },
-  "gcc": {
-    "total": 12372,
-    "translated": 0,
-    "untranslated": 12372,
-    "completionPct": 0
-  },
-  "gdb": {
-    "total": 7884,
-    "translated": 0,
-    "untranslated": 7884,
-    "completionPct": 0
-  },
-  "gettext-runtime": {
-    "total": 72,
-    "translated": 0,
-    "untranslated": 72,
-    "completionPct": 0
-  },
-  "gettext-tools": {
-    "total": 808,
-    "translated": 0,
-    "untranslated": 808,
-    "completionPct": 0
-  },
-  "gnupg": {
-    "total": 1297,
-    "translated": 0,
-    "untranslated": 1297,
-    "completionPct": 0
-  },
-  "gnupg2": {
-    "total": 2219,
-    "translated": 0,
-    "untranslated": 2219,
-    "completionPct": 0
-  },
-  "gnutls28": {
-    "total": 425,
-    "translated": 0,
-    "untranslated": 425,
-    "completionPct": 0
-  },
-  "gnutls30": {
-    "total": 425,
-    "translated": 0,
-    "untranslated": 425,
-    "completionPct": 0
-  },
-  "gold": {
-    "total": 933,
-    "translated": 0,
-    "untranslated": 933,
-    "completionPct": 0
-  },
-  "gprof": {
-    "total": 97,
-    "translated": 0,
-    "untranslated": 97,
-    "completionPct": 0
-  },
-  "grep": {
-    "total": 115,
-    "translated": 0,
-    "untranslated": 115,
-    "completionPct": 0
-  },
-  "hunspell": {
-    "total": 79,
-    "translated": 1,
-    "untranslated": 78,
-    "completionPct": 1
-  },
-  "kbd": {
-    "total": 358,
-    "translated": 0,
-    "untranslated": 358,
-    "completionPct": 0
-  },
-  "kerneloops": {
-    "total": 11,
-    "translated": 7,
-    "untranslated": 4,
-    "completionPct": 64
-  },
-  "ld": {
-    "total": 1230,
-    "translated": 0,
-    "untranslated": 1230,
-    "completionPct": 0
-  },
-  "lftp": {
-    "total": 503,
-    "translated": 0,
-    "untranslated": 503,
-    "completionPct": 0
-  },
-  "libexif-12": {
-    "total": 1325,
-    "translated": 0,
-    "untranslated": 1325,
-    "completionPct": 0
-  },
-  "libgnutls": {
-    "total": 280,
-    "translated": 0,
-    "untranslated": 280,
-    "completionPct": 0
-  },
-  "libgpg-error": {
-    "total": 497,
-    "translated": 0,
-    "untranslated": 497,
-    "completionPct": 0
-  },
-  "libgphoto2-2": {
-    "total": 2232,
-    "translated": 0,
-    "untranslated": 2232,
-    "completionPct": 0
-  },
-  "libgphoto2-port-0": {
-    "total": 119,
-    "translated": 27,
-    "untranslated": 92,
-    "completionPct": 23
-  },
-  "libgpod": {
-    "total": 185,
-    "translated": 0,
-    "untranslated": 185,
-    "completionPct": 0
-  },
-  "libgtop2": {
-    "total": 40,
-    "translated": 0,
-    "untranslated": 40,
-    "completionPct": 0
-  },
-  "libidn": {
-    "total": 59,
-    "translated": 0,
-    "untranslated": 59,
-    "completionPct": 0
-  },
-  "libidn2": {
-    "total": 41,
-    "translated": 0,
-    "untranslated": 41,
-    "completionPct": 0
-  },
-  "libstdc++": {
-    "total": 10,
-    "translated": 10,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "libvisual-0.4": {
-    "total": 205,
-    "translated": 0,
-    "untranslated": 205,
-    "completionPct": 0
-  },
-  "libvisual-plugins": {
-    "total": 109,
-    "translated": 0,
-    "untranslated": 109,
-    "completionPct": 0
-  },
-  "lshw": {
-    "total": 304,
-    "translated": 0,
-    "untranslated": 304,
-    "completionPct": 0
-  },
-  "luksformat": {
-    "total": 10,
-    "translated": 10,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "m17n-db": {
-    "total": 74,
-    "translated": 0,
-    "untranslated": 74,
-    "completionPct": 0
-  },
-  "make": {
-    "total": 477,
-    "translated": 0,
-    "untranslated": 477,
-    "completionPct": 0
-  },
-  "man-db": {
-    "total": 204,
-    "translated": 0,
-    "untranslated": 204,
-    "completionPct": 0
-  },
-  "man-db-gnulib": {
-    "total": 50,
-    "translated": 0,
-    "untranslated": 50,
-    "completionPct": 0
-  },
-  "mlocate": {
-    "total": 51,
-    "translated": 0,
-    "untranslated": 51,
-    "completionPct": 0
-  },
-  "neon": {
-    "total": 146,
-    "translated": 0,
-    "untranslated": 146,
-    "completionPct": 0
-  },
-  "net-tools": {
-    "total": 582,
-    "translated": 0,
-    "untranslated": 582,
-    "completionPct": 0
-  },
-  "newt": {
-    "total": 4,
-    "translated": 4,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "opcodes": {
-    "total": 486,
-    "translated": 1,
-    "untranslated": 485,
-    "completionPct": 0
-  },
-  "p11-kit": {
-    "total": 395,
-    "translated": 66,
-    "untranslated": 329,
-    "completionPct": 17
-  },
-  "parse-debianchangelog": {
-    "total": 38,
-    "translated": 0,
-    "untranslated": 38,
-    "completionPct": 0
-  },
-  "parse-debianchangelog-pod": {
-    "total": 191,
-    "translated": 0,
-    "untranslated": 191,
-    "completionPct": 0
-  },
-  "parted": {
-    "total": 577,
-    "translated": 0,
-    "untranslated": 577,
-    "completionPct": 0
-  },
-  "popt": {
-    "total": 32,
-    "translated": 0,
-    "untranslated": 32,
-    "completionPct": 0
-  },
-  "pppconfig": {
-    "total": 137,
-    "translated": 0,
-    "untranslated": 137,
-    "completionPct": 0
-  },
-  "pppoeconf": {
-    "total": 32,
-    "translated": 0,
-    "untranslated": 32,
-    "completionPct": 0
-  },
-  "psmisc": {
-    "total": 94,
-    "translated": 0,
-    "untranslated": 94,
-    "completionPct": 0
-  },
-  "sane-backends": {
-    "total": 1282,
-    "translated": 0,
-    "untranslated": 1282,
-    "completionPct": 0
-  },
-  "sed": {
-    "total": 146,
-    "translated": 37,
-    "untranslated": 109,
-    "completionPct": 25
-  },
-  "shadow": {
-    "total": 678,
-    "translated": 0,
-    "untranslated": 678,
-    "completionPct": 0
-  },
-  "shared-mime-info": {
-    "total": 773,
-    "translated": 0,
-    "untranslated": 773,
-    "completionPct": 0
-  },
-  "subdomain-parser": {
-    "total": 84,
-    "translated": 0,
-    "untranslated": 84,
-    "completionPct": 0
-  },
-  "sudo": {
-    "total": 241,
-    "translated": 2,
-    "untranslated": 239,
-    "completionPct": 1
-  },
-  "sudoers": {
-    "total": 709,
-    "translated": 0,
-    "untranslated": 709,
-    "completionPct": 0
-  },
-  "tar": {
-    "total": 598,
-    "translated": 0,
-    "untranslated": 598,
-    "completionPct": 0
-  },
-  "tasksel": {
-    "total": 2,
-    "translated": 2,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "texinfo": {
-    "total": 870,
-    "translated": 0,
-    "untranslated": 870,
-    "completionPct": 0
-  },
-  "unattended-upgrades": {
-    "total": 92,
-    "translated": 0,
-    "untranslated": 92,
-    "completionPct": 0
-  },
-  "upower": {
-    "total": 10,
-    "translated": 10,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "util-linux": {
-    "total": 5713,
-    "translated": 0,
-    "untranslated": 5713,
-    "completionPct": 0
-  },
-  "vim": {
-    "total": 3112,
-    "translated": 0,
-    "untranslated": 3112,
-    "completionPct": 0
-  },
-  "w3m": {
-    "total": 237,
-    "translated": 0,
-    "untranslated": 237,
-    "completionPct": 0
-  },
-  "wget": {
-    "total": 600,
-    "translated": 0,
-    "untranslated": 600,
-    "completionPct": 0
-  },
-  "whois": {
-    "total": 40,
-    "translated": 0,
-    "untranslated": 40,
-    "completionPct": 0
-  },
-  "xfsprogs": {
-    "total": 3717,
-    "translated": 0,
-    "untranslated": 3717,
-    "completionPct": 0
-  },
-  "gdata": {
-    "total": 87,
-    "translated": 0,
-    "untranslated": 87,
-    "completionPct": 0
-  },
-  "ibus-table": {
-    "total": 153,
-    "translated": 1,
-    "untranslated": 152,
-    "completionPct": 1
-  },
-  "libelf": {
-    "total": 76,
-    "translated": 0,
-    "untranslated": 76,
-    "completionPct": 0
-  },
-  "libnih": {
-    "total": 125,
-    "translated": 0,
-    "untranslated": 125,
-    "completionPct": 0
-  },
-  "gdk-pixbuf": {
-    "total": 198,
-    "translated": 98,
-    "untranslated": 100,
-    "completionPct": 49
-  },
-  "accounts-service": {
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "policykit-1/polkit-1": {
+    "name": "polkit-1",
+    "sourcePackage": "policykit-1",
     "total": 12,
     "translated": 12,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "apparmor-parser": {
-    "total": 207,
-    "translated": 0,
-    "untranslated": 207,
-    "completionPct": 0
+  "exiv2/exiv2": {
+    "name": "exiv2",
+    "sourcePackage": "exiv2",
+    "total": 7380,
+    "translated": 7380,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "apparmor-utils": {
-    "total": 243,
-    "translated": 0,
-    "untranslated": 243,
-    "completionPct": 0
+  "xz-utils/xz": {
+    "name": "xz",
+    "sourcePackage": "xz-utils",
+    "total": 260,
+    "translated": 260,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "bzr": {
-    "total": 2380,
-    "translated": 0,
-    "untranslated": 2380,
-    "completionPct": 0
+  "unity-control-center/unity-control-center": {
+    "name": "unity-control-center",
+    "sourcePackage": "unity-control-center",
+    "total": 1266,
+    "translated": 1266,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 21,
+    "completionPct": 100.0
   },
-  "glib-networking": {
-    "total": 68,
-    "translated": 0,
-    "untranslated": 68,
-    "completionPct": 0
-  },
-  "gtk": {
-    "total": 862,
-    "translated": 816,
-    "untranslated": 46,
-    "completionPct": 95
-  },
-  "gtk-properties": {
-    "total": 1729,
-    "translated": 1644,
-    "untranslated": 85,
-    "completionPct": 95
-  },
-  "json-glib": {
-    "total": 48,
-    "translated": 0,
-    "untranslated": 48,
-    "completionPct": 0
-  },
-  "libgweather-locations": {
-    "total": 4460,
-    "translated": 4344,
-    "untranslated": 116,
-    "completionPct": 97
-  },
-  "libsoup": {
-    "total": 43,
-    "translated": 0,
-    "untranslated": 43,
-    "completionPct": 0
-  },
-  "pipewire": {
-    "total": 120,
-    "translated": 102,
-    "untranslated": 18,
-    "completionPct": 85
-  },
-  "ibus-chewing": {
-    "total": 73,
-    "translated": 31,
-    "untranslated": 42,
-    "completionPct": 42
-  },
-  "ibus-hangul": {
-    "total": 30,
-    "translated": 13,
-    "untranslated": 17,
-    "completionPct": 43
-  },
-  "ibus-libpinyin": {
-    "total": 178,
-    "translated": 0,
-    "untranslated": 178,
-    "completionPct": 0
-  },
-  "ibus-m17n": {
-    "total": 25,
-    "translated": 0,
-    "untranslated": 25,
-    "completionPct": 0
-  },
-  "ibus-unikey": {
-    "total": 39,
-    "translated": 0,
-    "untranslated": 39,
-    "completionPct": 0
-  },
-  "xen-xm": {
+  "indicator-messages/indicator-messages": {
+    "name": "indicator-messages",
+    "sourcePackage": "indicator-messages",
     "total": 10,
     "translated": 10,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "appstream": {
-    "total": 778,
-    "translated": 0,
-    "untranslated": 778,
-    "completionPct": 0
-  },
-  "m17n-contrib": {
-    "total": 7,
-    "translated": 0,
-    "untranslated": 7,
-    "completionPct": 0
-  },
-  "ndisc6": {
-    "total": 108,
-    "translated": 73,
-    "untranslated": 35,
-    "completionPct": 68
-  },
-  "at-spi2-core": {
-    "total": 2,
-    "translated": 2,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "wdiff": {
-    "total": 119,
-    "translated": 25,
-    "untranslated": 94,
-    "completionPct": 21
-  },
-  "wdiff-gnulib": {
-    "total": 31,
-    "translated": 27,
-    "untranslated": 4,
-    "completionPct": 87
-  },
-  "acl": {
-    "total": 55,
-    "translated": 9,
-    "untranslated": 46,
-    "completionPct": 16
-  },
-  "apt-listchanges": {
-    "total": 67,
-    "translated": 11,
-    "untranslated": 56,
-    "completionPct": 16
-  },
-  "bison": {
-    "total": 253,
-    "translated": 13,
-    "untranslated": 240,
-    "completionPct": 5
-  },
-  "bison-runtime": {
-    "total": 9,
-    "translated": 9,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "checkbox": {
-    "total": 726,
-    "translated": 50,
-    "untranslated": 676,
-    "completionPct": 7
-  },
-  "cracklib": {
-    "total": 16,
-    "translated": 16,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "cwidget": {
-    "total": 14,
-    "translated": 14,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "dctrl-tools": {
-    "total": 107,
-    "translated": 0,
-    "untranslated": 107,
-    "completionPct": 0
-  },
-  "devscripts": {
-    "total": 4265,
-    "translated": 31,
-    "untranslated": 4234,
-    "completionPct": 1
-  },
-  "fetchmail": {
-    "total": 772,
-    "translated": 5,
-    "untranslated": 767,
-    "completionPct": 1
-  },
-  "flex": {
-    "total": 169,
-    "translated": 0,
-    "untranslated": 169,
-    "completionPct": 0
-  },
-  "fontforge": {
-    "total": 7005,
-    "translated": 0,
-    "untranslated": 7005,
-    "completionPct": 0
-  },
-  "gawk": {
-    "total": 779,
-    "translated": 9,
-    "untranslated": 770,
-    "completionPct": 1
-  },
-  "git-gui": {
-    "total": 579,
-    "translated": 0,
-    "untranslated": 579,
-    "completionPct": 0
-  },
-  "godbcconfig": {
-    "total": 69,
-    "translated": 0,
-    "untranslated": 69,
-    "completionPct": 0
-  },
-  "hello": {
-    "total": 46,
-    "translated": 8,
-    "untranslated": 38,
-    "completionPct": 17
-  },
-  "hello-debhelper": {
-    "total": 31,
-    "translated": 0,
-    "untranslated": 31,
-    "completionPct": 0
-  },
-  "help2man": {
-    "total": 49,
-    "translated": 0,
-    "untranslated": 49,
-    "completionPct": 0
-  },
-  "im-config": {
-    "total": 40,
-    "translated": 0,
-    "untranslated": 40,
-    "completionPct": 0
-  },
-  "indent": {
-    "total": 52,
-    "translated": 47,
-    "untranslated": 5,
-    "completionPct": 90
-  },
-  "isoquery": {
-    "total": 20,
-    "translated": 0,
-    "untranslated": 20,
-    "completionPct": 0
-  },
-  "jabberbot": {
+  "indicator-sound/indicator-sound": {
+    "name": "indicator-sound",
+    "sourcePackage": "indicator-sound",
     "total": 27,
-    "translated": 0,
-    "untranslated": 27,
-    "completionPct": 0
-  },
-  "ldm": {
-    "total": 19,
-    "translated": 19,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "libcwidget3": {
-    "total": 14,
-    "translated": 14,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "libvirt": {
-    "total": 11015,
-    "translated": 141,
-    "untranslated": 10874,
-    "completionPct": 1
-  },
-  "ltsp": {
-    "total": 110,
-    "translated": 0,
-    "untranslated": 110,
-    "completionPct": 0
-  },
-  "ltsp-login": {
-    "total": 6,
-    "translated": 6,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "lvm2": {
-    "total": 1556,
-    "translated": 0,
-    "untranslated": 1556,
-    "completionPct": 0
-  },
-  "mailman": {
-    "total": 1472,
-    "translated": 0,
-    "untranslated": 1472,
-    "completionPct": 0
-  },
-  "moinmoin": {
-    "total": 933,
-    "translated": 0,
-    "untranslated": 933,
-    "completionPct": 0
-  },
-  "mutt": {
-    "total": 1428,
-    "translated": 0,
-    "untranslated": 1428,
-    "completionPct": 0
-  },
-  "nss-db": {
-    "total": 18,
-    "translated": 18,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "powertop": {
-    "total": 204,
-    "translated": 0,
-    "untranslated": 204,
-    "completionPct": 0
-  },
-  "quota": {
-    "total": 573,
-    "translated": 18,
-    "untranslated": 555,
-    "completionPct": 3
-  },
-  "recode": {
-    "total": 79,
-    "translated": 0,
-    "untranslated": 79,
-    "completionPct": 0
-  },
-  "sharutils": {
-    "total": 304,
-    "translated": 0,
-    "untranslated": 304,
-    "completionPct": 0
-  },
-  "subversion": {
-    "total": 2956,
-    "translated": 0,
-    "untranslated": 2956,
-    "completionPct": 0
-  },
-  "sysstat": {
-    "total": 88,
-    "translated": 23,
-    "untranslated": 65,
-    "completionPct": 26
-  },
-  "tmispell-voikko": {
-    "total": 28,
-    "translated": 23,
-    "untranslated": 5,
-    "completionPct": 82
-  },
-  "utf8": {
-    "total": 0,
-    "translated": 0,
-    "untranslated": 0,
-    "completionPct": 0
-  },
-  "xfsdump": {
-    "total": 768,
-    "translated": 0,
-    "untranslated": 768,
-    "completionPct": 0
-  },
-  "live-build": {
-    "total": 256,
-    "translated": 0,
-    "untranslated": 256,
-    "completionPct": 0
-  },
-  "live-helper": {
-    "total": 258,
-    "translated": 0,
-    "untranslated": 258,
-    "completionPct": 0
-  },
-  "aa-enabled": {
-    "total": 9,
-    "translated": 9,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "adsys": {
-    "total": 88,
-    "translated": 0,
-    "untranslated": 88,
-    "completionPct": 0
-  },
-  "amtk-5": {
-    "total": 3,
-    "translated": 3,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "anjuta": {
-    "total": 2062,
-    "translated": 2,
-    "untranslated": 2060,
-    "completionPct": 0
-  },
-  "anjuta-extras": {
-    "total": 119,
-    "translated": 0,
-    "untranslated": 119,
-    "completionPct": 0
-  },
-  "appindicatorextension": {
-    "total": 29,
-    "translated": 0,
-    "untranslated": 29,
-    "completionPct": 0
-  },
-  "apt.c": {
-    "total": 411,
-    "translated": 0,
-    "untranslated": 411,
-    "completionPct": 0
-  },
-  "balsa": {
-    "total": 1646,
-    "translated": 0,
-    "untranslated": 1646,
-    "completionPct": 0
-  },
-  "bison-gnulib": {
-    "total": 46,
-    "translated": 0,
-    "untranslated": 46,
-    "completionPct": 0
-  },
-  "brltty": {
-    "total": 956,
-    "translated": 0,
-    "untranslated": 956,
-    "completionPct": 0
-  },
-  "conf": {
-    "total": 50,
-    "translated": 0,
-    "untranslated": 50,
-    "completionPct": 0
-  },
-  "cpdb-libs": {
-    "total": 78,
-    "translated": 0,
-    "untranslated": 78,
-    "completionPct": 0
-  },
-  "dashtodock": {
-    "total": 164,
-    "translated": 0,
-    "untranslated": 164,
-    "completionPct": 0
-  },
-  "debianutils": {
-    "total": 13,
-    "translated": 0,
-    "untranslated": 13,
-    "completionPct": 0
-  },
-  "desktop-kde-config-whoopsie": {
-    "total": 3,
-    "translated": 3,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "desktop-kubuntu-driver-manager": {
-    "total": 3,
-    "translated": 3,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "ding": {
-    "total": 198,
-    "translated": 0,
-    "untranslated": 198,
-    "completionPct": 0
-  },
-  "dpkg-cross": {
-    "total": 64,
-    "translated": 0,
-    "untranslated": 64,
-    "completionPct": 0
-  },
-  "empathy": {
-    "total": 767,
-    "translated": 600,
-    "untranslated": 167,
-    "completionPct": 78
-  },
-  "empathy-tpaw": {
-    "total": 182,
-    "translated": 100,
-    "untranslated": 82,
-    "completionPct": 55
-  },
-  "epiphany": {
-    "total": 716,
-    "translated": 479,
-    "untranslated": 237,
-    "completionPct": 67
-  },
-  "evolution-indicator": {
-    "total": 18,
-    "translated": 18,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "fakeroot": {
-    "total": 95,
-    "translated": 0,
-    "untranslated": 95,
-    "completionPct": 0
-  },
-  "fcitx-mozc": {
-    "total": 15,
-    "translated": 0,
-    "untranslated": 15,
-    "completionPct": 0
-  },
-  "fcitx5-mozc": {
-    "total": 23,
-    "translated": 19,
-    "untranslated": 4,
-    "completionPct": 83
-  },
-  "filter": {
-    "total": 0,
-    "translated": 0,
-    "untranslated": 0,
-    "completionPct": 0
-  },
-  "fontconfig": {
-    "total": 112,
-    "translated": 0,
-    "untranslated": 112,
-    "completionPct": 0
-  },
-  "fontconfig-conf": {
-    "total": 33,
-    "translated": 0,
-    "untranslated": 33,
-    "completionPct": 0
-  },
-  "fprintd": {
-    "total": 67,
-    "translated": 0,
-    "untranslated": 67,
-    "completionPct": 0
-  },
-  "gcab": {
-    "total": 35,
-    "translated": 0,
-    "untranslated": 35,
-    "completionPct": 0
-  },
-  "gcr-4": {
-    "total": 189,
-    "translated": 0,
-    "untranslated": 189,
-    "completionPct": 0
-  },
-  "gdbm": {
-    "total": 307,
-    "translated": 0,
-    "untranslated": 307,
-    "completionPct": 0
-  },
-  "geary": {
-    "total": 663,
-    "translated": 0,
-    "untranslated": 663,
-    "completionPct": 0
-  },
-  "geoclue": {
-    "total": 21,
-    "translated": 0,
-    "untranslated": 21,
-    "completionPct": 0
-  },
-  "geocode-glib": {
-    "total": 1,
-    "translated": 1,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gimp20": {
-    "total": 5667,
-    "translated": 2374,
-    "untranslated": 3293,
-    "completionPct": 42
-  },
-  "gimp20-libgimp": {
-    "total": 617,
-    "translated": 373,
-    "untranslated": 244,
-    "completionPct": 60
-  },
-  "gimp20-python": {
-    "total": 180,
-    "translated": 64,
-    "untranslated": 116,
-    "completionPct": 36
-  },
-  "gimp20-script-fu": {
-    "total": 390,
-    "translated": 322,
-    "untranslated": 68,
-    "completionPct": 83
-  },
-  "gimp20-std-plug-ins": {
-    "total": 2795,
-    "translated": 1975,
-    "untranslated": 820,
-    "completionPct": 71
-  },
-  "gimp20-tips": {
-    "total": 28,
-    "translated": 28,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "git": {
-    "total": 5282,
-    "translated": 40,
-    "untranslated": 5242,
-    "completionPct": 1
-  },
-  "git-gui-glossary": {
-    "total": 96,
-    "translated": 0,
-    "untranslated": 96,
-    "completionPct": 0
-  },
-  "glade": {
-    "total": 12,
-    "translated": 9,
-    "untranslated": 3,
-    "completionPct": 75
-  },
-  "gnome-bluetooth-3.0": {
-    "total": 92,
-    "translated": 0,
-    "untranslated": 92,
-    "completionPct": 0
-  },
-  "gnome-clocks": {
-    "total": 187,
-    "translated": 44,
-    "untranslated": 143,
-    "completionPct": 24
-  },
-  "gnome-color-manager": {
-    "total": 168,
-    "translated": 48,
-    "untranslated": 120,
-    "completionPct": 29
-  },
-  "gnome-contacts": {
-    "total": 215,
-    "translated": 115,
-    "untranslated": 100,
-    "completionPct": 53
-  },
-  "gnome-dictionary": {
-    "total": 160,
-    "translated": 0,
-    "untranslated": 160,
-    "completionPct": 0
-  },
-  "gnome-games": {
-    "total": 244,
-    "translated": 0,
-    "untranslated": 244,
-    "completionPct": 0
-  },
-  "gnome-photos": {
-    "total": 220,
-    "translated": 220,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "gnome-session": {
-    "total": 45,
-    "translated": 0,
-    "untranslated": 45,
-    "completionPct": 0
-  },
-  "gnome-sound-recorder": {
-    "total": 74,
-    "translated": 0,
-    "untranslated": 74,
-    "completionPct": 0
-  },
-  "gnome-system-log": {
-    "total": 76,
     "translated": 27,
-    "untranslated": 49,
-    "completionPct": 36
-  },
-  "gnome-text-editor": {
-    "total": 288,
-    "translated": 205,
-    "untranslated": 83,
-    "completionPct": 71
-  },
-  "gnome-themes-extra": {
-    "total": 6,
-    "translated": 6,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "gsasl": {
-    "total": 103,
-    "translated": 0,
-    "untranslated": 103,
-    "completionPct": 0
-  },
-  "gst-plugins-bad-1.0": {
+  "indicator-session/indicator-session": {
+    "name": "indicator-session",
+    "sourcePackage": "indicator-session",
     "total": 29,
-    "translated": 0,
-    "untranslated": 29,
-    "completionPct": 0
-  },
-  "gst-plugins-base": {
-    "total": 237,
-    "translated": 0,
-    "untranslated": 237,
-    "completionPct": 0
-  },
-  "gst-plugins-good": {
-    "total": 104,
-    "translated": 0,
-    "untranslated": 104,
-    "completionPct": 0
-  },
-  "gstreamer": {
-    "total": 397,
-    "translated": 0,
-    "untranslated": 397,
-    "completionPct": 0
-  },
-  "gtk40": {
-    "total": 1004,
-    "translated": 179,
-    "untranslated": 825,
-    "completionPct": 18
-  },
-  "gtk40-properties": {
-    "total": 1859,
-    "translated": 799,
-    "untranslated": 1060,
-    "completionPct": 43
-  },
-  "gtksourceview-4": {
-    "total": 94,
-    "translated": 0,
-    "untranslated": 94,
-    "completionPct": 0
-  },
-  "gtksourceview-5": {
-    "total": 112,
-    "translated": 0,
-    "untranslated": 112,
-    "completionPct": 0
-  },
-  "heimdal-krb5": {
-    "total": 307,
-    "translated": 0,
-    "untranslated": 307,
-    "completionPct": 0
-  },
-  "iputils": {
-    "total": 251,
-    "translated": 0,
-    "untranslated": 251,
-    "completionPct": 0
-  },
-  "kcm-driver-manager": {
-    "total": 38,
-    "translated": 38,
+    "translated": 29,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "kcm-whoopsie": {
+  "indicator-printers/indicator-printers": {
+    "name": "indicator-printers",
+    "sourcePackage": "indicator-printers",
     "total": 13,
     "translated": 13,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "kgx": {
-    "total": 95,
-    "translated": 61,
-    "untranslated": 34,
-    "completionPct": 64
-  },
-  "langpack-installer": {
-    "total": 2,
-    "translated": 2,
+  "indicator-power/indicator-power": {
+    "name": "indicator-power",
+    "sourcePackage": "indicator-power",
+    "total": 37,
+    "translated": 37,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "language-specs": {
+  "indicator-keyboard/indicator-keyboard": {
+    "name": "indicator-keyboard",
+    "sourcePackage": "indicator-keyboard",
+    "total": 7,
+    "translated": 7,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "indicator-datetime/indicator-datetime": {
+    "name": "indicator-datetime",
+    "sourcePackage": "indicator-datetime",
+    "total": 13,
+    "translated": 13,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "indicator-bluetooth/indicator-bluetooth": {
+    "name": "indicator-bluetooth",
+    "sourcePackage": "indicator-bluetooth",
+    "total": 11,
+    "translated": 11,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "indicator-appmenu/indicator-appmenu": {
+    "name": "indicator-appmenu",
+    "sourcePackage": "indicator-appmenu",
+    "total": 3,
+    "translated": 3,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "unity-settings-daemon/unity-settings-daemon": {
+    "name": "unity-settings-daemon",
+    "sourcePackage": "unity-settings-daemon",
+    "total": 400,
+    "translated": 376,
+    "untranslated": 24,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 94.0
+  },
+  "unity-scope-manpages/unity-scope-manpages": {
+    "name": "unity-scope-manpages",
+    "sourcePackage": "unity-scope-manpages",
+    "total": 8,
+    "translated": 8,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "unity-scope-home/unity-scope-home": {
+    "name": "unity-scope-home",
+    "sourcePackage": "unity-scope-home",
+    "total": 97,
+    "translated": 97,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "unity-scope-devhelp/unity-scope-devhelp": {
+    "name": "unity-scope-devhelp",
+    "sourcePackage": "unity-scope-devhelp",
+    "total": 7,
+    "translated": 7,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "unity-scope-calculator/unity-scope-calculator": {
+    "name": "unity-scope-calculator",
+    "sourcePackage": "unity-scope-calculator",
+    "total": 7,
+    "translated": 7,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "unity-lens-video/unity-lens-video": {
+    "name": "unity-lens-video",
+    "sourcePackage": "unity-lens-video",
+    "total": 20,
+    "translated": 20,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "unity-lens-photos/unity-lens-photos": {
+    "name": "unity-lens-photos",
+    "sourcePackage": "unity-lens-photos",
+    "total": 48,
+    "translated": 48,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "unity-lens-music/unity-lens-music": {
+    "name": "unity-lens-music",
+    "sourcePackage": "unity-lens-music",
+    "total": 41,
+    "translated": 41,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "unity-lens-files/unity-lens-files": {
+    "name": "unity-lens-files",
+    "sourcePackage": "unity-lens-files",
+    "total": 66,
+    "translated": 66,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 1,
+    "completionPct": 100.0
+  },
+  "unity-lens-applications/unity-lens-applications": {
+    "name": "unity-lens-applications",
+    "sourcePackage": "unity-lens-applications",
+    "total": 55,
+    "translated": 55,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 3,
+    "completionPct": 100.0
+  },
+  "unity-greeter/unity-greeter": {
+    "name": "unity-greeter",
+    "sourcePackage": "unity-greeter",
+    "total": 44,
+    "translated": 44,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "unity/unity": {
+    "name": "unity",
+    "sourcePackage": "unity",
+    "total": 302,
+    "translated": 302,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "command-not-found/command-not-found": {
+    "name": "command-not-found",
+    "sourcePackage": "command-not-found",
+    "total": 29,
+    "translated": 29,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "ubuntu-docs/ubuntu-help": {
+    "name": "ubuntu-help",
+    "sourcePackage": "ubuntu-docs",
+    "total": 167,
+    "translated": 167,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "kubuntu-notification-helper/desktop-kubuntu-notification-helper": {
+    "name": "desktop-kubuntu-notification-helper",
+    "sourcePackage": "kubuntu-notification-helper",
+    "total": 17,
+    "translated": 17,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "kubuntu-web-shortcuts/desktop-kubuntu-web-shortcuts": {
+    "name": "desktop-kubuntu-web-shortcuts",
+    "sourcePackage": "kubuntu-web-shortcuts",
+    "total": 36,
+    "translated": 36,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "kdesudo/kdesudo": {
+    "name": "kdesudo",
+    "sourcePackage": "kdesudo",
+    "total": 39,
+    "translated": 39,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "kubuntu-patched-l10n/kubuntu-patched-l10n": {
+    "name": "kubuntu-patched-l10n",
+    "sourcePackage": "kubuntu-patched-l10n",
+    "total": 39,
+    "translated": 39,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "webkit2gtk/webkitgtk-4.1": {
+    "name": "webkitgtk-4.1",
+    "sourcePackage": "webkit2gtk",
+    "total": 531,
+    "translated": 531,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "webkit2gtk/webkitgtk-6.0": {
+    "name": "webkitgtk-6.0",
+    "sourcePackage": "webkit2gtk",
+    "total": 531,
+    "translated": 531,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "edubuntu-live/edubuntu-live": {
+    "name": "edubuntu-live",
+    "sourcePackage": "edubuntu-live",
+    "total": 15,
+    "translated": 15,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "ubiquity-slideshow-ubuntu/ubiquity-slideshow-xubuntu": {
+    "name": "ubiquity-slideshow-xubuntu",
+    "sourcePackage": "ubiquity-slideshow-ubuntu",
+    "total": 15,
+    "translated": 15,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "ubiquity-slideshow-ubuntu/ubiquity-slideshow-kubuntu": {
+    "name": "ubiquity-slideshow-kubuntu",
+    "sourcePackage": "ubiquity-slideshow-ubuntu",
+    "total": 71,
+    "translated": 71,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "ubiquity-slideshow-ubuntu/ubiquity-slideshow-ubuntustudio": {
+    "name": "ubiquity-slideshow-ubuntustudio",
+    "sourcePackage": "ubiquity-slideshow-ubuntu",
+    "total": 31,
+    "translated": 31,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "ubiquity-slideshow-ubuntu/slideshow-ubuntukylin": {
+    "name": "slideshow-ubuntukylin",
+    "sourcePackage": "ubiquity-slideshow-ubuntu",
     "total": 16,
     "translated": 16,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "libadwaita": {
-    "total": 144,
-    "translated": 13,
-    "untranslated": 131,
-    "completionPct": 9
-  },
-  "libapt-inst2.0": {
-    "total": 36,
-    "translated": 0,
-    "untranslated": 36,
-    "completionPct": 0
-  },
-  "libapt-pkg5.0.c": {
-    "total": 271,
-    "translated": 0,
-    "untranslated": 271,
-    "completionPct": 0
-  },
-  "libapt-pkg6.0": {
-    "total": 298,
-    "translated": 0,
-    "untranslated": 298,
-    "completionPct": 0
-  },
-  "libbytesize": {
-    "total": 17,
-    "translated": 0,
-    "untranslated": 17,
-    "completionPct": 0
-  },
-  "libc": {
-    "total": 1457,
-    "translated": 0,
-    "untranslated": 1457,
-    "completionPct": 0
-  },
-  "libdazzle-1.0": {
-    "total": 62,
-    "translated": 0,
-    "untranslated": 62,
-    "completionPct": 0
-  },
-  "libdvbv5": {
-    "total": 173,
-    "translated": 0,
-    "untranslated": 173,
-    "completionPct": 0
-  },
-  "libgnome-games-support": {
-    "total": 14,
-    "translated": 14,
+  "ubiquity-slideshow-ubuntu/slideshow-ubuntu-mate": {
+    "name": "slideshow-ubuntu-mate",
+    "sourcePackage": "ubiquity-slideshow-ubuntu",
+    "total": 59,
+    "translated": 59,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "libgphoto2-6": {
-    "total": 3177,
-    "translated": 0,
-    "untranslated": 3177,
-    "completionPct": 0
-  },
-  "libgphoto2-port-12": {
-    "total": 78,
-    "translated": 0,
-    "untranslated": 78,
-    "completionPct": 0
-  },
-  "libgsf": {
-    "total": 151,
-    "translated": 0,
-    "untranslated": 151,
-    "completionPct": 0
-  },
-  "libgtop": {
-    "total": 40,
-    "translated": 0,
-    "untranslated": 40,
-    "completionPct": 0
-  },
-  "libgweather-4.0": {
-    "total": 233,
-    "translated": 0,
-    "untranslated": 233,
-    "completionPct": 0
-  },
-  "libgweather-4.0-locations": {
-    "total": 4926,
-    "translated": 0,
-    "untranslated": 4926,
-    "completionPct": 0
-  },
-  "libhangul": {
-    "total": 17,
-    "translated": 0,
-    "untranslated": 17,
-    "completionPct": 0
-  },
-  "libnma": {
-    "total": 183,
-    "translated": 0,
-    "untranslated": 183,
-    "completionPct": 0
-  },
-  "libnsl": {
-    "total": 23,
-    "translated": 0,
-    "untranslated": 23,
-    "completionPct": 0
-  },
-  "libpanel": {
-    "total": 30,
-    "translated": 0,
-    "untranslated": 30,
-    "completionPct": 0
-  },
-  "libpeas-1.0": {
-    "total": 29,
-    "translated": 0,
-    "untranslated": 29,
-    "completionPct": 0
-  },
-  "libpwquality": {
-    "total": 51,
-    "translated": 0,
-    "untranslated": 51,
-    "completionPct": 0
-  },
-  "libsmbios": {
-    "total": 361,
-    "translated": 0,
-    "untranslated": 361,
-    "completionPct": 0
-  },
-  "libsoup-3.0": {
-    "total": 37,
-    "translated": 0,
-    "untranslated": 37,
-    "completionPct": 0
-  },
-  "linux-base": {
-    "total": 32,
-    "translated": 0,
-    "untranslated": 32,
-    "completionPct": 0
-  },
-  "localsearch3": {
-    "total": 185,
-    "translated": 0,
-    "untranslated": 185,
-    "completionPct": 0
-  },
-  "loupe": {
-    "total": 211,
-    "translated": 0,
-    "untranslated": 211,
-    "completionPct": 0
-  },
-  "lxd": {
-    "total": 696,
-    "translated": 0,
-    "untranslated": 696,
-    "completionPct": 0
-  },
-  "malcontent": {
-    "total": 235,
-    "translated": 0,
-    "untranslated": 235,
-    "completionPct": 0
-  },
-  "mit-krb5": {
-    "total": 1942,
-    "translated": 0,
-    "untranslated": 1942,
-    "completionPct": 0
-  },
-  "monitoring-plugins": {
-    "total": 1346,
-    "translated": 0,
-    "untranslated": 1346,
-    "completionPct": 0
-  },
-  "needrestart": {
-    "total": 37,
-    "translated": 0,
-    "untranslated": 37,
-    "completionPct": 0
-  },
-  "needrestart-notify": {
-    "total": 5,
-    "translated": 0,
-    "untranslated": 5,
-    "completionPct": 0
-  },
-  "network-manager-applet": {
-    "total": 996,
-    "translated": 67,
-    "untranslated": 929,
-    "completionPct": 7
-  },
-  "org.gnome.soundrecorder": {
-    "total": 92,
-    "translated": 0,
-    "untranslated": 92,
-    "completionPct": 0
-  },
-  "pam-p11": {
-    "total": 22,
-    "translated": 22,
+  "ubiquity-slideshow-ubuntu/slideshow-oem-config-ubuntu-mate": {
+    "name": "slideshow-oem-config-ubuntu-mate",
+    "sourcePackage": "ubiquity-slideshow-ubuntu",
+    "total": 59,
+    "translated": 59,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 3,
+    "completionPct": 100.0
   },
-  "papers": {
-    "total": 429,
-    "translated": 101,
-    "untranslated": 328,
-    "completionPct": 24
+  "ubiquity-slideshow-ubuntu/slideshow-ubuntu-budgie": {
+    "name": "slideshow-ubuntu-budgie",
+    "sourcePackage": "ubiquity-slideshow-ubuntu",
+    "total": 26,
+    "translated": 26,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "patches": {
+  "ubiquity-slideshow-ubuntu/slideshow-oem-config-ubuntu-budgie": {
+    "name": "slideshow-oem-config-ubuntu-budgie",
+    "sourcePackage": "ubiquity-slideshow-ubuntu",
+    "total": 26,
+    "translated": 26,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "colord/colord": {
+    "name": "colord",
+    "sourcePackage": "colord",
+    "total": 120,
+    "translated": 34,
+    "untranslated": 86,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 28.33
+  },
+  "gnome-themes-standard/gnome-themes-standard": {
+    "name": "gnome-themes-standard",
+    "sourcePackage": "gnome-themes-standard",
     "total": 6,
     "translated": 6,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "pdfsig": {
-    "total": 2,
-    "translated": 2,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "pemmican": {
-    "total": 10,
-    "translated": 0,
-    "untranslated": 10,
-    "completionPct": 0
-  },
-  "plainbox": {
-    "total": 808,
-    "translated": 0,
-    "untranslated": 808,
-    "completionPct": 0
-  },
-  "plymouth": {
-    "total": 8,
-    "translated": 7,
-    "untranslated": 1,
-    "completionPct": 88
-  },
-  "ptyxis": {
-    "total": 462,
-    "translated": 0,
-    "untranslated": 462,
-    "completionPct": 0
-  },
-  "pv": {
-    "total": 140,
-    "translated": 0,
-    "untranslated": 140,
-    "completionPct": 0
-  },
-  "pytz": {
-    "total": 0,
-    "translated": 0,
-    "untranslated": 0,
-    "completionPct": 0
-  },
-  "realmd": {
-    "total": 134,
-    "translated": 0,
-    "untranslated": 134,
-    "completionPct": 0
-  },
-  "resources": {
-    "total": 397,
-    "translated": 0,
-    "untranslated": 397,
-    "completionPct": 0
-  },
-  "rhash": {
-    "total": 96,
-    "translated": 0,
-    "untranslated": 96,
-    "completionPct": 0
-  },
-  "rygel": {
-    "total": 298,
-    "translated": 0,
-    "untranslated": 298,
-    "completionPct": 0
-  },
-  "schroot": {
-    "total": 358,
-    "translated": 0,
-    "untranslated": 358,
-    "completionPct": 0
-  },
-  "showtime": {
-    "total": 77,
-    "translated": 0,
-    "untranslated": 77,
-    "completionPct": 0
-  },
-  "snapd-glib": {
-    "total": 55,
-    "translated": 0,
-    "untranslated": 55,
-    "completionPct": 0
-  },
-  "sos": {
-    "total": 30,
-    "translated": 30,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "speech-dispatcher": {
-    "total": 164,
-    "translated": 0,
-    "untranslated": 164,
-    "completionPct": 0
-  },
-  "sssd": {
-    "total": 735,
-    "translated": 0,
-    "untranslated": 735,
-    "completionPct": 0
-  },
-  "sssd-docs": {
-    "total": 2838,
-    "translated": 0,
-    "untranslated": 2838,
-    "completionPct": 0
-  },
-  "stubbox": {
-    "total": 40,
-    "translated": 0,
-    "untranslated": 40,
-    "completionPct": 0
-  },
-  "styles": {
-    "total": 14,
-    "translated": 5,
-    "untranslated": 9,
-    "completionPct": 36
-  },
-  "subiquity": {
-    "total": 483,
-    "translated": 40,
-    "untranslated": 443,
-    "completionPct": 8
-  },
-  "sushi": {
-    "total": 14,
-    "translated": 14,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "synaptic": {
-    "total": 729,
-    "translated": 1,
-    "untranslated": 728,
-    "completionPct": 0
-  },
-  "synaptic-manual": {
-    "total": 360,
-    "translated": 0,
-    "untranslated": 360,
-    "completionPct": 0
-  },
-  "sysprof": {
-    "total": 188,
-    "translated": 0,
-    "untranslated": 188,
-    "completionPct": 0
-  },
-  "tecla": {
-    "total": 8,
-    "translated": 6,
-    "untranslated": 2,
-    "completionPct": 75
-  },
-  "templates": {
-    "total": 6,
-    "translated": 6,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "texinfo-document": {
-    "total": 244,
-    "translated": 88,
-    "untranslated": 156,
-    "completionPct": 36
-  },
-  "tiling-assistantleleat-on-github": {
-    "total": 10,
-    "translated": 0,
-    "untranslated": 10,
-    "completionPct": 0
-  },
-  "tracker-miners": {
-    "total": 98,
-    "translated": 98,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "tracker3": {
-    "total": 116,
-    "translated": 116,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "tracker3-miners": {
-    "total": 294,
-    "translated": 294,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "ubuntu-advantage": {
-    "total": 6,
-    "translated": 6,
-    "untranslated": 0,
-    "completionPct": 100
-  },
-  "ubuntu-pro": {
+  "ltsp/ltsp-live": {
+    "name": "ltsp-live",
+    "sourcePackage": "ltsp",
     "total": 25,
     "translated": 25,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "unity-doc": {
-    "total": 27,
-    "translated": 27,
+  "modemmanager/modemmanager": {
+    "name": "modemmanager",
+    "sourcePackage": "modemmanager",
+    "total": 19,
+    "translated": 19,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "update-motd": {
-    "total": 2,
-    "translated": 2,
+  "nmap/zenmap": {
+    "name": "zenmap",
+    "sourcePackage": "nmap",
+    "total": 503,
+    "translated": 208,
+    "untranslated": 295,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 41.35
+  },
+  "clutter-gtk/cluttergtk-1.0": {
+    "name": "cluttergtk-1.0",
+    "sourcePackage": "clutter-gtk",
+    "total": 1,
+    "translated": 1,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "v4l-utils": {
-    "total": 414,
-    "translated": 414,
+  "cinder/cinder": {
+    "name": "cinder",
+    "sourcePackage": "cinder",
+    "total": 2242,
+    "translated": 0,
+    "untranslated": 2242,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "glance/glance": {
+    "name": "glance",
+    "sourcePackage": "glance",
+    "total": 695,
+    "translated": 0,
+    "untranslated": 695,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "keystone/keystone": {
+    "name": "keystone",
+    "sourcePackage": "keystone",
+    "total": 323,
+    "translated": 11,
+    "untranslated": 312,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 3.41
+  },
+  "nova/nova": {
+    "name": "nova",
+    "sourcePackage": "nova",
+    "total": 1313,
+    "translated": 0,
+    "untranslated": 1313,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "rrdtool/rrdtool": {
+    "name": "rrdtool",
+    "sourcePackage": "rrdtool",
+    "total": 32,
+    "translated": 32,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "volume-key": {
-    "total": 154,
-    "translated": 154,
+  "swift/swift": {
+    "name": "swift",
+    "sourcePackage": "swift",
+    "total": 196,
+    "translated": 170,
+    "untranslated": 26,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 86.73
+  },
+  "packagekit/packagekit": {
+    "name": "packagekit",
+    "sourcePackage": "packagekit",
+    "total": 497,
+    "translated": 1,
+    "untranslated": 496,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.2
+  },
+  "glib2.0/glib20": {
+    "name": "glib20",
+    "sourcePackage": "glib2.0",
+    "total": 1271,
+    "translated": 0,
+    "untranslated": 1271,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gst-plugins-base1.0/gst-plugins-base-1.0": {
+    "name": "gst-plugins-base-1.0",
+    "sourcePackage": "gst-plugins-base1.0",
+    "total": 237,
+    "translated": 42,
+    "untranslated": 195,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 17.72
+  },
+  "gst-plugins-good1.0/gst-plugins-good-1.0": {
+    "name": "gst-plugins-good-1.0",
+    "sourcePackage": "gst-plugins-good1.0",
+    "total": 104,
+    "translated": 104,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "websearchprovidershellextension": {
-    "total": 2,
-    "translated": 2,
+  "gstreamer1.0/gstreamer-1.0": {
+    "name": "gstreamer-1.0",
+    "sourcePackage": "gstreamer1.0",
+    "total": 397,
+    "translated": 136,
+    "untranslated": 261,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 34.26
+  },
+  "doc-base/doc-base": {
+    "name": "doc-base",
+    "sourcePackage": "doc-base",
+    "total": 93,
+    "translated": 0,
+    "untranslated": 93,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gsettings-desktop-schemas/gsettings-desktop-schemas": {
+    "name": "gsettings-desktop-schemas",
+    "sourcePackage": "gsettings-desktop-schemas",
+    "total": 693,
+    "translated": 1,
+    "untranslated": 692,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.14
+  },
+  "duplicity/duplicity": {
+    "name": "duplicity",
+    "sourcePackage": "duplicity",
+    "total": 327,
+    "translated": 0,
+    "untranslated": 327,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "notification-daemon/notification-daemon": {
+    "name": "notification-daemon",
+    "sourcePackage": "notification-daemon",
+    "total": 11,
+    "translated": 11,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "wireplumber": {
-    "total": 57,
+  "pastebinit/pastebin": {
+    "name": "pastebin",
+    "sourcePackage": "pastebinit",
+    "total": 32,
+    "translated": 32,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "apt/apt": {
+    "name": "apt",
+    "sourcePackage": "apt",
+    "total": 549,
+    "translated": 248,
+    "untranslated": 301,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 45.17
+  },
+  "apt/apt-all": {
+    "name": "apt-all",
+    "sourcePackage": "apt",
+    "total": 897,
+    "translated": 33,
+    "untranslated": 864,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 3.68
+  },
+  "apt/apt-utils": {
+    "name": "apt-utils",
+    "sourcePackage": "apt",
+    "total": 56,
+    "translated": 56,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "apt/apt.sh": {
+    "name": "apt.sh",
+    "sourcePackage": "apt",
+    "total": 8,
+    "translated": 8,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "grub2/grub": {
+    "name": "grub",
+    "sourcePackage": "grub2",
+    "total": 1693,
+    "translated": 23,
+    "untranslated": 1670,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 1.36
+  },
+  "apt/libapt-inst": {
+    "name": "libapt-inst",
+    "sourcePackage": "apt",
+    "total": 36,
+    "translated": 36,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "apt/libapt-pkg": {
+    "name": "libapt-pkg",
+    "sourcePackage": "apt",
+    "total": 271,
+    "translated": 22,
+    "untranslated": 249,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 8.12
+  },
+  "network-manager/networkmanager": {
+    "name": "networkmanager",
+    "sourcePackage": "network-manager",
+    "total": 2377,
+    "translated": 62,
+    "untranslated": 2315,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 2.61
+  },
+  "ureadahead/ureadahead": {
+    "name": "ureadahead",
+    "sourcePackage": "ureadahead",
+    "total": 25,
+    "translated": 25,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "ubuntu-wallpapers/ubuntu-wallpapers": {
+    "name": "ubuntu-wallpapers",
+    "sourcePackage": "ubuntu-wallpapers",
+    "total": 377,
+    "translated": 96,
+    "untranslated": 281,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 25.46
+  },
+  "e2fsprogs/e2fsprogs": {
+    "name": "e2fsprogs",
+    "sourcePackage": "e2fsprogs",
+    "total": 1682,
+    "translated": 0,
+    "untranslated": 1682,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "phonon-backend-gstreamer/phonon-gstreamer": {
+    "name": "phonon-gstreamer",
+    "sourcePackage": "phonon-backend-gstreamer",
+    "total": 14,
+    "translated": 14,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "nano/nano": {
+    "name": "nano",
+    "sourcePackage": "nano",
+    "total": 648,
+    "translated": 592,
+    "untranslated": 56,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 91.36
+  },
+  "xkeyboard-config/xkeyboard-config": {
+    "name": "xkeyboard-config",
+    "sourcePackage": "xkeyboard-config",
+    "total": 1303,
+    "translated": 1066,
+    "untranslated": 237,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 81.81
+  },
+  "ufw/ufw": {
+    "name": "ufw",
+    "sourcePackage": "ufw",
+    "total": 186,
+    "translated": 186,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "udisks2/udisks2": {
+    "name": "udisks2",
+    "sourcePackage": "udisks2",
+    "total": 638,
+    "translated": 0,
+    "untranslated": 638,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "procps/procps-ng": {
+    "name": "procps-ng",
+    "sourcePackage": "procps",
+    "total": 951,
+    "translated": 0,
+    "untranslated": 951,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "adduser/adduser": {
+    "name": "adduser",
+    "sourcePackage": "adduser",
+    "total": 139,
+    "translated": 5,
+    "untranslated": 134,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 3.6
+  },
+  "alsa-utils/alsa-utils": {
+    "name": "alsa-utils",
+    "sourcePackage": "alsa-utils",
+    "total": 338,
+    "translated": 0,
+    "untranslated": 338,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "apparmor/apparmorapplet": {
+    "name": "apparmorapplet",
+    "sourcePackage": "apparmor",
+    "total": 7,
+    "translated": 7,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "aptitude/aptitude": {
+    "name": "aptitude",
+    "sourcePackage": "aptitude",
+    "total": 1582,
+    "translated": 9,
+    "untranslated": 1573,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.57
+  },
+  "aspell/aspell": {
+    "name": "aspell",
+    "sourcePackage": "aspell",
+    "total": 302,
+    "translated": 0,
+    "untranslated": 302,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "attr/attr": {
+    "name": "attr",
+    "sourcePackage": "attr",
+    "total": 33,
+    "translated": 33,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "bash/bash": {
+    "name": "bash",
+    "sourcePackage": "bash",
+    "total": 612,
+    "translated": 15,
+    "untranslated": 597,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 2.45
+  },
+  "gdb/bfd": {
+    "name": "bfd",
+    "sourcePackage": "gdb",
+    "total": 1997,
     "translated": 57,
-    "untranslated": 0,
-    "completionPct": 100
+    "untranslated": 1940,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 2.85
   },
-  "xdg-desktop-portal": {
-    "total": 50,
-    "translated": 50,
-    "untranslated": 0,
-    "completionPct": 100
+  "binutils/bfd": {
+    "name": "bfd",
+    "sourcePackage": "binutils",
+    "total": 2040,
+    "translated": 70,
+    "untranslated": 1970,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 3.43
   },
-  "xz-man": {
-    "total": 708,
-    "translated": 708,
-    "untranslated": 0,
-    "completionPct": 100
+  "binutils/binutils": {
+    "name": "binutils",
+    "sourcePackage": "binutils",
+    "total": 2751,
+    "translated": 0,
+    "untranslated": 2751,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
   },
-  "yelp-xsl": {
+  "byobu/byobu": {
+    "name": "byobu",
+    "sourcePackage": "byobu",
+    "total": 44,
+    "translated": 44,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "coreutils/coreutils": {
+    "name": "coreutils",
+    "sourcePackage": "coreutils",
+    "total": 2292,
+    "translated": 3,
+    "untranslated": 2289,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.13
+  },
+  "cpio/cpio": {
+    "name": "cpio",
+    "sourcePackage": "cpio",
+    "total": 317,
+    "translated": 0,
+    "untranslated": 317,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-7/cpplib": {
+    "name": "cpplib",
+    "sourcePackage": "gcc-7",
+    "total": 213,
+    "translated": 0,
+    "untranslated": 213,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "cryptsetup/cryptsetup": {
+    "name": "cryptsetup",
+    "sourcePackage": "cryptsetup",
+    "total": 920,
+    "translated": 0,
+    "untranslated": 920,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "cryptsetup/cryptsetup-luks": {
+    "name": "cryptsetup-luks",
+    "sourcePackage": "cryptsetup",
     "total": 64,
     "translated": 64,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   },
-  "zsys": {
+  "cups/cups": {
+    "name": "cups",
+    "sourcePackage": "cups",
+    "total": 4016,
+    "translated": 5,
+    "untranslated": 4011,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.12
+  },
+  "cups-pk-helper/cups-pk-helper": {
+    "name": "cups-pk-helper",
+    "sourcePackage": "cups-pk-helper",
+    "total": 22,
+    "translated": 22,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "debconf/debconf": {
+    "name": "debconf",
+    "sourcePackage": "debconf",
+    "total": 77,
+    "translated": 0,
+    "untranslated": 77,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "tasksel/debian-tasks": {
+    "name": "debian-tasks",
+    "sourcePackage": "tasksel",
+    "total": 2,
+    "translated": 2,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "diffutils/diffutils": {
+    "name": "diffutils",
+    "sourcePackage": "diffutils",
+    "total": 265,
+    "translated": 0,
+    "untranslated": 265,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "dnsmasq/dnsmasq": {
+    "name": "dnsmasq",
+    "sourcePackage": "dnsmasq",
+    "total": 309,
+    "translated": 0,
+    "untranslated": 309,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "dpkg/dpkg": {
+    "name": "dpkg",
+    "sourcePackage": "dpkg",
+    "total": 1209,
+    "translated": 56,
+    "untranslated": 1153,
+    "needReview": 1,
+    "changed": 0,
+    "completionPct": 4.63
+  },
+  "dpkg/dpkg-dev": {
+    "name": "dpkg-dev",
+    "sourcePackage": "dpkg",
+    "total": 714,
+    "translated": 0,
+    "untranslated": 714,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "dpkg/dselect": {
+    "name": "dselect",
+    "sourcePackage": "dpkg",
+    "total": 264,
+    "translated": 10,
+    "untranslated": 254,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 3.79
+  },
+  "eject/eject": {
+    "name": "eject",
+    "sourcePackage": "eject",
+    "total": 78,
+    "translated": 13,
+    "untranslated": 65,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 16.67
+  },
+  "elfutils/elfutils": {
+    "name": "elfutils",
+    "sourcePackage": "elfutils",
+    "total": 1397,
+    "translated": 0,
+    "untranslated": 1397,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "findutils/findutils": {
+    "name": "findutils",
+    "sourcePackage": "findutils",
+    "total": 255,
+    "translated": 0,
+    "untranslated": 255,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "fwupd/fwupd": {
+    "name": "fwupd",
+    "sourcePackage": "fwupd",
+    "total": 902,
+    "translated": 2,
+    "untranslated": 900,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.22
+  },
+  "binutils/gas": {
+    "name": "gas",
+    "sourcePackage": "binutils",
+    "total": 4969,
+    "translated": 0,
+    "untranslated": 4969,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-7/gcc": {
+    "name": "gcc",
+    "sourcePackage": "gcc-7",
+    "total": 12372,
+    "translated": 0,
+    "untranslated": 12372,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-8/gcc": {
+    "name": "gcc",
+    "sourcePackage": "gcc-8",
+    "total": 12898,
+    "translated": 0,
+    "untranslated": 12898,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gdb/gdb": {
+    "name": "gdb",
+    "sourcePackage": "gdb",
+    "total": 7884,
+    "translated": 0,
+    "untranslated": 7884,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gettext/gettext-runtime": {
+    "name": "gettext-runtime",
+    "sourcePackage": "gettext",
+    "total": 72,
+    "translated": 0,
+    "untranslated": 72,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gettext/gettext-tools": {
+    "name": "gettext-tools",
+    "sourcePackage": "gettext",
+    "total": 808,
+    "translated": 0,
+    "untranslated": 808,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnupg/gnupg": {
+    "name": "gnupg",
+    "sourcePackage": "gnupg",
+    "total": 1297,
+    "translated": 0,
+    "untranslated": 1297,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnupg2/gnupg2": {
+    "name": "gnupg2",
+    "sourcePackage": "gnupg2",
+    "total": 2219,
+    "translated": 0,
+    "untranslated": 2219,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnutls28/gnutls28": {
+    "name": "gnutls28",
+    "sourcePackage": "gnutls28",
+    "total": 425,
+    "translated": 0,
+    "untranslated": 425,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnutls28/gnutls30": {
+    "name": "gnutls30",
+    "sourcePackage": "gnutls28",
+    "total": 425,
+    "translated": 0,
+    "untranslated": 425,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "binutils/gold": {
+    "name": "gold",
+    "sourcePackage": "binutils",
+    "total": 933,
+    "translated": 0,
+    "untranslated": 933,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "binutils/gprof": {
+    "name": "gprof",
+    "sourcePackage": "binutils",
+    "total": 97,
+    "translated": 0,
+    "untranslated": 97,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "grep/grep": {
+    "name": "grep",
+    "sourcePackage": "grep",
+    "total": 115,
+    "translated": 0,
+    "untranslated": 115,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "hunspell/hunspell": {
+    "name": "hunspell",
+    "sourcePackage": "hunspell",
+    "total": 79,
+    "translated": 1,
+    "untranslated": 78,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 1.27
+  },
+  "kbd/kbd": {
+    "name": "kbd",
+    "sourcePackage": "kbd",
+    "total": 358,
+    "translated": 0,
+    "untranslated": 358,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "kerneloops/kerneloops": {
+    "name": "kerneloops",
+    "sourcePackage": "kerneloops",
+    "total": 11,
+    "translated": 7,
+    "untranslated": 4,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 63.64
+  },
+  "binutils/ld": {
+    "name": "ld",
+    "sourcePackage": "binutils",
+    "total": 1230,
+    "translated": 0,
+    "untranslated": 1230,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "lftp/lftp": {
+    "name": "lftp",
+    "sourcePackage": "lftp",
+    "total": 503,
+    "translated": 0,
+    "untranslated": 503,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libexif/libexif-12": {
+    "name": "libexif-12",
+    "sourcePackage": "libexif",
+    "total": 1325,
+    "translated": 0,
+    "untranslated": 1325,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnutls26/libgnutls": {
+    "name": "libgnutls",
+    "sourcePackage": "gnutls26",
+    "total": 280,
+    "translated": 0,
+    "untranslated": 280,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgpg-error/libgpg-error": {
+    "name": "libgpg-error",
+    "sourcePackage": "libgpg-error",
+    "total": 497,
+    "translated": 0,
+    "untranslated": 497,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgphoto2/libgphoto2-2": {
+    "name": "libgphoto2-2",
+    "sourcePackage": "libgphoto2",
+    "total": 2232,
+    "translated": 0,
+    "untranslated": 2232,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgphoto2/libgphoto2-port-0": {
+    "name": "libgphoto2-port-0",
+    "sourcePackage": "libgphoto2",
+    "total": 119,
+    "translated": 27,
+    "untranslated": 92,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 22.69
+  },
+  "libgpod/libgpod": {
+    "name": "libgpod",
+    "sourcePackage": "libgpod",
+    "total": 185,
+    "translated": 0,
+    "untranslated": 185,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgtop2/libgtop2": {
+    "name": "libgtop2",
+    "sourcePackage": "libgtop2",
+    "total": 40,
+    "translated": 0,
+    "untranslated": 40,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libidn/libidn": {
+    "name": "libidn",
+    "sourcePackage": "libidn",
+    "total": 59,
+    "translated": 0,
+    "untranslated": 59,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libidn2/libidn2": {
+    "name": "libidn2",
+    "sourcePackage": "libidn2",
+    "total": 41,
+    "translated": 0,
+    "untranslated": 41,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-7/libstdc++": {
+    "name": "libstdc++",
+    "sourcePackage": "gcc-7",
+    "total": 10,
+    "translated": 10,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "libvisual/libvisual-0.4": {
+    "name": "libvisual-0.4",
+    "sourcePackage": "libvisual",
+    "total": 205,
+    "translated": 0,
+    "untranslated": 205,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libvisual-plugins/libvisual-plugins": {
+    "name": "libvisual-plugins",
+    "sourcePackage": "libvisual-plugins",
+    "total": 109,
+    "translated": 0,
+    "untranslated": 109,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "lshw/lshw": {
+    "name": "lshw",
+    "sourcePackage": "lshw",
+    "total": 304,
+    "translated": 0,
+    "untranslated": 304,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "cryptsetup/luksformat": {
+    "name": "luksformat",
+    "sourcePackage": "cryptsetup",
+    "total": 10,
+    "translated": 10,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "m17n-db/m17n-db": {
+    "name": "m17n-db",
+    "sourcePackage": "m17n-db",
+    "total": 74,
+    "translated": 0,
+    "untranslated": 74,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "make-dfsg/make": {
+    "name": "make",
+    "sourcePackage": "make-dfsg",
+    "total": 477,
+    "translated": 0,
+    "untranslated": 477,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "man-db/man-db": {
+    "name": "man-db",
+    "sourcePackage": "man-db",
+    "total": 204,
+    "translated": 0,
+    "untranslated": 204,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "man-db/man-db-gnulib": {
+    "name": "man-db-gnulib",
+    "sourcePackage": "man-db",
+    "total": 50,
+    "translated": 0,
+    "untranslated": 50,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "mlocate/mlocate": {
+    "name": "mlocate",
+    "sourcePackage": "mlocate",
+    "total": 51,
+    "translated": 0,
+    "untranslated": 51,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "neon27/neon": {
+    "name": "neon",
+    "sourcePackage": "neon27",
+    "total": 146,
+    "translated": 0,
+    "untranslated": 146,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "net-tools/net-tools": {
+    "name": "net-tools",
+    "sourcePackage": "net-tools",
+    "total": 582,
+    "translated": 0,
+    "untranslated": 582,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "newt/newt": {
+    "name": "newt",
+    "sourcePackage": "newt",
+    "total": 4,
+    "translated": 4,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gdb/opcodes": {
+    "name": "opcodes",
+    "sourcePackage": "gdb",
+    "total": 480,
+    "translated": 0,
+    "untranslated": 480,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "binutils/opcodes": {
+    "name": "opcodes",
+    "sourcePackage": "binutils",
+    "total": 486,
+    "translated": 1,
+    "untranslated": 485,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.21
+  },
+  "p11-kit/p11-kit": {
+    "name": "p11-kit",
+    "sourcePackage": "p11-kit",
+    "total": 395,
+    "translated": 66,
+    "untranslated": 329,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 16.71
+  },
+  "libparse-debianchangelog-perl/parse-debianchangelog": {
+    "name": "parse-debianchangelog",
+    "sourcePackage": "libparse-debianchangelog-perl",
+    "total": 38,
+    "translated": 0,
+    "untranslated": 38,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libparse-debianchangelog-perl/parse-debianchangelog-pod": {
+    "name": "parse-debianchangelog-pod",
+    "sourcePackage": "libparse-debianchangelog-perl",
+    "total": 191,
+    "translated": 0,
+    "untranslated": 191,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "parted/parted": {
+    "name": "parted",
+    "sourcePackage": "parted",
+    "total": 577,
+    "translated": 0,
+    "untranslated": 577,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "popt/popt": {
+    "name": "popt",
+    "sourcePackage": "popt",
+    "total": 32,
+    "translated": 0,
+    "untranslated": 32,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "pppconfig/pppconfig": {
+    "name": "pppconfig",
+    "sourcePackage": "pppconfig",
+    "total": 137,
+    "translated": 0,
+    "untranslated": 137,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "pppoeconf/pppoeconf": {
+    "name": "pppoeconf",
+    "sourcePackage": "pppoeconf",
+    "total": 32,
+    "translated": 0,
+    "untranslated": 32,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "psmisc/psmisc": {
+    "name": "psmisc",
+    "sourcePackage": "psmisc",
+    "total": 94,
+    "translated": 0,
+    "untranslated": 94,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "sane-backends/sane-backends": {
+    "name": "sane-backends",
+    "sourcePackage": "sane-backends",
+    "total": 1282,
+    "translated": 0,
+    "untranslated": 1282,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "sed/sed": {
+    "name": "sed",
+    "sourcePackage": "sed",
+    "total": 146,
+    "translated": 37,
+    "untranslated": 109,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 25.34
+  },
+  "shadow/shadow": {
+    "name": "shadow",
+    "sourcePackage": "shadow",
+    "total": 678,
+    "translated": 0,
+    "untranslated": 678,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "shared-mime-info/shared-mime-info": {
+    "name": "shared-mime-info",
+    "sourcePackage": "shared-mime-info",
+    "total": 773,
+    "translated": 0,
+    "untranslated": 773,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "apparmor/subdomain-parser": {
+    "name": "subdomain-parser",
+    "sourcePackage": "apparmor",
+    "total": 84,
+    "translated": 0,
+    "untranslated": 84,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "sudo/sudo": {
+    "name": "sudo",
+    "sourcePackage": "sudo",
+    "total": 241,
+    "translated": 2,
+    "untranslated": 239,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.83
+  },
+  "sudo/sudoers": {
+    "name": "sudoers",
+    "sourcePackage": "sudo",
+    "total": 709,
+    "translated": 0,
+    "untranslated": 709,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "tar/tar": {
+    "name": "tar",
+    "sourcePackage": "tar",
+    "total": 598,
+    "translated": 0,
+    "untranslated": 598,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "tasksel/tasksel": {
+    "name": "tasksel",
+    "sourcePackage": "tasksel",
+    "total": 2,
+    "translated": 2,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "texinfo/texinfo": {
+    "name": "texinfo",
+    "sourcePackage": "texinfo",
+    "total": 870,
+    "translated": 0,
+    "untranslated": 870,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "unattended-upgrades/unattended-upgrades": {
+    "name": "unattended-upgrades",
+    "sourcePackage": "unattended-upgrades",
+    "total": 92,
+    "translated": 0,
+    "untranslated": 92,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "upower/upower": {
+    "name": "upower",
+    "sourcePackage": "upower",
+    "total": 10,
+    "translated": 10,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "util-linux/util-linux": {
+    "name": "util-linux",
+    "sourcePackage": "util-linux",
+    "total": 5713,
+    "translated": 0,
+    "untranslated": 5713,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "vim/vim": {
+    "name": "vim",
+    "sourcePackage": "vim",
+    "total": 3113,
+    "translated": 0,
+    "untranslated": 3113,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "w3m/w3m": {
+    "name": "w3m",
+    "sourcePackage": "w3m",
+    "total": 237,
+    "translated": 0,
+    "untranslated": 237,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "wget/wget": {
+    "name": "wget",
+    "sourcePackage": "wget",
+    "total": 600,
+    "translated": 0,
+    "untranslated": 600,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "whois/whois": {
+    "name": "whois",
+    "sourcePackage": "whois",
+    "total": 40,
+    "translated": 0,
+    "untranslated": 40,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "xfsprogs/xfsprogs": {
+    "name": "xfsprogs",
+    "sourcePackage": "xfsprogs",
+    "total": 3717,
+    "translated": 0,
+    "untranslated": 3717,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgdata/gdata": {
+    "name": "gdata",
+    "sourcePackage": "libgdata",
+    "total": 87,
+    "translated": 0,
+    "untranslated": 87,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "ibus-table/ibus-table": {
+    "name": "ibus-table",
+    "sourcePackage": "ibus-table",
+    "total": 153,
+    "translated": 1,
+    "untranslated": 152,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.65
+  },
+  "libelf/libelf": {
+    "name": "libelf",
+    "sourcePackage": "libelf",
+    "total": 76,
+    "translated": 0,
+    "untranslated": 76,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libnih/libnih": {
+    "name": "libnih",
+    "sourcePackage": "libnih",
+    "total": 125,
+    "translated": 0,
+    "untranslated": 125,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gdk-pixbuf/gdk-pixbuf": {
+    "name": "gdk-pixbuf",
+    "sourcePackage": "gdk-pixbuf",
+    "total": 198,
+    "translated": 98,
+    "untranslated": 100,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 49.49
+  },
+  "accountsservice/accounts-service": {
+    "name": "accounts-service",
+    "sourcePackage": "accountsservice",
+    "total": 12,
+    "translated": 12,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "apparmor/apparmor-parser": {
+    "name": "apparmor-parser",
+    "sourcePackage": "apparmor",
+    "total": 207,
+    "translated": 0,
+    "untranslated": 207,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "apparmor/apparmor-utils": {
+    "name": "apparmor-utils",
+    "sourcePackage": "apparmor",
+    "total": 243,
+    "translated": 0,
+    "untranslated": 243,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "bzr/bzr": {
+    "name": "bzr",
+    "sourcePackage": "bzr",
+    "total": 2380,
+    "translated": 0,
+    "untranslated": 2380,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "glib-networking/glib-networking": {
+    "name": "glib-networking",
+    "sourcePackage": "glib-networking",
+    "total": 68,
+    "translated": 0,
+    "untranslated": 68,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gtk+2.0/gtk": {
+    "name": "gtk",
+    "sourcePackage": "gtk+2.0",
+    "total": 862,
+    "translated": 816,
+    "untranslated": 46,
+    "needReview": 0,
+    "changed": 1,
+    "completionPct": 94.66
+  },
+  "gtk+2.0/gtk-properties": {
+    "name": "gtk-properties",
+    "sourcePackage": "gtk+2.0",
+    "total": 1729,
+    "translated": 1644,
+    "untranslated": 85,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 95.08
+  },
+  "json-glib/json-glib": {
+    "name": "json-glib",
+    "sourcePackage": "json-glib",
+    "total": 48,
+    "translated": 0,
+    "untranslated": 48,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgweather/libgweather-locations": {
+    "name": "libgweather-locations",
+    "sourcePackage": "libgweather",
+    "total": 4460,
+    "translated": 4344,
+    "untranslated": 116,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 97.4
+  },
+  "libsoup2.4/libsoup": {
+    "name": "libsoup",
+    "sourcePackage": "libsoup2.4",
+    "total": 43,
+    "translated": 0,
+    "untranslated": 43,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "pipewire/pipewire": {
+    "name": "pipewire",
+    "sourcePackage": "pipewire",
+    "total": 120,
+    "translated": 102,
+    "untranslated": 18,
+    "needReview": 0,
+    "changed": 4,
+    "completionPct": 85.0
+  },
+  "ibus-chewing/ibus-chewing": {
+    "name": "ibus-chewing",
+    "sourcePackage": "ibus-chewing",
+    "total": 73,
+    "translated": 31,
+    "untranslated": 42,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 42.47
+  },
+  "ibus-hangul/ibus-hangul": {
+    "name": "ibus-hangul",
+    "sourcePackage": "ibus-hangul",
+    "total": 30,
+    "translated": 13,
+    "untranslated": 17,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 43.33
+  },
+  "ibus-libpinyin/ibus-libpinyin": {
+    "name": "ibus-libpinyin",
+    "sourcePackage": "ibus-libpinyin",
+    "total": 178,
+    "translated": 0,
+    "untranslated": 178,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "ibus-m17n/ibus-m17n": {
+    "name": "ibus-m17n",
+    "sourcePackage": "ibus-m17n",
+    "total": 25,
+    "translated": 0,
+    "untranslated": 25,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "ibus-unikey/ibus-unikey": {
+    "name": "ibus-unikey",
+    "sourcePackage": "ibus-unikey",
+    "total": 39,
+    "translated": 0,
+    "untranslated": 39,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "xen/xen-xm": {
+    "name": "xen-xm",
+    "sourcePackage": "xen",
+    "total": 10,
+    "translated": 10,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "appstream/appstream": {
+    "name": "appstream",
+    "sourcePackage": "appstream",
+    "total": 825,
+    "translated": 0,
+    "untranslated": 825,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "m17n-contrib/m17n-contrib": {
+    "name": "m17n-contrib",
+    "sourcePackage": "m17n-contrib",
+    "total": 7,
+    "translated": 0,
+    "untranslated": 7,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "ndisc6/ndisc6": {
+    "name": "ndisc6",
+    "sourcePackage": "ndisc6",
+    "total": 108,
+    "translated": 73,
+    "untranslated": 35,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 67.59
+  },
+  "at-spi2-core/at-spi2-core": {
+    "name": "at-spi2-core",
+    "sourcePackage": "at-spi2-core",
+    "total": 2,
+    "translated": 2,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "wdiff/wdiff": {
+    "name": "wdiff",
+    "sourcePackage": "wdiff",
+    "total": 119,
+    "translated": 25,
+    "untranslated": 94,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 21.01
+  },
+  "wdiff/wdiff-gnulib": {
+    "name": "wdiff-gnulib",
+    "sourcePackage": "wdiff",
+    "total": 31,
+    "translated": 31,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "acl/acl": {
+    "name": "acl",
+    "sourcePackage": "acl",
+    "total": 55,
+    "translated": 9,
+    "untranslated": 46,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 16.36
+  },
+  "apt-listchanges/apt-listchanges": {
+    "name": "apt-listchanges",
+    "sourcePackage": "apt-listchanges",
+    "total": 134,
+    "translated": 0,
+    "untranslated": 134,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "bison/bison": {
+    "name": "bison",
+    "sourcePackage": "bison",
+    "total": 253,
+    "translated": 13,
+    "untranslated": 240,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 5.14
+  },
+  "bison/bison-runtime": {
+    "name": "bison-runtime",
+    "sourcePackage": "bison",
+    "total": 9,
+    "translated": 9,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "checkbox/checkbox": {
+    "name": "checkbox",
+    "sourcePackage": "checkbox",
+    "total": 726,
+    "translated": 50,
+    "untranslated": 676,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 6.89
+  },
+  "cracklib2/cracklib": {
+    "name": "cracklib",
+    "sourcePackage": "cracklib2",
+    "total": 16,
+    "translated": 16,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "cwidget/cwidget": {
+    "name": "cwidget",
+    "sourcePackage": "cwidget",
+    "total": 14,
+    "translated": 14,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "dctrl-tools/dctrl-tools": {
+    "name": "dctrl-tools",
+    "sourcePackage": "dctrl-tools",
+    "total": 107,
+    "translated": 0,
+    "untranslated": 107,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "devscripts/devscripts": {
+    "name": "devscripts",
+    "sourcePackage": "devscripts",
+    "total": 4277,
+    "translated": 31,
+    "untranslated": 4246,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.72
+  },
+  "fetchmail/fetchmail": {
+    "name": "fetchmail",
+    "sourcePackage": "fetchmail",
+    "total": 772,
+    "translated": 5,
+    "untranslated": 767,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.65
+  },
+  "flex/flex": {
+    "name": "flex",
+    "sourcePackage": "flex",
+    "total": 169,
+    "translated": 0,
+    "untranslated": 169,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "fontforge/fontforge": {
+    "name": "fontforge",
+    "sourcePackage": "fontforge",
+    "total": 7005,
+    "translated": 0,
+    "untranslated": 7005,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gawk/gawk": {
+    "name": "gawk",
+    "sourcePackage": "gawk",
+    "total": 779,
+    "translated": 9,
+    "untranslated": 770,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 1.16
+  },
+  "git/git-gui": {
+    "name": "git-gui",
+    "sourcePackage": "git",
+    "total": 579,
+    "translated": 0,
+    "untranslated": 579,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "unixodbc/godbcconfig": {
+    "name": "godbcconfig",
+    "sourcePackage": "unixodbc",
+    "total": 69,
+    "translated": 0,
+    "untranslated": 69,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "hello/hello": {
+    "name": "hello",
+    "sourcePackage": "hello",
+    "total": 46,
+    "translated": 8,
+    "untranslated": 38,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 17.39
+  },
+  "hello-debhelper/hello-debhelper": {
+    "name": "hello-debhelper",
+    "sourcePackage": "hello-debhelper",
+    "total": 31,
+    "translated": 0,
+    "untranslated": 31,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "help2man/help2man": {
+    "name": "help2man",
+    "sourcePackage": "help2man",
+    "total": 49,
+    "translated": 0,
+    "untranslated": 49,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "im-config/im-config": {
+    "name": "im-config",
+    "sourcePackage": "im-config",
+    "total": 40,
+    "translated": 0,
+    "untranslated": 40,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "indent/indent": {
+    "name": "indent",
+    "sourcePackage": "indent",
+    "total": 52,
+    "translated": 51,
+    "untranslated": 1,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 98.08
+  },
+  "isoquery/isoquery": {
+    "name": "isoquery",
+    "sourcePackage": "isoquery",
+    "total": 20,
+    "translated": 0,
+    "untranslated": 20,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "moin/jabberbot": {
+    "name": "jabberbot",
+    "sourcePackage": "moin",
+    "total": 27,
+    "translated": 0,
+    "untranslated": 27,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "ldm/ldm": {
+    "name": "ldm",
+    "sourcePackage": "ldm",
+    "total": 19,
+    "translated": 19,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "cwidget/libcwidget3": {
+    "name": "libcwidget3",
+    "sourcePackage": "cwidget",
+    "total": 14,
+    "translated": 14,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "libvirt/libvirt": {
+    "name": "libvirt",
+    "sourcePackage": "libvirt",
+    "total": 11167,
+    "translated": 141,
+    "untranslated": 11026,
+    "needReview": 0,
+    "changed": 2,
+    "completionPct": 1.26
+  },
+  "ltsp/ltsp": {
+    "name": "ltsp",
+    "sourcePackage": "ltsp",
+    "total": 110,
+    "translated": 0,
+    "untranslated": 110,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "ltsp/ltsp-login": {
+    "name": "ltsp-login",
+    "sourcePackage": "ltsp",
+    "total": 6,
+    "translated": 6,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "lvm2/lvm2": {
+    "name": "lvm2",
+    "sourcePackage": "lvm2",
+    "total": 1556,
+    "translated": 0,
+    "untranslated": 1556,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "mailman/mailman": {
+    "name": "mailman",
+    "sourcePackage": "mailman",
+    "total": 1472,
+    "translated": 0,
+    "untranslated": 1472,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "moin/moinmoin": {
+    "name": "moinmoin",
+    "sourcePackage": "moin",
+    "total": 933,
+    "translated": 0,
+    "untranslated": 933,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "mutt/mutt": {
+    "name": "mutt",
+    "sourcePackage": "mutt",
+    "total": 1428,
+    "translated": 0,
+    "untranslated": 1428,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libnss-db/nss-db": {
+    "name": "nss-db",
+    "sourcePackage": "libnss-db",
+    "total": 18,
+    "translated": 18,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "powertop/powertop": {
+    "name": "powertop",
+    "sourcePackage": "powertop",
+    "total": 204,
+    "translated": 0,
+    "untranslated": 204,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "quota/quota": {
+    "name": "quota",
+    "sourcePackage": "quota",
+    "total": 573,
+    "translated": 18,
+    "untranslated": 555,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 3.14
+  },
+  "recode/recode": {
+    "name": "recode",
+    "sourcePackage": "recode",
+    "total": 79,
+    "translated": 0,
+    "untranslated": 79,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "sharutils/sharutils": {
+    "name": "sharutils",
+    "sourcePackage": "sharutils",
+    "total": 304,
+    "translated": 0,
+    "untranslated": 304,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "subversion/subversion": {
+    "name": "subversion",
+    "sourcePackage": "subversion",
+    "total": 2956,
+    "translated": 0,
+    "untranslated": 2956,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "sysstat/sysstat": {
+    "name": "sysstat",
+    "sourcePackage": "sysstat",
+    "total": 88,
+    "translated": 23,
+    "untranslated": 65,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 26.14
+  },
+  "tmispell-voikko/tmispell-voikko": {
+    "name": "tmispell-voikko",
+    "sourcePackage": "tmispell-voikko",
+    "total": 28,
+    "translated": 23,
+    "untranslated": 5,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 82.14
+  },
+  "fontforge/utf8": {
+    "name": "utf8",
+    "sourcePackage": "fontforge",
+    "total": 0,
+    "translated": 0,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0
+  },
+  "xfsdump/xfsdump": {
+    "name": "xfsdump",
+    "sourcePackage": "xfsdump",
+    "total": 768,
+    "translated": 0,
+    "untranslated": 768,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "live-build/live-build": {
+    "name": "live-build",
+    "sourcePackage": "live-build",
+    "total": 256,
+    "translated": 0,
+    "untranslated": 256,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "live-build/live-helper": {
+    "name": "live-helper",
+    "sourcePackage": "live-build",
+    "total": 258,
+    "translated": 0,
+    "untranslated": 258,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "apparmor/aa-enabled": {
+    "name": "aa-enabled",
+    "sourcePackage": "apparmor",
+    "total": 9,
+    "translated": 9,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "adsys/adsys": {
+    "name": "adsys",
+    "sourcePackage": "adsys",
+    "total": 88,
+    "translated": 0,
+    "untranslated": 88,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "amtk/amtk-5": {
+    "name": "amtk-5",
+    "sourcePackage": "amtk",
+    "total": 3,
+    "translated": 3,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "anjuta/anjuta": {
+    "name": "anjuta",
+    "sourcePackage": "anjuta",
+    "total": 2062,
+    "translated": 2,
+    "untranslated": 2060,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.1
+  },
+  "anjuta-extras/anjuta-extras": {
+    "name": "anjuta-extras",
+    "sourcePackage": "anjuta-extras",
+    "total": 119,
+    "translated": 0,
+    "untranslated": 119,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-shell-ubuntu-extensions/appindicatorextension": {
+    "name": "appindicatorextension",
+    "sourcePackage": "gnome-shell-ubuntu-extensions",
+    "total": 29,
+    "translated": 0,
+    "untranslated": 29,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "apt/apt.c": {
+    "name": "apt.c",
+    "sourcePackage": "apt",
+    "total": 541,
+    "translated": 0,
+    "untranslated": 541,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "balsa/balsa": {
+    "name": "balsa",
+    "sourcePackage": "balsa",
+    "total": 1646,
+    "translated": 0,
+    "untranslated": 1646,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "crash/bfd": {
+    "name": "bfd",
+    "sourcePackage": "crash",
+    "total": 1312,
+    "translated": 0,
+    "untranslated": 1312,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "bison/bison-gnulib": {
+    "name": "bison-gnulib",
+    "sourcePackage": "bison",
+    "total": 46,
+    "translated": 0,
+    "untranslated": 46,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gfxboot/bootloader": {
+    "name": "bootloader",
+    "sourcePackage": "gfxboot",
+    "total": 82,
+    "translated": 17,
+    "untranslated": 65,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 20.73
+  },
+  "brltty/brltty": {
+    "name": "brltty",
+    "sourcePackage": "brltty",
+    "total": 980,
+    "translated": 0,
+    "untranslated": 980,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "wireplumber/conf": {
+    "name": "conf",
+    "sourcePackage": "wireplumber",
+    "total": 50,
+    "translated": 0,
+    "untranslated": 50,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "cpdb-libs/cpdb-libs": {
+    "name": "cpdb-libs",
+    "sourcePackage": "cpdb-libs",
+    "total": 78,
+    "translated": 0,
+    "untranslated": 78,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-10/cpplib": {
+    "name": "cpplib",
+    "sourcePackage": "gcc-10",
+    "total": 220,
+    "translated": 0,
+    "untranslated": 220,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-8/cpplib": {
+    "name": "cpplib",
+    "sourcePackage": "gcc-8",
+    "total": 216,
+    "translated": 0,
+    "untranslated": 216,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-12/cpplib": {
+    "name": "cpplib",
+    "sourcePackage": "gcc-12",
+    "total": 245,
+    "translated": 0,
+    "untranslated": 245,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-11/cpplib": {
+    "name": "cpplib",
+    "sourcePackage": "gcc-11",
+    "total": 227,
+    "translated": 0,
+    "untranslated": 227,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-9/cpplib": {
+    "name": "cpplib",
+    "sourcePackage": "gcc-9",
+    "total": 216,
+    "translated": 0,
+    "untranslated": 216,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-shell-ubuntu-extensions/dashtodock": {
+    "name": "dashtodock",
+    "sourcePackage": "gnome-shell-ubuntu-extensions",
+    "total": 166,
+    "translated": 0,
+    "untranslated": 166,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "sensible-utils/debianutils": {
+    "name": "debianutils",
+    "sourcePackage": "sensible-utils",
+    "total": 13,
+    "translated": 10,
+    "untranslated": 3,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 76.92
+  },
+  "kde-config-whoopsie/desktop-kde-config-whoopsie": {
+    "name": "desktop-kde-config-whoopsie",
+    "sourcePackage": "kde-config-whoopsie",
+    "total": 3,
+    "translated": 3,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "kubuntu-driver-manager/desktop-kubuntu-driver-manager": {
+    "name": "desktop-kubuntu-driver-manager",
+    "sourcePackage": "kubuntu-driver-manager",
+    "total": 3,
+    "translated": 3,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gnome-shell-ubuntu-extensions/ding": {
+    "name": "ding",
+    "sourcePackage": "gnome-shell-ubuntu-extensions",
+    "total": 200,
+    "translated": 0,
+    "untranslated": 200,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "dpkg-cross/dpkg-cross": {
+    "name": "dpkg-cross",
+    "sourcePackage": "dpkg-cross",
+    "total": 64,
+    "translated": 0,
+    "untranslated": 64,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "empathy/empathy": {
+    "name": "empathy",
+    "sourcePackage": "empathy",
+    "total": 767,
+    "translated": 600,
+    "untranslated": 167,
+    "needReview": 0,
+    "changed": 4,
+    "completionPct": 78.23
+  },
+  "empathy/empathy-tpaw": {
+    "name": "empathy-tpaw",
+    "sourcePackage": "empathy",
+    "total": 182,
+    "translated": 100,
+    "untranslated": 82,
+    "needReview": 0,
+    "changed": 7,
+    "completionPct": 54.95
+  },
+  "epiphany-browser/epiphany": {
+    "name": "epiphany",
+    "sourcePackage": "epiphany-browser",
+    "total": 716,
+    "translated": 479,
+    "untranslated": 237,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 66.9
+  },
+  "evolution-indicator/evolution-indicator": {
+    "name": "evolution-indicator",
+    "sourcePackage": "evolution-indicator",
+    "total": 18,
+    "translated": 18,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "grub2/exclude": {
+    "name": "exclude",
+    "sourcePackage": "grub2",
+    "total": 0,
+    "translated": 0,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0
+  },
+  "fakeroot/fakeroot": {
+    "name": "fakeroot",
+    "sourcePackage": "fakeroot",
+    "total": 95,
+    "translated": 0,
+    "untranslated": 95,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "mozc/fcitx-mozc": {
+    "name": "fcitx-mozc",
+    "sourcePackage": "mozc",
+    "total": 15,
+    "translated": 0,
+    "untranslated": 15,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "mozc/fcitx5-mozc": {
+    "name": "fcitx5-mozc",
+    "sourcePackage": "mozc",
+    "total": 23,
+    "translated": 21,
+    "untranslated": 2,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 91.3
+  },
+  "aspell/filter": {
+    "name": "filter",
+    "sourcePackage": "aspell",
+    "total": 0,
+    "translated": 0,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0
+  },
+  "fontconfig/fontconfig": {
+    "name": "fontconfig",
+    "sourcePackage": "fontconfig",
+    "total": 112,
+    "translated": 0,
+    "untranslated": 112,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "fontconfig/fontconfig-conf": {
+    "name": "fontconfig-conf",
+    "sourcePackage": "fontconfig",
+    "total": 33,
+    "translated": 0,
+    "untranslated": 33,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "fprintd/fprintd": {
+    "name": "fprintd",
+    "sourcePackage": "fprintd",
+    "total": 67,
+    "translated": 0,
+    "untranslated": 67,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcab/gcab": {
+    "name": "gcab",
+    "sourcePackage": "gcab",
+    "total": 35,
+    "translated": 0,
+    "untranslated": 35,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-12/gcc": {
+    "name": "gcc",
+    "sourcePackage": "gcc-12",
+    "total": 15327,
+    "translated": 0,
+    "untranslated": 15327,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-9/gcc": {
+    "name": "gcc",
+    "sourcePackage": "gcc-9",
+    "total": 13264,
+    "translated": 0,
+    "untranslated": 13264,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-15/gcc": {
+    "name": "gcc",
+    "sourcePackage": "gcc-15",
+    "total": 17086,
+    "translated": 0,
+    "untranslated": 17086,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-11/gcc": {
+    "name": "gcc",
+    "sourcePackage": "gcc-11",
+    "total": 14650,
+    "translated": 0,
+    "untranslated": 14650,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-10/gcc": {
+    "name": "gcc",
+    "sourcePackage": "gcc-10",
+    "total": 14000,
+    "translated": 0,
+    "untranslated": 14000,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-14/gcc": {
+    "name": "gcc",
+    "sourcePackage": "gcc-14",
+    "total": 16449,
+    "translated": 0,
+    "untranslated": 16449,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcr4/gcr-4": {
+    "name": "gcr-4",
+    "sourcePackage": "gcr4",
+    "total": 189,
+    "translated": 0,
+    "untranslated": 189,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "crash/gdb": {
+    "name": "gdb",
+    "sourcePackage": "crash",
+    "total": 5693,
+    "translated": 0,
+    "untranslated": 5693,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gdbm/gdbm": {
+    "name": "gdbm",
+    "sourcePackage": "gdbm",
+    "total": 307,
+    "translated": 0,
+    "untranslated": 307,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "geary/geary": {
+    "name": "geary",
+    "sourcePackage": "geary",
+    "total": 663,
+    "translated": 0,
+    "untranslated": 663,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "geoclue-2.0/geoclue": {
+    "name": "geoclue",
+    "sourcePackage": "geoclue-2.0",
+    "total": 21,
+    "translated": 0,
+    "untranslated": 21,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "geocode-glib/geocode-glib": {
+    "name": "geocode-glib",
+    "sourcePackage": "geocode-glib",
+    "total": 1,
+    "translated": 1,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gimp/gimp20": {
+    "name": "gimp20",
+    "sourcePackage": "gimp",
+    "total": 5667,
+    "translated": 2374,
+    "untranslated": 3293,
+    "needReview": 0,
+    "changed": 22,
+    "completionPct": 41.89
+  },
+  "gimp/gimp20-libgimp": {
+    "name": "gimp20-libgimp",
+    "sourcePackage": "gimp",
+    "total": 617,
+    "translated": 373,
+    "untranslated": 244,
+    "needReview": 0,
+    "changed": 4,
+    "completionPct": 60.45
+  },
+  "gimp/gimp20-python": {
+    "name": "gimp20-python",
+    "sourcePackage": "gimp",
+    "total": 180,
+    "translated": 64,
+    "untranslated": 116,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 35.56
+  },
+  "gimp/gimp20-script-fu": {
+    "name": "gimp20-script-fu",
+    "sourcePackage": "gimp",
+    "total": 390,
+    "translated": 322,
+    "untranslated": 68,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 82.56
+  },
+  "gimp/gimp20-std-plug-ins": {
+    "name": "gimp20-std-plug-ins",
+    "sourcePackage": "gimp",
+    "total": 2795,
+    "translated": 1975,
+    "untranslated": 820,
+    "needReview": 0,
+    "changed": 11,
+    "completionPct": 70.66
+  },
+  "gimp/gimp20-tips": {
+    "name": "gimp20-tips",
+    "sourcePackage": "gimp",
+    "total": 28,
+    "translated": 28,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "git/git": {
+    "name": "git",
+    "sourcePackage": "git",
+    "total": 5282,
+    "translated": 40,
+    "untranslated": 5242,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.76
+  },
+  "git/git-gui-glossary": {
+    "name": "git-gui-glossary",
+    "sourcePackage": "git",
+    "total": 96,
+    "translated": 0,
+    "untranslated": 96,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gtksourceview3/glade": {
+    "name": "glade",
+    "sourcePackage": "gtksourceview3",
+    "total": 12,
+    "translated": 12,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "glade/glade": {
+    "name": "glade",
+    "sourcePackage": "glade",
+    "total": 1810,
+    "translated": 0,
+    "untranslated": 1810,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-bluetooth/gnome-bluetooth-3.0": {
+    "name": "gnome-bluetooth-3.0",
+    "sourcePackage": "gnome-bluetooth",
+    "total": 92,
+    "translated": 0,
+    "untranslated": 92,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-bluetooth3/gnome-bluetooth-3.0": {
+    "name": "gnome-bluetooth-3.0",
+    "sourcePackage": "gnome-bluetooth3",
+    "total": 92,
+    "translated": 0,
+    "untranslated": 92,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-clocks/gnome-clocks": {
+    "name": "gnome-clocks",
+    "sourcePackage": "gnome-clocks",
+    "total": 187,
+    "translated": 44,
+    "untranslated": 143,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 23.53
+  },
+  "gnome-color-manager/gnome-color-manager": {
+    "name": "gnome-color-manager",
+    "sourcePackage": "gnome-color-manager",
+    "total": 168,
+    "translated": 48,
+    "untranslated": 120,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 28.57
+  },
+  "gnome-contacts/gnome-contacts": {
+    "name": "gnome-contacts",
+    "sourcePackage": "gnome-contacts",
+    "total": 215,
+    "translated": 115,
+    "untranslated": 100,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 53.49
+  },
+  "gnome-dictionary/gnome-dictionary": {
+    "name": "gnome-dictionary",
+    "sourcePackage": "gnome-dictionary",
+    "total": 160,
+    "translated": 0,
+    "untranslated": 160,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-games-app/gnome-games": {
+    "name": "gnome-games",
+    "sourcePackage": "gnome-games-app",
+    "total": 244,
+    "translated": 0,
+    "untranslated": 244,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-photos/gnome-photos": {
+    "name": "gnome-photos",
+    "sourcePackage": "gnome-photos",
+    "total": 220,
+    "translated": 220,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gnome-session/gnome-session": {
+    "name": "gnome-session",
+    "sourcePackage": "gnome-session",
+    "total": 45,
+    "translated": 0,
+    "untranslated": 45,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-sound-recorder/gnome-sound-recorder": {
+    "name": "gnome-sound-recorder",
+    "sourcePackage": "gnome-sound-recorder",
+    "total": 74,
+    "translated": 0,
+    "untranslated": 74,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-sushi/gnome-sushi": {
+    "name": "gnome-sushi",
+    "sourcePackage": "gnome-sushi",
+    "total": 18,
+    "translated": 0,
+    "untranslated": 18,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-system-log/gnome-system-log": {
+    "name": "gnome-system-log",
+    "sourcePackage": "gnome-system-log",
+    "total": 76,
+    "translated": 27,
+    "untranslated": 49,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 35.53
+  },
+  "gnome-text-editor/gnome-text-editor": {
+    "name": "gnome-text-editor",
+    "sourcePackage": "gnome-text-editor",
+    "total": 288,
+    "translated": 205,
+    "untranslated": 83,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 71.18
+  },
+  "gnome-themes-extra/gnome-themes-extra": {
+    "name": "gnome-themes-extra",
+    "sourcePackage": "gnome-themes-extra",
+    "total": 6,
+    "translated": 6,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "binutils-gold/gprof": {
+    "name": "gprof",
+    "sourcePackage": "binutils-gold",
+    "total": 98,
+    "translated": 0,
+    "untranslated": 98,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "grub2-unsigned/grub": {
+    "name": "grub",
+    "sourcePackage": "grub2-unsigned",
+    "total": 1481,
+    "translated": 23,
+    "untranslated": 1458,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 1.55
+  },
+  "gsasl/gsasl": {
+    "name": "gsasl",
+    "sourcePackage": "gsasl",
+    "total": 103,
+    "translated": 0,
+    "untranslated": 103,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gst-plugins-bad1.0/gst-plugins-bad": {
+    "name": "gst-plugins-bad",
+    "sourcePackage": "gst-plugins-bad1.0",
+    "total": 29,
+    "translated": 3,
+    "untranslated": 26,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 10.34
+  },
+  "gst-plugins-bad1.0/gst-plugins-bad-1.0": {
+    "name": "gst-plugins-bad-1.0",
+    "sourcePackage": "gst-plugins-bad1.0",
+    "total": 29,
+    "translated": 0,
+    "untranslated": 29,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gst-plugins-base1.0/gst-plugins-base": {
+    "name": "gst-plugins-base",
+    "sourcePackage": "gst-plugins-base1.0",
+    "total": 237,
+    "translated": 0,
+    "untranslated": 237,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gst-plugins-good1.0/gst-plugins-good": {
+    "name": "gst-plugins-good",
+    "sourcePackage": "gst-plugins-good1.0",
+    "total": 104,
+    "translated": 0,
+    "untranslated": 104,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gstreamer1.0/gstreamer": {
+    "name": "gstreamer",
+    "sourcePackage": "gstreamer1.0",
+    "total": 397,
+    "translated": 0,
+    "untranslated": 397,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gtk4/gtk40": {
+    "name": "gtk40",
+    "sourcePackage": "gtk4",
+    "total": 1007,
+    "translated": 179,
+    "untranslated": 828,
+    "needReview": 8,
+    "changed": 3,
+    "completionPct": 17.78
+  },
+  "gtk4/gtk40-properties": {
+    "name": "gtk40-properties",
+    "sourcePackage": "gtk4",
+    "total": 1859,
+    "translated": 799,
+    "untranslated": 1060,
+    "needReview": 6,
+    "changed": 0,
+    "completionPct": 42.98
+  },
+  "gtksourceview4/gtksourceview-4": {
+    "name": "gtksourceview-4",
+    "sourcePackage": "gtksourceview4",
+    "total": 94,
+    "translated": 0,
+    "untranslated": 94,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gtksourceview5/gtksourceview-5": {
+    "name": "gtksourceview-5",
+    "sourcePackage": "gtksourceview5",
+    "total": 112,
+    "translated": 0,
+    "untranslated": 112,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "heimdal/heimdal-krb5": {
+    "name": "heimdal-krb5",
+    "sourcePackage": "heimdal",
+    "total": 307,
+    "translated": 0,
+    "untranslated": 307,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "iputils/iputils": {
+    "name": "iputils",
+    "sourcePackage": "iputils",
+    "total": 251,
+    "translated": 0,
+    "untranslated": 251,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "kubuntu-driver-manager/kcm-driver-manager": {
+    "name": "kcm-driver-manager",
+    "sourcePackage": "kubuntu-driver-manager",
+    "total": 38,
+    "translated": 38,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "kde-config-whoopsie/kcm-whoopsie": {
+    "name": "kcm-whoopsie",
+    "sourcePackage": "kde-config-whoopsie",
+    "total": 13,
+    "translated": 13,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gnome-console/kgx": {
+    "name": "kgx",
+    "sourcePackage": "gnome-console",
+    "total": 95,
+    "translated": 61,
+    "untranslated": 34,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 64.21
+  },
+  "edubuntu-live/langpack-installer": {
+    "name": "langpack-installer",
+    "sourcePackage": "edubuntu-live",
+    "total": 2,
+    "translated": 2,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gtksourceview3/language-specs": {
+    "name": "language-specs",
+    "sourcePackage": "gtksourceview3",
+    "total": 16,
+    "translated": 16,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gtksourceview5/language-specs": {
+    "name": "language-specs",
+    "sourcePackage": "gtksourceview5",
+    "total": 16,
+    "translated": 0,
+    "untranslated": 16,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libadwaita-1/libadwaita": {
+    "name": "libadwaita",
+    "sourcePackage": "libadwaita-1",
+    "total": 144,
+    "translated": 13,
+    "untranslated": 131,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 9.03
+  },
+  "apt/libapt-inst2.0": {
+    "name": "libapt-inst2.0",
+    "sourcePackage": "apt",
+    "total": 36,
+    "translated": 0,
+    "untranslated": 36,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "apt/libapt-pkg5.0.c": {
+    "name": "libapt-pkg5.0.c",
+    "sourcePackage": "apt",
+    "total": 271,
+    "translated": 0,
+    "untranslated": 271,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "apt/libapt-pkg6.0": {
+    "name": "libapt-pkg6.0",
+    "sourcePackage": "apt",
+    "total": 298,
+    "translated": 0,
+    "untranslated": 298,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "apt/libapt-pkg7.0": {
+    "name": "libapt-pkg7.0",
+    "sourcePackage": "apt",
+    "total": 303,
+    "translated": 0,
+    "untranslated": 303,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libbytesize/libbytesize": {
+    "name": "libbytesize",
+    "sourcePackage": "libbytesize",
+    "total": 17,
+    "translated": 0,
+    "untranslated": 17,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "glibc/libc": {
+    "name": "libc",
+    "sourcePackage": "glibc",
+    "total": 1475,
+    "translated": 0,
+    "untranslated": 1475,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libdazzle/libdazzle-1.0": {
+    "name": "libdazzle-1.0",
+    "sourcePackage": "libdazzle",
+    "total": 62,
+    "translated": 0,
+    "untranslated": 62,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "v4l-utils/libdvbv5": {
+    "name": "libdvbv5",
+    "sourcePackage": "v4l-utils",
+    "total": 173,
+    "translated": 0,
+    "untranslated": 173,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgnome-games-support/libgnome-games-support": {
+    "name": "libgnome-games-support",
+    "sourcePackage": "libgnome-games-support",
+    "total": 14,
+    "translated": 14,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "thunderbird/libgpg-error": {
+    "name": "libgpg-error",
+    "sourcePackage": "thunderbird",
+    "total": 489,
+    "translated": 0,
+    "untranslated": 489,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgphoto2/libgphoto2-6": {
+    "name": "libgphoto2-6",
+    "sourcePackage": "libgphoto2",
+    "total": 3177,
+    "translated": 0,
+    "untranslated": 3177,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgphoto2/libgphoto2-port-12": {
+    "name": "libgphoto2-port-12",
+    "sourcePackage": "libgphoto2",
+    "total": 78,
+    "translated": 0,
+    "untranslated": 78,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgsf/libgsf": {
+    "name": "libgsf",
+    "sourcePackage": "libgsf",
+    "total": 151,
+    "translated": 0,
+    "untranslated": 151,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgtop2/libgtop": {
+    "name": "libgtop",
+    "sourcePackage": "libgtop2",
+    "total": 40,
+    "translated": 0,
+    "untranslated": 40,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgweather4/libgweather-4.0": {
+    "name": "libgweather-4.0",
+    "sourcePackage": "libgweather4",
+    "total": 233,
+    "translated": 0,
+    "untranslated": 233,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libgweather4/libgweather-4.0-locations": {
+    "name": "libgweather-4.0-locations",
+    "sourcePackage": "libgweather4",
+    "total": 4926,
+    "translated": 0,
+    "untranslated": 4926,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libhangul/libhangul": {
+    "name": "libhangul",
+    "sourcePackage": "libhangul",
+    "total": 17,
+    "translated": 12,
+    "untranslated": 5,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 70.59
+  },
+  "libnma/libnma": {
+    "name": "libnma",
+    "sourcePackage": "libnma",
+    "total": 184,
+    "translated": 0,
+    "untranslated": 184,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libnsl/libnsl": {
+    "name": "libnsl",
+    "sourcePackage": "libnsl",
+    "total": 23,
+    "translated": 0,
+    "untranslated": 23,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libpanel/libpanel": {
+    "name": "libpanel",
+    "sourcePackage": "libpanel",
+    "total": 30,
+    "translated": 0,
+    "untranslated": 30,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libpeas/libpeas-1.0": {
+    "name": "libpeas-1.0",
+    "sourcePackage": "libpeas",
+    "total": 29,
+    "translated": 0,
+    "untranslated": 29,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libpwquality/libpwquality": {
+    "name": "libpwquality",
+    "sourcePackage": "libpwquality",
+    "total": 51,
+    "translated": 0,
+    "untranslated": 51,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libsmbios/libsmbios": {
+    "name": "libsmbios",
+    "sourcePackage": "libsmbios",
+    "total": 361,
+    "translated": 0,
+    "untranslated": 361,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "libsoup3/libsoup-3.0": {
+    "name": "libsoup-3.0",
+    "sourcePackage": "libsoup3",
+    "total": 40,
+    "translated": 0,
+    "untranslated": 40,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gcc-9/libstdc++": {
+    "name": "libstdc++",
+    "sourcePackage": "gcc-9",
+    "total": 10,
+    "translated": 10,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gcc-11/libstdc++": {
+    "name": "libstdc++",
+    "sourcePackage": "gcc-11",
+    "total": 10,
+    "translated": 10,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gcc-10/libstdc++": {
+    "name": "libstdc++",
+    "sourcePackage": "gcc-10",
+    "total": 10,
+    "translated": 10,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "libvirt-hwe/libvirt": {
+    "name": "libvirt",
+    "sourcePackage": "libvirt-hwe",
+    "total": 11167,
+    "translated": 0,
+    "untranslated": 11167,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "linux-base/linux-base": {
+    "name": "linux-base",
+    "sourcePackage": "linux-base",
+    "total": 32,
+    "translated": 0,
+    "untranslated": 32,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "localsearch/localsearch3": {
+    "name": "localsearch3",
+    "sourcePackage": "localsearch",
+    "total": 185,
+    "translated": 0,
+    "untranslated": 185,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "loupe/loupe": {
+    "name": "loupe",
+    "sourcePackage": "loupe",
+    "total": 211,
+    "translated": 0,
+    "untranslated": 211,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "edubuntu-netboot/ltsp-live": {
+    "name": "ltsp-live",
+    "sourcePackage": "edubuntu-netboot",
+    "total": 25,
+    "translated": 25,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "lxd/lxd": {
+    "name": "lxd",
+    "sourcePackage": "lxd",
+    "total": 696,
+    "translated": 0,
+    "untranslated": 696,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "make-doc-non-dfsg/make": {
+    "name": "make",
+    "sourcePackage": "make-doc-non-dfsg",
+    "total": 477,
+    "translated": 0,
+    "untranslated": 477,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "malcontent/malcontent": {
+    "name": "malcontent",
+    "sourcePackage": "malcontent",
+    "total": 235,
+    "translated": 0,
+    "untranslated": 235,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "krb5/mit-krb5": {
+    "name": "mit-krb5",
+    "sourcePackage": "krb5",
+    "total": 1942,
+    "translated": 0,
+    "untranslated": 1942,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "monitoring-plugins/monitoring-plugins": {
+    "name": "monitoring-plugins",
+    "sourcePackage": "monitoring-plugins",
+    "total": 1346,
+    "translated": 0,
+    "untranslated": 1346,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "needrestart/needrestart": {
+    "name": "needrestart",
+    "sourcePackage": "needrestart",
+    "total": 37,
+    "translated": 0,
+    "untranslated": 37,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "needrestart/needrestart-notify": {
+    "name": "needrestart-notify",
+    "sourcePackage": "needrestart",
+    "total": 5,
+    "translated": 4,
+    "untranslated": 1,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 80.0
+  },
+  "network-manager-applet/network-manager-applet": {
+    "name": "network-manager-applet",
+    "sourcePackage": "network-manager-applet",
+    "total": 996,
+    "translated": 67,
+    "untranslated": 929,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 6.73
+  },
+  "cinder/nova": {
+    "name": "nova",
+    "sourcePackage": "cinder",
+    "total": 0,
+    "translated": 0,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0
+  },
+  "crash/opcodes": {
+    "name": "opcodes",
+    "sourcePackage": "crash",
+    "total": 245,
+    "translated": 0,
+    "untranslated": 245,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-sound-recorder/org.gnome.soundrecorder": {
+    "name": "org.gnome.soundrecorder",
+    "sourcePackage": "gnome-sound-recorder",
+    "total": 92,
+    "translated": 0,
+    "untranslated": 92,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "pam-p11/pam-p11": {
+    "name": "pam-p11",
+    "sourcePackage": "pam-p11",
+    "total": 22,
+    "translated": 22,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "papers/papers": {
+    "name": "papers",
+    "sourcePackage": "papers",
+    "total": 440,
+    "translated": 101,
+    "untranslated": 339,
+    "needReview": 0,
+    "changed": 3,
+    "completionPct": 22.95
+  },
+  "gdm3/patches": {
+    "name": "patches",
+    "sourcePackage": "gdm3",
+    "total": 6,
+    "translated": 6,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "poppler/pdfsig": {
+    "name": "pdfsig",
+    "sourcePackage": "poppler",
+    "total": 2,
+    "translated": 2,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "pemmican/pemmican": {
+    "name": "pemmican",
+    "sourcePackage": "pemmican",
+    "total": 10,
+    "translated": 7,
+    "untranslated": 3,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 70.0
+  },
+  "plainbox/plainbox": {
+    "name": "plainbox",
+    "sourcePackage": "plainbox",
+    "total": 808,
+    "translated": 0,
+    "untranslated": 808,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "plymouth/plymouth": {
+    "name": "plymouth",
+    "sourcePackage": "plymouth",
+    "total": 8,
+    "translated": 8,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "ptyxis/ptyxis": {
+    "name": "ptyxis",
+    "sourcePackage": "ptyxis",
+    "total": 462,
+    "translated": 0,
+    "untranslated": 462,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "pv/pv": {
+    "name": "pv",
+    "sourcePackage": "pv",
+    "total": 140,
+    "translated": 0,
+    "untranslated": 140,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "python-tz/pytz": {
+    "name": "pytz",
+    "sourcePackage": "python-tz",
+    "total": 0,
+    "translated": 0,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0
+  },
+  "realmd/realmd": {
+    "name": "realmd",
+    "sourcePackage": "realmd",
+    "total": 134,
+    "translated": 0,
+    "untranslated": 134,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "resources/resources": {
+    "name": "resources",
+    "sourcePackage": "resources",
+    "total": 389,
+    "translated": 0,
+    "untranslated": 389,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "rhash/rhash": {
+    "name": "rhash",
+    "sourcePackage": "rhash",
+    "total": 96,
+    "translated": 0,
+    "untranslated": 96,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "rygel/rygel": {
+    "name": "rygel",
+    "sourcePackage": "rygel",
+    "total": 298,
+    "translated": 0,
+    "untranslated": 298,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "schroot/schroot": {
+    "name": "schroot",
+    "sourcePackage": "schroot",
+    "total": 358,
+    "translated": 0,
+    "untranslated": 358,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "showtime/showtime": {
+    "name": "showtime",
+    "sourcePackage": "showtime",
+    "total": 77,
+    "translated": 77,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "snapd-glib/snapd-glib": {
+    "name": "snapd-glib",
+    "sourcePackage": "snapd-glib",
+    "total": 55,
+    "translated": 0,
+    "untranslated": 55,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "sosreport/sos": {
+    "name": "sos",
+    "sourcePackage": "sosreport",
+    "total": 30,
+    "translated": 30,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "sos/sos": {
+    "name": "sos",
+    "sourcePackage": "sos",
+    "total": 30,
+    "translated": 30,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "speech-dispatcher/speech-dispatcher": {
+    "name": "speech-dispatcher",
+    "sourcePackage": "speech-dispatcher",
+    "total": 164,
+    "translated": 0,
+    "untranslated": 164,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "sssd/sssd": {
+    "name": "sssd",
+    "sourcePackage": "sssd",
+    "total": 735,
+    "translated": 0,
+    "untranslated": 735,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "sssd/sssd-docs": {
+    "name": "sssd-docs",
+    "sourcePackage": "sssd",
+    "total": 2838,
+    "translated": 0,
+    "untranslated": 2838,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "plainbox/stubbox": {
+    "name": "stubbox",
+    "sourcePackage": "plainbox",
+    "total": 40,
+    "translated": 0,
+    "untranslated": 40,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gtksourceview4/styles": {
+    "name": "styles",
+    "sourcePackage": "gtksourceview4",
+    "total": 13,
+    "translated": 13,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gtksourceview3/styles": {
+    "name": "styles",
+    "sourcePackage": "gtksourceview3",
+    "total": 14,
+    "translated": 14,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "subiquity/subiquity": {
+    "name": "subiquity",
+    "sourcePackage": "subiquity",
+    "total": 483,
+    "translated": 40,
+    "untranslated": 443,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 8.28
+  },
+  "rust-sudo-rs/sudo-rs": {
+    "name": "sudo-rs",
+    "sourcePackage": "rust-sudo-rs",
+    "total": 98,
+    "translated": 0,
+    "untranslated": 98,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "gnome-sushi/sushi": {
+    "name": "sushi",
+    "sourcePackage": "gnome-sushi",
+    "total": 14,
+    "translated": 14,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "synaptic/synaptic": {
+    "name": "synaptic",
+    "sourcePackage": "synaptic",
+    "total": 729,
+    "translated": 1,
+    "untranslated": 728,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.14
+  },
+  "synaptic/synaptic-manual": {
+    "name": "synaptic-manual",
+    "sourcePackage": "synaptic",
+    "total": 360,
+    "translated": 0,
+    "untranslated": 360,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "sysprof/sysprof": {
+    "name": "sysprof",
+    "sourcePackage": "sysprof",
+    "total": 188,
+    "translated": 0,
+    "untranslated": 188,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 0.0
+  },
+  "tecla/tecla": {
+    "name": "tecla",
+    "sourcePackage": "tecla",
+    "total": 8,
+    "translated": 8,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "lintian/templates": {
+    "name": "templates",
+    "sourcePackage": "lintian",
+    "total": 6,
+    "translated": 6,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "needrestart/templates": {
+    "name": "templates",
+    "sourcePackage": "needrestart",
+    "total": 16,
+    "translated": 16,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "ubiquity/templates": {
+    "name": "templates",
+    "sourcePackage": "ubiquity",
+    "total": 11,
+    "translated": 11,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "texinfo/texinfo-document": {
+    "name": "texinfo-document",
+    "sourcePackage": "texinfo",
+    "total": 244,
+    "translated": 152,
+    "untranslated": 92,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 62.3
+  },
+  "gnome-shell-ubuntu-extensions/tiling-assistantleleat-on-github": {
+    "name": "tiling-assistantleleat-on-github",
+    "sourcePackage": "gnome-shell-ubuntu-extensions",
+    "total": 10,
+    "translated": 9,
+    "untranslated": 1,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 90.0
+  },
+  "tracker-miners/tracker-miners": {
+    "name": "tracker-miners",
+    "sourcePackage": "tracker-miners",
+    "total": 98,
+    "translated": 98,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "tracker/tracker3": {
+    "name": "tracker3",
+    "sourcePackage": "tracker",
+    "total": 116,
+    "translated": 116,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "tracker-miners/tracker3-miners": {
+    "name": "tracker3-miners",
+    "sourcePackage": "tracker-miners",
+    "total": 294,
+    "translated": 294,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "ubuntu-advantage-tools/ubuntu-advantage": {
+    "name": "ubuntu-advantage",
+    "sourcePackage": "ubuntu-advantage-tools",
+    "total": 6,
+    "translated": 6,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "wsl-pro-service/ubuntu-pro": {
+    "name": "ubuntu-pro",
+    "sourcePackage": "wsl-pro-service",
+    "total": 25,
+    "translated": 25,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "unity/unity-doc": {
+    "name": "unity-doc",
+    "sourcePackage": "unity",
+    "total": 27,
+    "translated": 27,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "update-motd/update-motd": {
+    "name": "update-motd",
+    "sourcePackage": "update-motd",
+    "total": 2,
+    "translated": 2,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "v4l-utils/v4l-utils": {
+    "name": "v4l-utils",
+    "sourcePackage": "v4l-utils",
+    "total": 414,
+    "translated": 414,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "volume-key/volume-key": {
+    "name": "volume-key",
+    "sourcePackage": "volume-key",
+    "total": 154,
+    "translated": 154,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "gnome-shell-ubuntu-extensions/websearchprovidershellextension": {
+    "name": "websearchprovidershellextension",
+    "sourcePackage": "gnome-shell-ubuntu-extensions",
+    "total": 2,
+    "translated": 2,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "wireplumber/wireplumber": {
+    "name": "wireplumber",
+    "sourcePackage": "wireplumber",
+    "total": 57,
+    "translated": 57,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "xdg-desktop-portal/xdg-desktop-portal": {
+    "name": "xdg-desktop-portal",
+    "sourcePackage": "xdg-desktop-portal",
+    "total": 50,
+    "translated": 50,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "xz-utils/xz-man": {
+    "name": "xz-man",
+    "sourcePackage": "xz-utils",
+    "total": 708,
+    "translated": 708,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "yelp-xsl/yelp-xsl": {
+    "name": "yelp-xsl",
+    "sourcePackage": "yelp-xsl",
+    "total": 64,
+    "translated": 64,
+    "untranslated": 0,
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
+  },
+  "zsys/zsys": {
+    "name": "zsys",
+    "sourcePackage": "zsys",
     "total": 377,
     "translated": 377,
     "untranslated": 0,
-    "completionPct": 100
+    "needReview": 0,
+    "changed": 0,
+    "completionPct": 100.0
   }
 }

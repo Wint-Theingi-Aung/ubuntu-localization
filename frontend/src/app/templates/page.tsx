@@ -45,9 +45,9 @@ export default function TemplatesPage() {
     setMetricsLoading(true)
     setMetricsError(false)
     try {
-      const res = await fetch('/api/translation-progress?lang=my')
+      const res = await fetch('/api/translation-progress?lang=my&mode=full')
       const data = await res.json()
-      if (data.templates && Array.isArray(data.templates)) {
+      if (data.templates && Array.isArray(data.templates) && data.templates.length > 0) {
         const newMap: MetricsMap = {}
         for (const tmpl of data.templates) {
           const key = tmpl.sourcePackage ? `${tmpl.sourcePackage}/${tmpl.name}` : tmpl.name
@@ -67,19 +67,22 @@ export default function TemplatesPage() {
 
   // Load static metrics instantly, then refresh from API in background
   useEffect(() => {
-    // Instant: load from bundled static JSON
+    // Instant: load from bundled static JSON (keyed by sourcePackage/template)
     const map: MetricsMap = {}
-    for (const [name, m] of Object.entries(staticMetrics as Record<string, any>)) {
-      // Look up sourcePackage from templates data for composite key
-      const pkg = (templatesData.packages as any[]).find((p: any) => p.name === name)
-      const sourcePackage = pkg?.sourcePackage || ''
-      const key = sourcePackage ? `${sourcePackage}/${name}` : name
+    for (const [key, m] of Object.entries(staticMetrics as Record<string, any>)) {
+      const [sourcePackage, name] = m.sourcePackage && m.name
+        ? [m.sourcePackage, m.name]
+        : key.includes('/')
+          ? [key.slice(0, key.indexOf('/')), key.slice(key.indexOf('/') + 1)]
+          : ['', key]
       map[key] = {
         name,
         sourcePackage,
         total: m.total,
         translated: m.translated,
         untranslated: m.untranslated,
+        needReview: m.needReview ?? 0,
+        changed: m.changed ?? 0,
         completionPct: m.completionPct,
       }
     }
@@ -87,6 +90,20 @@ export default function TemplatesPage() {
     // Background: refresh from API (gets latest data)
     fetchMetrics()
   }, [fetchMetrics])
+
+  // Resolve metrics for a catalog row. Exact composite keys are used for all
+  // current Launchpad templates; the other keys keep older placeholder rows working.
+  const metricForPackage = useCallback((pkg: any): TranslationTemplate | null => {
+    const keys: string[] = []
+    const placeholder = /^(.+) \(([^()]*)\)$/.exec(pkg.name)
+    if (placeholder) keys.push(`${placeholder[2]}/${placeholder[1]}`)
+    if (pkg.sourcePackage) keys.push(`${pkg.sourcePackage}/${pkg.name}`)
+    keys.push(pkg.name)
+    for (const key of keys) {
+      if (metrics[key]) return metrics[key]
+    }
+    return null
+  }, [metrics])
 
   const filtered = useMemo(() => {
     let result = templatesData.packages as any[]
@@ -101,10 +118,8 @@ export default function TemplatesPage() {
       let cmp = 0
       if (sortBy === 'name') cmp = a.name.localeCompare(b.name)
       else if (sortBy === 'untranslated') {
-        const aKey = a.sourcePackage ? `${a.sourcePackage}/${a.name}` : a.name
-        const bKey = b.sourcePackage ? `${b.sourcePackage}/${b.name}` : b.name
-        const aUn = metrics[aKey]?.untranslated ?? metrics[a.name]?.untranslated ?? a.entries
-        const bUn = metrics[bKey]?.untranslated ?? metrics[b.name]?.untranslated ?? b.entries
+        const aUn = metricForPackage(a)?.untranslated ?? a.entries
+        const bUn = metricForPackage(b)?.untranslated ?? b.entries
         cmp = aUn - bUn
       }
       else if (sortBy === 'priority') {
@@ -112,16 +127,14 @@ export default function TemplatesPage() {
         cmp = (order[a.priority as keyof typeof order] ?? 1) - (order[b.priority as keyof typeof order] ?? 1)
       }
       else if (sortBy === 'total') {
-        const aKey = a.sourcePackage ? `${a.sourcePackage}/${a.name}` : a.name
-        const bKey = b.sourcePackage ? `${b.sourcePackage}/${b.name}` : b.name
-        const aTotal = metrics[aKey]?.total ?? metrics[a.name]?.total ?? a.entries
-        const bTotal = metrics[bKey]?.total ?? metrics[b.name]?.total ?? b.entries
+        const aTotal = metricForPackage(a)?.total ?? a.entries
+        const bTotal = metricForPackage(b)?.total ?? b.entries
         cmp = aTotal - bTotal
       }
       return sortDir === 'asc' ? cmp : -cmp
     })
     return result
-  }, [search, category, priority, sortBy, sortDir, metrics])
+  }, [search, category, priority, sortBy, sortDir, metricForPackage])
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
   const paginated = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
@@ -133,14 +146,11 @@ export default function TemplatesPage() {
 
   // Merge metrics into paginated items
   const paginatedWithMetrics = useMemo(() => {
-    return paginated.map((pkg: any) => {
-      const key = pkg.sourcePackage ? `${pkg.sourcePackage}/${pkg.name}` : pkg.name
-      return {
-        ...pkg,
-        metrics: metrics[key] || metrics[pkg.name] || null, // Fallback for safety
-      }
-    })
-  }, [paginated, metrics])
+    return paginated.map((pkg: any) => ({
+      ...pkg,
+      metrics: metricForPackage(pkg),
+    }))
+  }, [paginated, metricForPackage])
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
@@ -240,7 +250,10 @@ export default function TemplatesPage() {
                   </td>
                   <td data-label={t('templates_untranslated', 'Untranslated')} className="font-mono text-sm">
                     {pkg.metrics ? (
-                      <span className={pkg.metrics.untranslated > 0 ? 'text-red-400 font-semibold' : 'text-green-400'}>
+                      <span
+                        className={pkg.metrics.untranslated > 0 ? 'text-red-400 font-semibold' : 'text-green-400'}
+                        title={`${pkg.metrics.translated.toLocaleString('en-US')} translated · ${(pkg.metrics.needReview ?? 0).toLocaleString('en-US')} need review`}
+                      >
                         {pkg.metrics.untranslated > 0 ? pkg.metrics.untranslated.toLocaleString('en-US') : '0'}
                       </span>
                     ) : (
@@ -249,7 +262,10 @@ export default function TemplatesPage() {
                   </td>
                   <td data-label={t('templates_completion', 'Completion')}>
                     {pkg.metrics ? (
-                      <div className="flex items-center gap-2">
+                      <div
+                        className="flex items-center gap-2"
+                        title={`${pkg.metrics.translated.toLocaleString('en-US')} translated · ${(pkg.metrics.needReview ?? 0).toLocaleString('en-US')} need review`}
+                      >
                         <div className="w-16 h-1.5 bg-[var(--surface-progress)] rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-500"

@@ -11,10 +11,18 @@ interface LanguageCardProps {
   progress: number
   totalEntries: number
   translatedEntries: number
+  untranslatedEntries?: number
+  needReview?: number
+}
+
+function formatProgress(value: number): string {
+  if (value % 1 === 0) return String(value)
+  return value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')
 }
 
 export default function LanguageCard({
   code, name, native, color, progress, totalEntries, translatedEntries,
+  untranslatedEntries, needReview,
 }: LanguageCardProps) {
   return (
     <div className="glass-card glass-card-hover p-6 card-lift cursor-pointer group">
@@ -26,7 +34,7 @@ export default function LanguageCard({
         <div className="w-20 h-20 relative">
           <CircularProgressbar
             value={progress}
-            text={`${progress % 1 === 0 ? progress : progress.toFixed(1)}%`}
+            text={`${formatProgress(progress)}%`}
             styles={buildStyles({
               textSize: '22px',
               pathColor: color,
@@ -41,6 +49,19 @@ export default function LanguageCard({
         <span>{translatedEntries.toLocaleString('en-US')} translated</span>
         <span>{totalEntries.toLocaleString('en-US')} total</span>
       </div>
+
+      {(untranslatedEntries !== undefined || (needReview !== undefined && needReview > 0)) && (
+        <div className="mt-1 flex justify-between text-xs text-[var(--tx-dim)]">
+          <span>
+            {untranslatedEntries !== undefined
+              ? `${untranslatedEntries.toLocaleString('en-US')} untranslated`
+              : ''}
+          </span>
+          {needReview !== undefined && needReview > 0 && (
+            <span>{needReview.toLocaleString('en-US')} need review</span>
+          )}
+        </div>
+      )}
 
       <div className="mt-4 w-full bg-[var(--surface-progress)] rounded-full h-2">
         <div

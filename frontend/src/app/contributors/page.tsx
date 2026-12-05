@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import SearchInput from '@/components/SearchInput'
 import Pagination from '@/components/Pagination'
-import { Users, ExternalLink, Github, Globe, Star, Award, AlertTriangle, RefreshCw } from 'lucide-react'
+import { Users, ExternalLink, Github, Globe, Star, Award, AlertTriangle, RefreshCw, Loader2 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
+import { LP_MYANMAR_TEAM } from '@/lib/constants'
 import contributorsData from '@/data/contributors.json'
 
 const ITEMS_PER_PAGE = 12
@@ -20,6 +21,20 @@ interface Contributor {
   language_codes: string[]
   teams: string[]
 }
+
+interface ContributorsMeta {
+  total?: number
+  source?: string
+  series?: string
+  fetchedAt?: string
+  description?: string
+  team?: string
+  teamName?: string
+  teamUrl?: string
+}
+
+const fallbackContributors = (contributorsData.contributors || []) as Contributor[]
+const fallbackMeta = contributorsData.meta as ContributorsMeta
 
 function formatFetchedAt(iso?: string): string | null {
   if (!iso) return null
@@ -38,23 +53,51 @@ export default function ContributorsPage() {
   const [search, setSearch] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
 
-  const allContributors = useMemo(
-    () => (contributorsData.contributors || []) as Contributor[],
-    []
-  )
-  const meta = contributorsData.meta as {
-    total?: number
-    source?: string
-    series?: string
-    fetchedAt?: string
-    description?: string
-  }
+  // Render the last verified snapshot instantly, then refresh from Launchpad.
+  const [allContributors, setAllContributors] = useState<Contributor[]>(fallbackContributors)
+  const [meta, setMeta] = useState<ContributorsMeta>(fallbackMeta)
+  const [loading, setLoading] = useState(true)
+  const [refreshFailed, setRefreshFailed] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadContributors() {
+      try {
+        const res = await fetch('/api/contributors', { cache: 'no-store' })
+        const data = await res.json()
+        if (!res.ok) throw new Error(data?.error || 'Failed to load contributors')
+        if (!Array.isArray(data.contributors) || data.contributors.length === 0) {
+          throw new Error('Launchpad returned no contributors')
+        }
+        if (!cancelled) {
+          setAllContributors(data.contributors)
+          setMeta(data.meta || {})
+          setRefreshFailed(false)
+        }
+      } catch {
+        if (!cancelled) setRefreshFailed(true)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    loadContributors()
+    return () => { cancelled = true }
+  }, [])
+
   const totalKarma = useMemo(
     () => allContributors.reduce((s, c) => s + (c.karma || 0), 0),
     [allContributors]
   )
+  const languageCount = useMemo(
+    () => new Set(allContributors.flatMap(c => c.language_codes || [])).size,
+    [allContributors]
+  )
   const lastUpdated = formatFetchedAt(meta.fetchedAt)
   const hasData = allContributors.length > 0
+  const teamUrl = meta.teamUrl || LP_MYANMAR_TEAM.url
+  const teamName = meta.teamName || LP_MYANMAR_TEAM.displayName
 
   const filtered = useMemo(() => {
     if (!search) return allContributors
@@ -86,12 +129,26 @@ export default function ContributorsPage() {
                   {t('contributors_series', 'Series')}: {meta.series}
                 </span>
               )}
+              {' · '}
+              <span className="text-[var(--tx-faint)]">{teamName}</span>
+              {loading && (
+                <span className="ml-2 inline-flex items-center gap-1 text-[var(--tx-faint)]">
+                  <Loader2 size={12} className="animate-spin" />
+                  {t('contributors_refreshing', 'Refreshing from Launchpad...')}
+                </span>
+              )}
+              {refreshFailed && (
+                <span className="text-amber-500">
+                  {' · '}
+                  {t('contributors_refresh_failed', 'Could not refresh — showing last verified snapshot')}
+                </span>
+              )}
             </p>
           )}
         </div>
         {hasData && (
           <a
-            href="https://translations.launchpad.net/ubuntu/stonking"
+            href={teamUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-secondary inline-flex items-center gap-2 text-sm self-start"
@@ -127,7 +184,7 @@ export default function ContributorsPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { icon: Users, color: 'text-ubuntu-orange', bg: 'bg-ubuntu-orange/10', val: (meta.total ?? allContributors.length).toLocaleString('en-US'), label: t('contributors_contributors', 'Contributors') },
-              { icon: Globe, color: 'text-emerald-400', bg: 'bg-emerald-500/10', val: '4', label: t('contributors_languages', 'Languages') },
+              { icon: Globe, color: 'text-emerald-400', bg: 'bg-emerald-500/10', val: String(languageCount), label: t('contributors_languages', 'Languages') },
               { icon: Star, color: 'text-purple-400', bg: 'bg-purple-500/10', val: totalKarma.toLocaleString('en-US'), label: t('contributors_total_karma', 'Total Karma') },
               { icon: Award, color: 'text-blue-400', bg: 'bg-blue-500/10', val: allContributors[0]?.display_name?.split(' ')[0] || '—', label: t('contributors_top_contributor', 'Top Contributor') },
             ].map(s => (
@@ -228,7 +285,7 @@ export default function ContributorsPage() {
           <a href="https://github.com/Wint-Theingi-Aung/ubuntu-localization" target="_blank" rel="noopener noreferrer" className="btn-outline inline-flex items-center gap-2">
             <Github size={16} />{t('contributors_view_github', 'View on GitHub')}<ExternalLink size={14} />
           </a>
-          <a href="https://translations.launchpad.net/ubuntu/stonking" target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex items-center gap-2">
+          <a href={teamUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex items-center gap-2">
             <Globe size={16} />{t('contributors_launchpad', 'Launchpad')}<ExternalLink size={14} />
           </a>
         </div>

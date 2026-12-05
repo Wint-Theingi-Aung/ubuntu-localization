@@ -58,6 +58,13 @@ export function lpUbuntuUrl(): string {
   return `https://translations.launchpad.net/ubuntu/${UBUNTU_RELEASE}`
 }
 
+/** Ubuntu Myanmar (Burmese) localization team used by the contributors page. */
+export const LP_MYANMAR_TEAM = {
+  name: 'ubuntu-l10n-my',
+  displayName: 'Burmese Localization Team',
+  url: 'https://launchpad.net/~ubuntu-l10n-my',
+} as const
+
 // ── API Endpoints ─────────────────────────────────────────────────────
 
 export const API = {
@@ -67,26 +74,24 @@ export const API = {
   PROGRESS: '/api/progress',
 } as const
 
-// ── Translation Stats (can be fetched from API at runtime) ──────────
-
-// Source: Launchpad series overview (fetched 2026-10-17)
-// Total: 401,517 strings across all Ubuntu 26.10 (stonking) templates
+// ── Translation Stats (fallback until /api/translation-progress responds) ──
+// Source: https://translations.launchpad.net/ubuntu/stonking (verified 2026-12-05)
+// 552 templates / 401,656 source messages for every supported language.
 export const TRANSLATION_STATS = [
-  { code: 'my',  totalEntries: 401517, translatedEntries: 75244,  progress: 18.7 },
-  { code: 'shn', totalEntries: 401517, translatedEntries: 1633,   progress: 0.4  },
-  { code: 'mnw', totalEntries: 401517, translatedEntries: 6945,   progress: 1.7  },
-  { code: 'ksw', totalEntries: 401517, translatedEntries: 0,      progress: 0    },
+  { code: 'my',  totalEntries: 401656, translatedEntries: 77316, untranslatedEntries: 324340, needReview: 161, progress: 19.25 },
+  { code: 'shn', totalEntries: 401656, translatedEntries: 1633,  untranslatedEntries: 400023, needReview: 0,   progress: 0.41  },
+  { code: 'mnw', totalEntries: 401656, translatedEntries: 6945,  untranslatedEntries: 394711, needReview: 422, progress: 1.73  },
+  { code: 'ksw', totalEntries: 401656, translatedEntries: 0,     untranslatedEntries: 401656, needReview: 0,   progress: 0     },
 ]
 
 // ── Dashboard Stats ───────────────────────────────────────────────────
-// templates = Launchpad series.getTranslationTemplates() count (2026-10-17)
-// contributors = unique people in ubuntu-l10n-* teams + language pages (2026-10-17)
+// Fallbacks are replaced by live Launchpad values when the API responds.
 
 export const DASHBOARD_STATS = {
   languages:    4,
   templates:    552,
   glossaryTerms: 153,
-  contributors: 161,
+  contributors: 116,
 }
 
 // ── AI Translation Config ─────────────────────────────────────────────

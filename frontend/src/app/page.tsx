@@ -29,30 +29,71 @@ export default function Dashboard() {
   const { t, ti, lang } = useI18n()
   const [mounted, setMounted] = useState(false)
   const [recentActivity, setRecentActivity] = useState<HistoryEntry[]>([])
-  const [liveStats, setLiveStats] = useState<Record<string, { totalEntries: number; translatedEntries: number; progress: number }>>({})
+  const [liveStats, setLiveStats] = useState<Record<string, {
+    totalEntries: number
+    translatedEntries: number
+    untranslatedEntries: number
+    needReview: number
+    progress: number
+  }>>({})
+  const [liveTemplateCount, setLiveTemplateCount] = useState<number | null>(null)
+  const [liveContributorCount, setLiveContributorCount] = useState<number | null>(null)
   const [statsLoading, setStatsLoading] = useState(false)
+  const [statsError, setStatsError] = useState(false)
 
   // Fetch live translation progress for all languages
   const fetchLiveStats = useCallback(async () => {
     setStatsLoading(true)
+    let failed = false
     try {
-      const results: Record<string, { totalEntries: number; translatedEntries: number; progress: number }> = {}
+      const results: typeof liveStats = {}
+      let templateCount: number | null = null
+
       // Fetch in parallel for all languages
       const promises = LANGUAGES.map(async (l) => {
         try {
           const res = await fetch(`/api/translation-progress?lang=${l.code}`)
           const data = await res.json()
-          if (data.templates && Array.isArray(data.templates)) {
-            results[l.code] = aggregateLangStats(data.templates, l.code)
+          if (data.stats) {
+            results[l.code] = {
+              totalEntries: data.stats.totalMessages,
+              translatedEntries: data.stats.translated,
+              untranslatedEntries: data.stats.untranslated,
+              needReview: data.stats.needReview,
+              progress: data.stats.completionPct,
+            }
+            if (data.stats.templateCount > 0) templateCount = data.stats.templateCount
+          } else if (data.templates && Array.isArray(data.templates) && data.templates.length > 0) {
+            const aggregate = aggregateLangStats(data.templates, l.code)
+            results[l.code] = {
+              ...aggregate,
+              untranslatedEntries: Math.max(aggregate.totalEntries - aggregate.translatedEntries, 0),
+              needReview: 0,
+            }
           }
         } catch {
           // Use static fallback
+          failed = true
         }
       })
-      await Promise.all(promises)
+
+      const contributorPromise = fetch('/api/contributors?summary=1')
+        .then(res => res.json())
+        .then(data => {
+          if (data.meta?.total > 0) setLiveContributorCount(data.meta.total)
+        })
+        .catch(() => {
+          // Use static fallback
+        })
+
+      await Promise.all([...promises, contributorPromise])
       if (Object.keys(results).length > 0) {
         setLiveStats(results)
       }
+      if (templateCount !== null) {
+        setLiveTemplateCount(templateCount)
+      }
+      setStatsError(failed || Object.keys(results).length < LANGUAGES.length)
     } finally {
       setStatsLoading(false)
     }
@@ -71,15 +112,17 @@ export default function Dashboard() {
       ...lang,
       totalEntries: live?.totalEntries ?? staticStats.totalEntries,
       translatedEntries: live?.translatedEntries ?? staticStats.translatedEntries,
+      untranslatedEntries: live?.untranslatedEntries ?? staticStats.untranslatedEntries,
+      needReview: live?.needReview ?? staticStats.needReview,
       progress: live?.progress ?? staticStats.progress,
     }
   })
 
   const stats = [
     { label: t('dashboard_languages', 'Languages'), value: String(DASHBOARD_STATS.languages), icon: Languages, color: 'text-ubuntu-orange', bg: 'bg-ubuntu-orange/10', href: '/translate' },
-    { label: t('dashboard_templates', 'Templates'), value: String(DASHBOARD_STATS.templates), icon: FileCode, color: 'text-purple-400', bg: 'bg-purple-500/10', href: '/templates' },
+    { label: t('dashboard_templates', 'Templates'), value: String(liveTemplateCount ?? DASHBOARD_STATS.templates), icon: FileCode, color: 'text-purple-400', bg: 'bg-purple-500/10', href: '/templates' },
     { label: t('dashboard_glossary_terms', 'Glossary Terms'), value: String(DASHBOARD_STATS.glossaryTerms), icon: BookOpen, color: 'text-emerald-400', bg: 'bg-emerald-500/10', href: '/glossary' },
-    { label: t('dashboard_contributors', 'Contributors'), value: String(DASHBOARD_STATS.contributors), icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10', href: '/contributors' },
+    { label: t('dashboard_contributors', 'Contributors'), value: String(liveContributorCount ?? DASHBOARD_STATS.contributors), icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10', href: '/contributors' },
   ]
 
   const quickActions = [
@@ -118,9 +161,14 @@ export default function Dashboard() {
       </div>
 
       <div>
-        <div className="flex items-center gap-2 mb-4">
+        <div className="flex items-center gap-2 mb-4 flex-wrap">
           <h2 className="text-xl font-semibold text-[var(--tx-primary)]">{t('dashboard_translation_progress', 'Translation Progress')}</h2>
           {statsLoading && <Loader2 size={16} className="animate-spin text-ubuntu-orange" />}
+          {!statsLoading && statsError && (
+            <span className="text-xs text-amber-500">
+              {t('dashboard_stats_stale', 'Live Launchpad stats unavailable — showing last verified snapshot')}
+            </span>
+          )}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {languageData.map((lang) => (
@@ -139,6 +187,8 @@ export default function Dashboard() {
                 progress={lang.progress}
                 totalEntries={lang.totalEntries}
                 translatedEntries={lang.translatedEntries}
+                untranslatedEntries={lang.untranslatedEntries}
+                needReview={lang.needReview}
               />
             </a>
           ))}

@@ -2,7 +2,9 @@
   "mcpServers": {
     "launchpad-bridge": {
       "command": "bash",
-      "args": [".claude/mcp-servers/launchpad-bridge/run.sh"]
+      "args": [
+        ".claude/mcp-servers/launchpad-bridge/run.sh"
+      ]
     },
     "postgres": {
       "command": "npx",
@@ -28,13 +30,6 @@
       "args": [
         "-y",
         "chrome-devtools-mcp@latest"
-      ]
-    },
-    "caveman": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "caveman-mcp"
       ]
     }
   }
