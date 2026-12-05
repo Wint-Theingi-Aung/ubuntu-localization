@@ -31,6 +31,8 @@ interface ContributorsMeta {
   team?: string
   teamName?: string
   teamUrl?: string
+  /** Verified sum of member karma returned by /api/contributors. */
+  totalKarma?: number
 }
 
 const fallbackContributors = (contributorsData.contributors || []) as Contributor[]
@@ -72,7 +74,10 @@ export default function ContributorsPage() {
         }
         if (!cancelled) {
           setAllContributors(data.contributors)
-          setMeta(data.meta || {})
+          setMeta({
+            ...(data.meta || {}),
+            totalKarma: typeof data.totalKarma === 'number' ? data.totalKarma : undefined,
+          })
           setRefreshFailed(false)
         }
       } catch {
@@ -86,10 +91,11 @@ export default function ContributorsPage() {
     return () => { cancelled = true }
   }, [])
 
-  const totalKarma = useMemo(
+  const computedKarma = useMemo(
     () => allContributors.reduce((s, c) => s + (c.karma || 0), 0),
     [allContributors]
   )
+  const totalKarma = meta.totalKarma ?? computedKarma
   const languageCount = useMemo(
     () => new Set(allContributors.flatMap(c => c.language_codes || [])).size,
     [allContributors]

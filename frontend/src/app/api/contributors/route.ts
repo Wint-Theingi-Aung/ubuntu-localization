@@ -1,20 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { LP_MYANMAR_TEAM, UBUNTU_RELEASE } from '@/lib/constants'
 import { fetchLaunchpadJson } from '@/lib/launchpad-fetch'
+import { normalizeContributors, sumKarma, type LaunchpadPersonSource } from '@/lib/launchpad-stats'
 import type { LaunchpadContributor } from '@/lib/types'
 
 // Public Launchpad API — no authentication required for public teams.
 const TEAM_API = `https://api.launchpad.net/1.0/~${LP_MYANMAR_TEAM.name}`
 const PAGE_SIZE = 300
 const CACHE_TTL_MS = 10 * 60 * 1000
-
-interface LaunchpadPerson {
-  name?: string
-  display_name?: string
-  karma?: number | string
-  web_link?: string
-  is_team?: boolean
-}
 
 interface LaunchpadTeam {
   display_name?: string
@@ -24,7 +17,7 @@ interface LaunchpadTeam {
 
 interface MembersPage {
   total_size?: number
-  entries?: LaunchpadPerson[]
+  entries?: LaunchpadPersonSource[]
 }
 
 interface ContributorCache {
@@ -46,43 +39,27 @@ interface ContributorCache {
 let cache: ContributorCache | null = null
 
 /** Read every active member of the team, following Launchpad's pagination. */
-async function fetchTeamMembers(): Promise<LaunchpadContributor[]> {
-  const first = await fetchLaunchpadJson<MembersPage>(
-    `${TEAM_API}/members?ws.size=${PAGE_SIZE}&ws.start=0`
-  )
+async function fetchTeamMembers(): Promise<LaunchpadPersonSource[]> {
+  const entries: LaunchpadPersonSource[] = []
+  let total = 0
 
-  const entries: LaunchpadPerson[] = [...(first.entries || [])]
-  const total = first.total_size || entries.length
-
-  while (entries.length < total) {
-    const page = await fetchLaunchpadJson<MembersPage>(
+  for (let page = 0; page < 50; page++) {
+    const data = await fetchLaunchpadJson<MembersPage>(
       `${TEAM_API}/members?ws.size=${PAGE_SIZE}&ws.start=${entries.length}`
     )
-    const next = page.entries || []
+    if (page === 0) total = data.total_size ?? 0
+
+    const next = data.entries || []
     if (next.length === 0) break
     entries.push(...next)
+    if (total > 0 && entries.length >= total) break
   }
 
-  if (entries.length < total) {
+  if (total > 0 && entries.length < total) {
     throw new Error(`Launchpad returned ${entries.length} of ${total} team members`)
   }
 
   return entries
-    .filter(member => !member.is_team)
-    .map(member => {
-      const username = member.name || ''
-      const karma = Number(member.karma) || 0
-      return {
-        username,
-        display_name: member.display_name || username,
-        karma,
-        web_link: member.web_link || `https://launchpad.net/~${username}`,
-        language_codes: ['my'],
-        teams: [LP_MYANMAR_TEAM.displayName],
-      }
-    })
-    .filter(member => member.username)
-    .sort((a, b) => b.karma - a.karma || a.display_name.localeCompare(b.display_name))
 }
 
 async function getContributors(): Promise<ContributorCache> {
@@ -90,13 +67,14 @@ async function getContributors(): Promise<ContributorCache> {
     return cache
   }
 
-  const [team, contributors] = await Promise.all([
+  const [team, members] = await Promise.all([
     fetchLaunchpadJson<LaunchpadTeam>(TEAM_API),
     fetchTeamMembers(),
   ])
 
+  const teamName = team.display_name || LP_MYANMAR_TEAM.displayName
+  const contributors = normalizeContributors(members, teamName)
   const fetchedAt = Date.now()
-  const totalKarma = contributors.reduce((sum, contributor) => sum + contributor.karma, 0)
 
   cache = {
     contributors,
@@ -106,14 +84,14 @@ async function getContributors(): Promise<ContributorCache> {
       series: UBUNTU_RELEASE,
       fetchedAt: new Date(fetchedAt).toISOString(),
       team: LP_MYANMAR_TEAM.name,
-      teamName: team.display_name || LP_MYANMAR_TEAM.displayName,
+      teamName,
       teamUrl: LP_MYANMAR_TEAM.url,
       description:
         team.team_description ||
         team.description ||
         'Members of the Ubuntu Burmese Localization Team ranked by Launchpad karma.',
     },
-    totalKarma,
+    totalKarma: sumKarma(contributors),
     fetchedAt,
   }
 
