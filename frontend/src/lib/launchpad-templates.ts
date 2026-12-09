@@ -6,7 +6,8 @@ import type { TranslationTemplate } from './types'
 /** Fetch a complete language listing or fail; partial pages must never become totals. */
 export async function fetchLanguageTemplates(
   lang: string,
-  fetchText: (url: string) => Promise<string> = fetchLaunchpadText
+  fetchText: (url: string) => Promise<string> = fetchLaunchpadText,
+  onFirstPage?: (html: string) => void
 ): Promise<TranslationTemplate[]> {
   let url: string | null = `${lpLanguageUrl(lang)}/+index?batch=300&start=0`
   let expectedTotal: number | null = null
@@ -17,6 +18,7 @@ export async function fetchLanguageTemplates(
     if (visited.has(url) || visited.size >= 100) throw new Error(`Launchpad pagination loop for ${lang}`)
     visited.add(url)
     const html = await fetchText(url)
+    if (visited.size === 1 && onFirstPage) onFirstPage(html)
     const total = parseResultsTotal(html)
     if (total === null) throw new Error(`Launchpad result count missing for ${lang}`)
     if (expectedTotal !== null && total !== expectedTotal) throw new Error(`Launchpad listing changed during pagination for ${lang}; retry`)

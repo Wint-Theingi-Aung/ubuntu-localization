@@ -15,6 +15,10 @@ interface LanguageCardProps {
   needReview?: number
   changed?: number
   templateCount?: number
+  /** Where the numbers came from: live Launchpad, cached, or nothing yet. */
+  source?: 'live' | 'cached' | 'unavailable'
+  /** ISO timestamp of the successful Launchpad fetch behind the numbers. */
+  fetchedAt?: string
 }
 
 function formatProgress(value: number): string {
@@ -24,13 +28,39 @@ function formatProgress(value: number): string {
 
 export default function LanguageCard({
   code, name, native, color, progress, totalEntries, translatedEntries,
-  untranslatedEntries, needReview, changed, templateCount,
+  untranslatedEntries, needReview, changed, templateCount, source, fetchedAt,
 }: LanguageCardProps) {
   return (
     <div className="glass-card glass-card-hover p-6 card-lift cursor-pointer group">
       <div className="flex items-center justify-between mb-4">
-        <div>
-          <h3 className="font-bold text-lg text-[var(--tx-primary)]">{name}</h3>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="font-bold text-lg text-[var(--tx-primary)]">{name}</h3>
+            {source === 'live' && (
+              <span
+                className="badge-green text-[10px]"
+                title={`Fresh data from Launchpad${fetchedAt ? `, fetched at ${fetchedAt}` : ''}.`}
+              >
+                live
+              </span>
+            )}
+            {source === 'cached' && (
+              <span
+                className="badge-yellow text-[10px]"
+                title={`Live Launchpad refresh failed. Showing the last successful fetch${fetchedAt ? ` from ${fetchedAt}` : ''}.`}
+              >
+                cached
+              </span>
+            )}
+            {source === 'unavailable' && (
+              <span
+                className="badge-red text-[10px]"
+                title="Launchpad returned no data for this language and nothing has been cached yet."
+              >
+                no data
+              </span>
+            )}
+          </div>
           <p className="text-2xl font-myanmar text-[var(--tx-secondary)]">{native}</p>
         </div>
         <div className="w-20 h-20 relative">

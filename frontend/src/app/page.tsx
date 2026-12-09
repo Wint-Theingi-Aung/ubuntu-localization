@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import LanguageCard from '@/components/LanguageCard'
 import { Languages, FileCode, FileText, BookOpen, Users, ArrowRight, Sparkles, ExternalLink, Github, Rocket, Clock, Loader2 } from 'lucide-react'
 import Link from 'next/link'
@@ -10,39 +10,47 @@ import { getHistory, formatTimestamp, type HistoryEntry } from '@/lib/history'
 const actionIconMap: Record<string, typeof Languages> = { translate: Languages, export: FileCode, upload: FileText, glossary: BookOpen }
 const actionColorMap: Record<string, string> = { translate: 'text-ubuntu-orange', export: 'text-emerald-400', upload: 'text-blue-400', glossary: 'text-purple-400' }
 
+/** Where a language's displayed numbers came from on this page load. */
+type LanguageSource = 'live' | 'cached' | 'unavailable'
+
+/** Per-language stats shown on a card; `fetchedAt` is the last successful fetch. */
+interface LanguageStats {
+  totalEntries: number
+  translatedEntries: number
+  untranslatedEntries: number
+  needReview: number
+  changed: number
+  templateCount: number
+  progress: number
+  fetchedAt: string
+}
+
+type LiveStatsMap = Record<string, LanguageStats>
+
 export default function Dashboard() {
   const { t, ti, lang } = useI18n()
   const [mounted, setMounted] = useState(false)
   const [recentActivity, setRecentActivity] = useState<HistoryEntry[]>([])
-  const [liveStats, setLiveStats] = useState<Record<string, {
-    totalEntries: number
-    translatedEntries: number
-    untranslatedEntries: number
-    needReview: number
-    changed: number
-    templateCount: number
-    progress: number
-  }>>({})
+  const [liveStats, setLiveStats] = useState<LiveStatsMap>({})
+  const liveStatsRef = useRef<LiveStatsMap>({})
+  const [langSource, setLangSource] = useState<Record<string, LanguageSource>>({})
   const [liveTemplateCount, setLiveTemplateCount] = useState<number | null>(null)
   const [liveContributorCount, setLiveContributorCount] = useState<number | null>(null)
   const [statsLoading, setStatsLoading] = useState(false)
-  const [statsError, setStatsError] = useState(false)
 
-  // Fetch live translation progress for all languages
+  // Fetch translation progress for all languages. Each language is an
+  // independent request, so one failing never blocks the other three.
   const fetchLiveStats = useCallback(async () => {
     setStatsLoading(true)
-    let failed = false
     try {
-      const results: typeof liveStats = {}
-      const templateCounts: number[] = []
+      const results: LiveStatsMap = {}
+      const sources: Record<string, LanguageSource> = {}
 
-      // Fetch in parallel for all languages
       const promises = LANGUAGES.map(async (l) => {
         try {
           const res = await fetch(`/api/translation-progress?lang=${l.code}`)
           const data = await res.json()
           if (res.ok && data.stats) {
-            if (data.error) failed = true
             results[l.code] = {
               totalEntries: data.stats.totalMessages,
               translatedEntries: data.stats.translated,
@@ -51,13 +59,16 @@ export default function Dashboard() {
               changed: data.stats.changed,
               templateCount: data.stats.templateCount,
               progress: data.stats.completionPct,
+              fetchedAt: data.fetchedAt,
             }
-            templateCounts.push(data.stats.templateCount)
+            // `error`/`stale` mean the live refresh failed and these numbers
+            // are the last successful Launchpad result.
+            sources[l.code] = data.error || data.stale ? 'cached' : 'live'
           } else {
-            failed = true
+            sources[l.code] = 'unavailable'
           }
         } catch {
-          failed = true
+          sources[l.code] = 'unavailable'
         }
       })
 
@@ -71,14 +82,28 @@ export default function Dashboard() {
         })
 
       await Promise.all([...promises, contributorPromise])
-      if (Object.keys(results).length > 0) {
-        setLiveStats(results)
+
+      // A language whose refresh failed keeps whatever was last shown for it;
+      // only languages with no verified data at all are 'unavailable'.
+      const previouslyShown = liveStatsRef.current
+      const mergedStats: LiveStatsMap = { ...previouslyShown, ...results }
+      for (const l of LANGUAGES) {
+        if (sources[l.code] === 'unavailable' && mergedStats[l.code]) sources[l.code] = 'cached'
       }
+
+      // Never replace valid data with empty or failed responses.
+      if (Object.keys(results).length > 0) {
+        setLiveStats(prev => ({ ...prev, ...results }))
+      }
+      setLangSource(sources)
       // The template count belongs to the series, not one language: show it
       // only when every language listing agrees.
-      const consistent = templateCounts.length > 0 && templateCounts.every(count => count === templateCounts[0])
+      const templateCounts = LANGUAGES
+        .map(l => mergedStats[l.code]?.templateCount)
+        .filter((count): count is number => typeof count === 'number')
+      const consistent =
+        templateCounts.length === LANGUAGES.length && templateCounts.every(count => count === templateCounts[0])
       setLiveTemplateCount(consistent ? templateCounts[0] : null)
-      setStatsError(failed || Object.keys(results).length < LANGUAGES.length)
     } finally {
       setStatsLoading(false)
     }
@@ -90,10 +115,19 @@ export default function Dashboard() {
     fetchLiveStats()
   }, [fetchLiveStats])
 
+  useEffect(() => {
+    liveStatsRef.current = liveStats
+  }, [liveStats])
+
   const languageData = LANGUAGES.map(language => ({
     ...language,
     stats: liveStats[language.code],
+    source: langSource[language.code],
   }))
+
+  const cachedLanguages = languageData.filter(l => l.source === 'cached')
+  const missingLanguages = languageData.filter(l => l.source === 'unavailable')
+  const statsWarning = !statsLoading && (cachedLanguages.length > 0 || missingLanguages.length > 0)
 
   const stats = [
     { label: t('dashboard_languages', 'Languages'), value: String(DASHBOARD_STATS.languages), icon: Languages, color: 'text-ubuntu-orange', bg: 'bg-ubuntu-orange/10', href: '/translate' },
@@ -144,9 +178,16 @@ export default function Dashboard() {
         <div className="flex items-center gap-2 mb-4 flex-wrap">
           <h2 className="text-xl font-semibold text-[var(--tx-primary)]">{t('dashboard_translation_progress', 'Translation Progress')} ({UBUNTU_RELEASE})</h2>
           {statsLoading && <Loader2 size={16} className="animate-spin text-ubuntu-orange" />}
-          {!statsLoading && statsError && (
+          {statsWarning && (
             <span className="text-xs text-amber-500">
-              Live Launchpad data unavailable for one or more languages. Displayed data is from the last successful fetch.
+              {cachedLanguages.length > 0 && (
+                <>
+                  Live Launchpad data unavailable for {cachedLanguages.map(l => l.name).join(', ')}. Showing the last successful fetch.{' '}
+                </>
+              )}
+              {missingLanguages.length > 0 && (
+                <>No Launchpad data available yet for {missingLanguages.map(l => l.name).join(', ')}.</>
+              )}
             </span>
           )}
         </div>
@@ -171,6 +212,8 @@ export default function Dashboard() {
                 needReview={lang.stats?.needReview}
                 changed={lang.stats?.changed}
                 templateCount={lang.stats?.templateCount}
+                source={lang.source}
+                fetchedAt={lang.stats?.fetchedAt}
               />
             </a>
           ))}
