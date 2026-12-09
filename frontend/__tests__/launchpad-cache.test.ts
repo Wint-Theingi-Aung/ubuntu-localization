@@ -61,7 +61,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockInitDB.mockResolvedValue(undefined)
   mockQuery.mockResolvedValue([])
-  process.env.DATABASE_URL = 'postgresql://user:password@localhost:5432/ubuntu_localization'
+  process.env.DATABASE_URL = 'postgresql://localhost:5432/ubuntu_localization'
 })
 
 afterEach(() => {
