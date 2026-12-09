@@ -4,7 +4,7 @@
  * Fixtures mirror the public Launchpad HTML/JSON shapes; expected totals are
  * the values verified against
  * https://translations.launchpad.net/ubuntu/tenacious/+lang/my/ (552
- * templates, 400,749 source messages, 324,019 untranslated, 161 need review,
+ * templates, 400,782 source messages, 324,052 untranslated, 161 need review,
  * 192 changed) and https://launchpad.net/~ubuntu-l10n-my (116 active members).
  */
 
