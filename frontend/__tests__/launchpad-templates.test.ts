@@ -74,3 +74,14 @@ it('rejects a changing result count during pagination', async () => {
 it('rejects a page with no authoritative result count', async () => {
   await expect(fetchLanguageTemplates('my', async () => row('my'))).rejects.toThrow('count missing')
 })
+
+it('exposes the first page (with contributor metadata) exactly once', async () => {
+  const seen: string[] = []
+  const next = `${lpLanguageUrl('my')}/+index?batch=1&start=1`
+  const fetchText = jest.fn()
+    .mockResolvedValueOnce(page(row('my'), 2, next.replace(/&/g, '&amp;')).replace('<p>', '<p>"contributor_count": 63, '))
+    .mockResolvedValueOnce(page(row('my', 'another'), 2))
+  await fetchLanguageTemplates('my', fetchText, html => { seen.push(html) })
+  expect(seen).toHaveLength(1)
+  expect(seen[0]).toContain('"contributor_count": 63')
+})

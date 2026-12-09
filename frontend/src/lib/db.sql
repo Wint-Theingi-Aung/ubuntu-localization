@@ -37,6 +37,14 @@ CREATE TABLE IF NOT EXISTS glossary (
   updated_at      TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Launchpad translation progress — last successful fetch per language
+CREATE TABLE IF NOT EXISTS launchpad_stats_cache (
+  lang        VARCHAR(16)  PRIMARY KEY,
+  series      VARCHAR(64)  NOT NULL,
+  payload     JSONB        NOT NULL,
+  fetched_at  TIMESTAMPTZ  NOT NULL
+);
+
 -- Translation history — server-side activity log
 CREATE TABLE IF NOT EXISTS translation_history (
   id              SERIAL PRIMARY KEY,

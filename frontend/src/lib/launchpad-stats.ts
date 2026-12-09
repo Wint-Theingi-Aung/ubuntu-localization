@@ -123,6 +123,18 @@ export function statsFromOverview(row: LanguageOverviewRow, totalMessages: numbe
 
 // ── Language index / template rows ───────────────────────────────────
 
+/**
+ * Launchpad embeds `contributor_count` in the page's cached render state;
+ * read it when present. `null` means the field was absent, not that there
+ * are no contributors.
+ */
+export function parseContributorCount(html: string): number | null {
+  const match = html.match(/"contributor_count"\s*:\s*(\d+)/)
+  if (!match) return null
+  const count = parseInt(match[1], 10)
+  return Number.isFinite(count) ? count : null
+}
+
 /** Read the authoritative result count from a Launchpad index page. */
 export function parseResultsTotal(html: string): number | null {
   const match = stripTags(html).match(/of\s+([\d,]+)\s+results/i)

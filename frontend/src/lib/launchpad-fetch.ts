@@ -20,6 +20,17 @@ export interface LaunchpadFetchOptions {
   headers?: Record<string, string>
   timeoutMs?: number
   attempts?: number
+  /**
+   * Absolute epoch-ms deadline covering the whole call, retries included.
+   *
+   * Launchpad regularly needs 20-30s per page and occasionally hangs until
+   * the socket idle timeout fires. Without a deadline a worst-case retry loop
+   * can outlive a serverless function's `maxDuration`, which kills the
+   * invocation before the caller gets a chance to answer from its persisted
+   * last-known-good snapshot. Once the deadline passes we stop retrying and
+   * surface the last real error instead.
+   */
+  deadlineAt?: number
 }
 
 interface RawResponse {
@@ -62,14 +73,24 @@ export async function fetchLaunchpadText(
   const headers = { ...DEFAULT_HEADERS, ...(options.headers || {}) }
   const timeoutMs = options.timeoutMs ?? 30000
   const attempts = options.attempts ?? 3
+  const deadlineAt = options.deadlineAt
   let lastError: unknown
 
+  /** Time left before the caller's deadline; infinite when none was given. */
+  const remainingMs = (): number =>
+    deadlineAt === undefined ? Number.POSITIVE_INFINITY : deadlineAt - Date.now()
+
   for (let attempt = 0; attempt < attempts; attempt++) {
+    if (remainingMs() <= 0) break
+
     try {
       let current = url
 
       for (let redirect = 0; redirect < 5; redirect++) {
-        const response = await requestOnce(current, headers, timeoutMs)
+        // `remainingMs()` is what keeps the whole retry loop inside the
+        // caller's deadline; never widen it with a minimum-timeout floor.
+        const budget = Math.max(1, Math.min(timeoutMs, remainingMs()))
+        const response = await requestOnce(current, headers, budget)
 
         if (response.status >= 300 && response.status < 400 && response.location) {
           current = new URL(response.location, current).toString()
@@ -87,11 +108,17 @@ export async function fetchLaunchpadText(
     } catch (error) {
       lastError = error
       if (attempt < attempts - 1) {
-        await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)))
+        // Never sleep past the deadline: it would only delay the caller's
+        // fallback path without buying another attempt.
+        const delay = Math.min(500 * (attempt + 1), Math.max(0, remainingMs() - 1000))
+        if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay))
       }
     }
   }
 
+  if (lastError === undefined) {
+    throw new Error(`Launchpad request deadline exceeded before any attempt for ${url}`)
+  }
   throw lastError
 }
 

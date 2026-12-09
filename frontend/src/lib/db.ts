@@ -57,11 +57,39 @@ export async function transaction<T>(fn: (q: typeof query) => Promise<T>): Promi
 }
 
 let dbInitialized = false
+let dbInitializing: Promise<void> | null = null
+
+/**
+ * True when a concurrent `CREATE TABLE IF NOT EXISTS` in another session
+ * (e.g. another serverless instance on a cold start) won the race to create
+ * the relation; the table exists by the time we look. Anything else rethrows.
+ */
+function isConcurrentCreateConflict(error: unknown): boolean {
+  const code = typeof error === 'object' && error !== null && 'code' in error
+    ? String((error as { code?: unknown }).code ?? '')
+    : ''
+  const message = error instanceof Error ? error.message : String(error)
+  if (code === '42P07') return true // duplicate_table
+  if (code === '42710') return true // duplicate_object (composite type for the table)
+  if (code === '23505' && /pg_(type|class)_/.test(message)) return true // concurrent create race
+  if (/relation ".*" already exists/i.test(message)) return true
+  if (/type ".*" already exists/i.test(message)) return true
+  return message.includes('pg_type_typname_nsp_index') || message.includes('pg_class_relname_nsp_index')
+}
 
 /** Initialize database schema — safe to call multiple times (skips if already done) */
 export async function initDB(): Promise<void> {
   if (dbInitialized) return
+  if (!dbInitializing) {
+    dbInitializing = (async () => {
+      await initDBOnce()
+      dbInitialized = true
+    })().finally(() => { dbInitializing = null })
+  }
+  return dbInitializing
+}
 
+async function initDBOnce(): Promise<void> {
   await query(`
     CREATE TABLE IF NOT EXISTS users (
       id              SERIAL PRIMARY KEY,
@@ -143,6 +171,22 @@ export async function initDB(): Promise<void> {
   await query(`CREATE INDEX IF NOT EXISTS idx_glossary_history_glossary ON glossary_history(glossary_id)`).catch(() => {})
   await query(`CREATE INDEX IF NOT EXISTS idx_glossary_history_created ON glossary_history(created_at DESC)`).catch(() => {})
 
+  // Last successful Launchpad translation-progress snapshot per language.
+  // Serverless instances are ephemeral, so this is what lets the dashboard
+  // keep showing verified data when Launchpad is slow or unavailable.
+  await query(`
+    CREATE TABLE IF NOT EXISTS launchpad_stats_cache (
+      lang        VARCHAR(16)  PRIMARY KEY,
+      series      VARCHAR(64)  NOT NULL,
+      payload     JSONB        NOT NULL,
+      fetched_at  TIMESTAMPTZ  NOT NULL
+    )
+  `).catch(error => {
+    // Postgres does not fully serialize concurrent CREATE TABLE IF NOT EXISTS;
+    // another session creating the same table first is success, not failure.
+    if (!isConcurrentCreateConflict(error)) throw error
+  })
+
   // Glossary suggestions table (for suggestion + moderation workflow)
   await query(`
     CREATE TABLE IF NOT EXISTS glossary_suggestions (
@@ -169,8 +213,6 @@ export async function initDB(): Promise<void> {
 
   // Cleanup expired sessions (opportunistic)
   await query(`DELETE FROM user_sessions WHERE expires_at < NOW()`).catch(() => {})
-
-  dbInitialized = true
 }
 
 /**
