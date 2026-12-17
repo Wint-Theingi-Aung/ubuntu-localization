@@ -355,6 +355,52 @@ function normalizeForEcho(s: string): string {
   return s.trim().replace(/\s+/g, ' ').replace(/[.!?…,:;]+$/g, '').toLowerCase()
 }
 
+/**
+ * Checks if a string contains Myanmar (Burmese) Unicode script characters (U+1000-U+109F).
+ */
+function hasMyanmarScript(str: string): boolean {
+  return /[\u1000-\u109F]/.test(str)
+}
+
+/**
+ * Checks if a string contains Shan Unicode script characters (U+A900-U+A9FF).
+ */
+function hasShanScript(str: string): boolean {
+  return /[\uA900-\uA9FF]/.test(str)
+}
+
+/**
+ * Checks if a string contains Mon Unicode script characters (U+AA00-U+AAFF).
+ */
+function hasMonScript(str: string): boolean {
+  return /[\uAA00-\uAAFF]/.test(str)
+}
+
+/**
+ * Checks if a string contains S'gaw Karen Unicode script characters.
+ * S'gaw Karen uses characters in the Shan + Mon Unicode ranges.
+ */
+function hasKarenScript(str: string): boolean {
+  return /[\uA900-\uA9FF]/.test(str) || /[\uAA00-\uAAFF]/.test(str)
+}
+
+/**
+ * Detects whether the translated text uses the script expected for the target language.
+ * Returns true when the translation contains characters from the target script.
+ * @param translated - The translated string
+ * @param langCode - The target language code (my, shn, mnw, ksw)
+ */
+function detectTargetScript(translated: string, langCode: string): boolean {
+  if (!translated) return false
+  switch (langCode) {
+    case 'my': return hasMyanmarScript(translated)
+    case 'shn': return hasShanScript(translated)
+    case 'mnw': return hasMonScript(translated)
+    case 'ksw': return hasKarenScript(translated)
+    default: return false
+  }
+}
+
 /** True when the model answered with the source text itself. */
 export function isSourceEcho(msgid: string, translated: string): boolean {
   return normalizeForEcho(msgid) === normalizeForEcho(translated)
@@ -365,6 +411,50 @@ function isAsciiOnly(s: string): boolean {
   // eslint-disable-next-line no-control-regex
   return !/[^\x00-\x7F]/.test(s)
 }
+
+/**
+ * Checks if a string contains characters from foreign scripts that are
+ * incompatible with the target languages (Myanmar, Shan, Mon, S'gaw Karen).
+ * Specifically detects Japanese (hiragana/katakana), Korean (Hangul), and
+ * CJK Unified Ideographs which should never appear in translations for these
+ * indigenous Ubuntu languages.
+ *
+ * This is separate from the target-script check because we want to allow
+ * legitimate non-Latin translations (e.g., Myanmar script for Shan target)
+ * while rejecting contamination from completely different writing systems.
+ */
+function hasForeignScriptContamination(translated: string): boolean {
+  // Japanese Hiragana: U+3040-U+309F
+  const hasJapaneseHiragana = /[\u3040-\u309F]/.test(translated)
+  // Japanese Katakana: U+30A0-U+30FF
+  const hasJapaneseKatakana = /[\u30A0-\u30FF]/.test(translated)
+  // Korean Hangul (syllables): U+AC00-U+D7AF
+  const hasKoreanHangul = /[\uAC00-\uD7AF]/.test(translated)
+  // CJK Unified Ideographs: U+4E00-U+9FFF
+  const hasCJKIdeographs = /[\u4E00-\u9FFF]/.test(translated)
+
+  return hasJapaneseHiragana || hasJapaneseKatakana || hasKoreanHangul || hasCJKIdeographs
+}
+
+/**
+ * True when the translation for a non-Latin target language contains
+ * characters from a foreign script that is incompatible with the target
+ * languages. This detects mixed-script contamination (e.g. Burmese + Japanese)
+ * without requiring every character to belong to the target script.
+ *
+ * For Latin-script targets, this check is not applied (returns false so as not
+ * to interfere with Latin-target validation).
+ */
+function hasIncompatibleScript(translated: string, langCode: string): boolean {
+  // For non-Latin targets, check for foreign script contamination
+  if (NON_LATIN_TARGETS.has(langCode)) {
+    return hasForeignScriptContamination(translated)
+  }
+  // For Latin-script targets, no incompatible script check
+  return false
+}
+
+
 
 export interface SlotVerdict {
   usable: boolean
@@ -397,7 +487,7 @@ export function judgeSlot(msgid: string, translated: string, langCode: string): 
       reason: `the model returned the English source text instead of a ${langName} translation`,
     }
   }
-  if (NON_LATIN_TARGETS.has(langCode) && isAsciiOnly(translated)) {
+  if (NON_LATIN_TARGETS.has(langCode) && (isAsciiOnly(translated) || hasIncompatibleScript(translated, langCode))) {
     return {
       usable: false,
       language: true,

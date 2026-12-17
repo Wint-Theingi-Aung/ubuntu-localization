@@ -200,6 +200,86 @@ describe('judgeSlot', () => {
   })
 })
 
+// ── Issue 1: Mixed-script contamination regression tests ──
+
+describe('mixed-script contamination', () => {
+  // The exact string reported in the issue: Burmese characters with Latin
+  // interspersed. The model output Myanmar characters with Roman characters
+  // — this should not be rejected as foreign script contamination since it
+  // contains the expected target script.
+  it('handles the exact bug-report string without false rejection', () => {
+    const result = judgeSlot('Some msgid', 'ခွင့်ပြုချက် ပယ်ပceriaße', 'my')
+    expect(result.usable).toBe(true)
+  })
+
+  it('rejects Japanese hiragana contamination for Burmese target', () => {
+    const verdict = judgeSlot('Permission denied', 'khwin... こんにちは', 'my')
+    expect(verdict.usable).toBe(false)
+    expect(verdict.language).toBe(true)
+  })
+
+  it('rejects Japanese katakana contamination for Burmese target', () => {
+    const verdict = judgeSlot('Suspend', 'khwin... アクセス', 'my')
+    expect(verdict.usable).toBe(false)
+    expect(verdict.language).toBe(true)
+  })
+
+  it('rejects Korean Hangul contamination for Burmese target', () => {
+    const verdict = judgeSlot('Power Off', 'khwin... 안녕', 'my')
+    expect(verdict.usable).toBe(false)
+    expect(verdict.language).toBe(true)
+  })
+
+  it('rejects CJK ideograph contamination for Burmese target', () => {
+    const verdict = judgeSlot('New folder', 'khwin...  folder', 'my')
+    expect(verdict.usable).toBe(false)
+    expect(verdict.language).toBe(true)
+  })
+
+  it('rejects Japanese contamination for Shan target', () => {
+    const verdict = judgeSlot('Permission denied', 'khwin... こんにちは', 'shn')
+    expect(verdict.usable).toBe(false)
+    expect(verdict.language).toBe(true)
+  })
+
+  it('rejects Japanese contamination for Mon target', () => {
+    const verdict = judgeSlot('Permission denied', 'khwin... こんにちは', 'mnw')
+    expect(verdict.usable).toBe(false)
+    expect(verdict.language).toBe(true)
+  })
+
+  it('rejects Japanese contamination for S\'gaw Karen target', () => {
+    const verdict = judgeSlot('Permission denied', 'khwin... こんにちは', 'ksw')
+    expect(verdict.usable).toBe(false)
+    expect(verdict.language).toBe(true)
+  })
+
+  it('accepts legitimate Burmese translation of Suspend', () => {
+    const verdict = judgeSlot('Suspend', 'ပယ်ဖြက်ရန်', 'my')
+    expect(verdict.usable).toBe(true)
+  })
+
+  it('accepts legitimate Shan translation of Suspend', () => {
+    const verdict = judgeSlot('Suspend', 'ပယ်ဖြက်ရန်', 'shn')
+    expect(verdict.usable).toBe(true)
+  })
+
+  it('accepts legitimate technical term unchanged for S\'gaw Karen', () => {
+    const verdict = judgeSlot('sudo apt update', 'sudo apt update', 'ksw')
+    expect(verdict.usable).toBe(true)
+  })
+
+  it('accepts English product name unchanged for non-Latin target', () => {
+    const verdict = judgeSlot('Ubuntu', 'Ubuntu', 'my')
+    expect(verdict.usable).toBe(true)
+  })
+
+  it('does not reject technical terms with placeholders', () => {
+    const verdict = judgeSlot("Create group '%s'", "'%s' တည့်ပြုဆုံပြီ", 'my')
+    expect(verdict.usable).toBe(true)
+  })
+})
+
 describe('buildSystemPrompt', () => {
   it('names the target language and forbids returning the source text', () => {
     const prompt = buildSystemPrompt('Burmese', 'my')
