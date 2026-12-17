@@ -272,9 +272,26 @@ export default function TranslatePage() {
       })
 
       if (failed.length > 0) {
-        return t('translation_partial_failed', '{failed} of {total} strings were not translated. They remain pending — click Translate to retry.')
+        let message = t('translation_partial_failed', '{failed} of {total} strings were not translated. They remain pending — click Translate to retry.')
           .replace('{failed}', String(failed.length))
           .replace('{total}', String(requested.length))
+        // Say *why* they failed, so an English answer or a rate limit reads as
+        // a reported failure instead of the batch quietly stopping.
+        const reasons = new Map<string, number>()
+        if (Array.isArray(data.failures)) {
+          for (const f of data.failures) {
+            if (f && typeof f.reason === 'string' && failed.includes(f.index)) {
+              reasons.set(f.reason, (reasons.get(f.reason) || 0) + 1)
+            }
+          }
+        }
+        if (reasons.size > 0) {
+          const detail = Array.from(reasons.entries())
+            .map(([reason, count]) => `${count}× ${reason}`)
+            .join('; ')
+          message += ` (${detail})`
+        }
+        return message
       }
       return null
     } catch (err: any) {

@@ -230,9 +230,12 @@ Rules:
 - For menu items and button labels: use concise imperative form
 - For help text and descriptions: use natural explanatory language
 - For error messages: clear, actionable, respectful tone
-- Return ONLY a JSON array of translated strings, in the same order as input
-- If a string should NOT be translated (brand names, code, symbols), return it unchanged
-  - NEVER use Zawgyi encoding — always Unicode Myanmar (Burmese only)
+- CRITICAL: every natural-language string must come back written in ${targetLang}. NEVER return the source text in English (or any other source language) — copying the input is a failure, not an answer. If you are about to echo the input, translate it instead.
+- Return ONLY a JSON array of objects, one per input string, in the same order as the input:
+    {"index": <0-based position of that string in the input>, "text": "<translation written in ${targetLang}>"}
+  "text" must never be empty.
+- If a string must NOT be translated at all (brand names, code, identifiers, symbols), return its "text" unchanged — but never for an English sentence: sentences are always written in ${targetLang}.
+- NEVER use Zawgyi encoding, and never write in another language's script — always use ${langInfo.script}.
 
 Input is a JSON array of msgid strings to translate.`
 
@@ -252,113 +255,506 @@ Input is a JSON array of msgid strings to translate.`
   return prompt
 }
 
+// ── Source-language detection ────────────────────────────────────────
+//
+// The model sometimes answers an English source string with that same English
+// text. Storing it would mark an untranslated string as translated, so a
+// returned value is only usable when it is genuinely written in the target
+// language. The test is about the *source*: a string that is not English
+// natural language (brand names, shell commands, locale identifiers) is
+// allowed to come back unchanged, because keeping it is the correct result.
+
+/** English function words. They almost never occur in a command or an identifier. */
+const ENGLISH_FUNCTION_WORDS = new Set(
+  ('the and of to in for with from into on at by as is are was were be been being a an no not ' +
+    'this that these those it its or if when where which what who why how all any some more most ' +
+    'other only also than then there here they them their our your you we can will would should ' +
+    'must may do does did have has had after before while about because until under over out up ' +
+    'down so such').split(/\s+/),
+)
+
 /**
- * Translate `texts` with Gemini.
- *
- * Returns one slot per input string, positionally aligned with `texts`, so a
- * result is never mapped onto the wrong source string. A slot is `null` when
- * the model returned nothing usable for that position (empty or whitespace);
- * those strings stay untranslated instead of failing the whole request.
- *
- * Throws only when nothing can be mapped safely: transport/API errors,
- * unparseable output, or a response whose length does not match the input
- * (there the positional guarantee no longer holds, so the caller is asked to
- * retry rather than risk attaching a translation to the wrong msgid).
+ * Frequent English UI words. Two of them (or one, in a one-word string) mean
+ * the source is an English label or sentence that has to be translated.
  */
-export async function translateBatch(
-  texts: string[],
-  targetLang: string,
-  langCode: string,
-  glossaryTerms?: GlossaryTerm[],
-): Promise<(string | null)[]> {
-  const apiKey = process.env.GOOGLE_API_KEY
-  if (!apiKey) {
-    throw new Error('Google API key not configured. Set GOOGLE_API_KEY in environment.')
+const ENGLISH_UI_WORDS = new Set(
+  ('error errors failed failure unsuccessful success successfully invalid valid permission denied ' +
+    'access allowed refuse refused option options combination file files folder directory ' +
+    'directories path name names user users group groups account password login logout log ' +
+    'system settings configuration configure install installed installing remove removed uninstall ' +
+    'update updated updates upgrade upgraded new old add added create created delete deleted edit ' +
+    'edited start started stop stopped restart reboot shutdown suspend hibernate power off close ' +
+    'closed window windows open opened search found missing unknown default change changed save ' +
+    'saved cancel confirm retry again already unable cannot enough space disk memory warning ' +
+    'information message messages kernel panic string keyboard mouse network server client ' +
+    'version package packages repository daemon service services process processes command ' +
+    'commands terminal shell prompt select selected loading waiting please help about').split(/\s+/),
+)
+
+/** Tokens that stay as they are, so they never count as English prose. */
+const TECHNICAL_SOURCE_WORDS = new Set(
+  ('sudo apt repo grub x11 wayland ext4 btrfs lvm dhcp dns ssh vpn tcp udp systemd dbus ' +
+    'pulseaudio pipewire apparmor firefox thunderbird libreoffice snap snapd flatpak docker ' +
+    'canonical debian gnome kde xfce linux').split(/\s+/),
+)
+
+/** Language names: "S'gaw Karen" is not an English sentence. */
+const LANGUAGE_NAME_WORDS = new Set(
+  ('karen shan mon burmese myanmar english thai lao korean japanese chinese vietnamese tamil ' +
+    'hindi arabic french german spanish portuguese russian italian dutch polish turkish urdu ' +
+    'bangla bengali khmer').split(/\s+/),
+)
+
+/**
+ * Targets this tool ships with that are not written in the Latin script, so a
+ * pure-ASCII answer for them is the model writing English. Unknown codes are
+ * left out: a future Latin-script target must not be rejected by this rule.
+ */
+const NON_LATIN_TARGETS = new Set(['my', 'shn', 'mnw', 'ksw'])
+
+/**
+ * English-looking words of a source string, with protected tokens (printf
+ * specs, locales, markup, bare language codes) removed first so an identifier
+ * such as `en_US` cannot be mistaken for prose.
+ */
+export function sourceWordList(msgid: string): string[] {
+  if (!msgid) return []
+  let masked = msgid
+  for (const token of extractProtectedTokens(msgid)) {
+    masked = masked.split(token).join(' ')
   }
+  return masked
+    .replace(/[^A-Za-z]+/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length >= 2)
+}
 
-  const prompt = buildSystemPrompt(targetLang, langCode, glossaryTerms)
+/**
+ * True when `msgid` is English natural language that has to be translated —
+ * a sentence, a label, an error message. False for brand names, shell
+ * commands, locale identifiers and other strings whose correct translation
+ * really is the original text.
+ */
+export function isEnglishProse(msgid: string): boolean {
+  const words = sourceWordList(msgid)
+  if (words.length === 0) return false
 
-  // No silent hangs: a stuck upstream call must surface as an error the UI can
-  // show, not as a spinner that never resolves.
+  const lower = words.map(w => w.toLowerCase())
+  if (lower.some(w => ENGLISH_FUNCTION_WORDS.has(w))) return true
+
+  const uiHits = lower.filter(
+    w => ENGLISH_UI_WORDS.has(w) && !TECHNICAL_SOURCE_WORDS.has(w) && !LANGUAGE_NAME_WORDS.has(w),
+  ).length
+  if (uiHits >= 2) return true
+
+  return words.length === 1 && uiHits === 1
+}
+
+/** Case- and trailing-punctuation-insensitive comparison used to spot a copy. */
+function normalizeForEcho(s: string): string {
+  return s.trim().replace(/\s+/g, ' ').replace(/[.!?…,:;]+$/g, '').toLowerCase()
+}
+
+/** True when the model answered with the source text itself. */
+export function isSourceEcho(msgid: string, translated: string): boolean {
+  return normalizeForEcho(msgid) === normalizeForEcho(translated)
+}
+
+/** True when every character of `s` is 7-bit ASCII. */
+function isAsciiOnly(s: string): boolean {
+  // eslint-disable-next-line no-control-regex
+  return !/[^\x00-\x7F]/.test(s)
+}
+
+export interface SlotVerdict {
+  usable: boolean
+  /** Human-readable reason the string must stay pending. */
+  reason?: string
+  /** True when the model answered in the source language instead of the target. */
+  language?: boolean
+}
+
+/**
+ * Decide whether one model output may be stored as the translation of `msgid`.
+ *
+ * Empty output is never usable. When the source is English prose the output
+ * must actually be in the target language: an exact copy of the source, or
+ * plain ASCII for a target that is not written in the Latin script, means the
+ * model answered in English — the string stays pending for a retry instead of
+ * being marked translated.
+ */
+export function judgeSlot(msgid: string, translated: string, langCode: string): SlotVerdict {
+  if (translated.trim().length === 0) {
+    return { usable: false, reason: 'the model returned an empty translation' }
+  }
+  if (!isEnglishProse(msgid)) return { usable: true }
+
+  const langName = LANGUAGES[langCode]?.name || langCode
+  if (isSourceEcho(msgid, translated)) {
+    return {
+      usable: false,
+      language: true,
+      reason: `the model returned the English source text instead of a ${langName} translation`,
+    }
+  }
+  if (NON_LATIN_TARGETS.has(langCode) && isAsciiOnly(translated)) {
+    return {
+      usable: false,
+      language: true,
+      reason: `the model returned English text instead of a ${langName} translation`,
+    }
+  }
+  return { usable: true }
+}
+
+// ── Batch translation ────────────────────────────────────────────────
+
+export type BatchFailureKind = 'rate_limit' | 'error' | 'untranslated'
+
+export interface BatchFailure {
+  /** Position within the `texts` array passed to `translateBatch`. */
+  index: number
+  reason: string
+  kind: BatchFailureKind
+}
+
+export interface BatchTranslateResult {
+  /** One slot per input string, aligned with `texts`; `null` = no usable translation. */
+  slots: (string | null)[]
+  failures: BatchFailure[]
+}
+
+export interface TranslateBatchOptions {
+  /** Strings per Gemini request. Smaller chunks stop one failure taking the batch with it. */
+  chunkSize?: number
+  /** Attempts per chunk before its remaining strings are reported as failed. */
+  maxAttempts?: number
+  attemptTimeoutMs?: number
+  /** Whole-call budget; kept under the caller's HTTP timeout. */
+  totalTimeoutMs?: number
+  fetchImpl?: typeof fetch
+  sleep?: (ms: number) => Promise<void>
+}
+
+/** An upstream failure that decides whether a chunk is worth retrying. */
+class TranslationError extends Error {
+  kind: BatchFailureKind
+  transient: boolean
+
+  constructor(message: string, kind: BatchFailureKind, transient: boolean) {
+    super(message)
+    // `target: es5` compiles `extends Error` down to a plain function call,
+    // which leaves the instance without the right prototype — without this,
+    // `err instanceof TranslationError` is always false and every transient
+    // failure would be mistaken for a permanent one (or the reverse).
+    Object.setPrototypeOf(this, TranslationError.prototype)
+    this.name = 'TranslationError'
+    this.kind = kind
+    this.transient = transient
+  }
+}
+
+/**
+ * Classify an HTTP status from Gemini. 429 and the 503 "high demand" answer
+ * are transient demand problems worth retrying; a 400/401 is not.
+ */
+function httpError(status: number, message: string): TranslationError {
+  if (status === 429) {
+    return new TranslationError('Rate limit reached. Please wait a moment and try again.', 'rate_limit', true)
+  }
+  if (status === 503) {
+    return new TranslationError(
+      'The translation service is under heavy demand. Please try again in a moment.',
+      'rate_limit',
+      true,
+    )
+  }
+  if (status >= 500 || status === 408) {
+    return new TranslationError(message || `Gemini API error (HTTP ${status})`, 'error', true)
+  }
+  return new TranslationError(message || `Gemini API error (HTTP ${status})`, 'error', false)
+}
+
+/** One Gemini call for a chunk of strings, returning the parsed JSON array. */
+async function requestChunk(
+  apiKey: string,
+  systemPrompt: string,
+  inputTexts: string[],
+  targetLang: string,
+  corrective: boolean,
+  attemptTimeoutMs: number,
+  fetchImpl: typeof fetch,
+): Promise<unknown> {
+  const userText = [
+    `Translate each string of the following JSON array into ${targetLang}.`,
+    `Return a JSON array of objects: {"index": <position of the string in this input>, "text": "<translation written in ${targetLang}>"}.`,
+    corrective
+      ? `A previous attempt answered some strings with the English source text. That is wrong: every "text" must be written in ${targetLang}.`
+      : null,
+    `Input:\n${JSON.stringify(inputTexts)}`,
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n')
+
+  // No silent hangs: a stuck upstream call must surface as a failure the UI
+  // can show, not as a spinner that never resolves.
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 60_000)
+  const timeout = setTimeout(() => controller.abort(), attemptTimeoutMs)
 
   let response: Response
   try {
-    response = await fetch(
+    response = await fetchImpl(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `${prompt}\n\nInput:\n${JSON.stringify(texts)}`
-            }]
-          }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ parts: [{ text: userText }] }],
           generationConfig: {
             temperature: 0.2,
             maxOutputTokens: 8192,
             responseMimeType: 'application/json',
             responseSchema: {
               type: 'ARRAY',
-              minItems: texts.length,
-              maxItems: texts.length,
-              items: { type: 'STRING' }
-            }
-          }
-        })
-      }
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  index: { type: 'INTEGER' },
+                  text: { type: 'STRING' },
+                },
+                required: ['index', 'text'],
+              },
+            },
+          },
+        }),
+      },
     )
   } catch (err) {
     if (controller.signal.aborted) {
-      throw new Error('Gemini API timed out after 60s. Please try this batch again.')
+      throw new TranslationError(
+        `Gemini API timed out after ${Math.round(attemptTimeoutMs / 1000)}s. Please try again.`,
+        'error',
+        true,
+      )
     }
-    throw err instanceof Error ? err : new Error('Gemini API request failed')
+    throw new TranslationError(
+      err instanceof Error ? err.message : 'Gemini API request failed',
+      'error',
+      true,
+    )
   } finally {
     clearTimeout(timeout)
   }
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    throw new Error(`Gemini API error: ${error.error?.message || response.statusText}`)
+    const error = await response.json().catch(() => ({}) as { error?: { message?: string } })
+    throw httpError(response.status, error?.error?.message || response.statusText)
   }
 
   const data = await response.json()
-  const result = data.candidates?.[0]?.content?.parts?.[0]?.text
-
-  if (!result) {
-    throw new Error('Empty response from Gemini API')
+  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text
+  if (typeof raw !== 'string' || raw.length === 0) {
+    throw new TranslationError('Gemini returned an empty response. Please try again.', 'error', true)
   }
 
   let parsed: unknown
   try {
-    parsed = JSON.parse(result)
+    parsed = JSON.parse(raw)
   } catch {
-    throw new Error('Gemini returned malformed output. Please try this batch again.')
+    throw new TranslationError('Gemini returned malformed output. Please try again.', 'error', true)
   }
 
   if (!Array.isArray(parsed)) {
-    throw new Error('Invalid response format from Gemini API')
+    throw new TranslationError('Invalid response format from Gemini API', 'error', false)
+  }
+  return parsed
+}
+
+interface SlotOutcome {
+  ok: boolean
+  text?: string
+  reason?: string
+  language?: boolean
+}
+
+/**
+ * Map one response onto the strings of this chunk.
+ *
+ * Results are keyed by the `index` the model returns (validated against this
+ * request), never by array position, so a reordered or partial answer can
+ * never land on the wrong source string. Strings the model skipped are
+ * reported individually instead of discarding the answers that did arrive.
+ */
+function judgeChunk(
+  items: unknown,
+  requestPositions: number[],
+  texts: string[],
+  langCode: string,
+): { applied: Array<[number, string]>; failed: Array<{ index: number; reason: string; language: boolean }> } {
+  const outcome = new Map<number, SlotOutcome>()
+
+  if (Array.isArray(items)) {
+    for (const raw of items) {
+      if (!raw || typeof raw !== 'object') continue
+      const pos = (raw as { index?: unknown }).index
+      const text = (raw as { text?: unknown }).text
+      if (typeof pos !== 'number' || !Number.isInteger(pos)) continue
+      if (pos < 0 || pos >= requestPositions.length) continue
+
+      const globalIndex = requestPositions[pos]
+      const previous = outcome.get(globalIndex)
+      if (previous?.ok) continue // already holding a usable translation
+
+      if (typeof text !== 'string') {
+        outcome.set(globalIndex, { ok: false, reason: 'the model returned a non-text value' })
+        continue
+      }
+      const verdict = judgeSlot(texts[globalIndex], text, langCode)
+      outcome.set(
+        globalIndex,
+        verdict.usable
+          ? { ok: true, text }
+          : { ok: false, reason: verdict.reason, language: verdict.language === true },
+      )
+    }
   }
 
-  // A response of a different length has no trustworthy positional mapping:
-  // items may have been merged, split or skipped, so attaching them to inputs
-  // would risk putting a translation in the wrong field. Fail the request and
-  // let the caller retry instead.
-  if (parsed.length !== texts.length) {
-    throw new Error(
-      `Gemini returned ${parsed.length} of ${texts.length} translations. Please try this batch again.`
-    )
+  const applied: Array<[number, string]> = []
+  const failed: Array<{ index: number; reason: string; language: boolean }> = []
+  for (const pos of requestPositions) {
+    const result = outcome.get(pos)
+    if (result?.ok && typeof result.text === 'string') {
+      applied.push([pos, result.text])
+    } else {
+      failed.push({
+        index: pos,
+        reason: result?.reason || 'the model did not return this string',
+        language: result?.language === true,
+      })
+    }
+  }
+  return { applied, failed }
+}
+
+/**
+ * Translate `texts` with Gemini, chunk by chunk, retrying what failed.
+ *
+ * Every input string gets its own outcome:
+ * - a usable translation lands in its slot,
+ * - anything else is reported in `failures` with the reason, so the caller can
+ *   show it and let the user retry just those strings.
+ *
+ * A chunk that cannot be answered never stops the chunks after it, a transient
+ * upstream error (429, 503, timeout, network) is retried with backoff, and a
+ * chunk whose model output came back in English is retried once with an
+ * explicit instruction to write in the target language.
+ *
+ * Indexes are positions within `texts`. Throws only when nothing can run at
+ * all (missing API key).
+ */
+export async function translateBatch(
+  texts: string[],
+  targetLang: string,
+  langCode: string,
+  glossaryTerms?: GlossaryTerm[],
+  options: TranslateBatchOptions = {},
+): Promise<BatchTranslateResult> {
+  const apiKey = process.env.GOOGLE_API_KEY
+  if (!apiKey) {
+    throw new Error('Google API key not configured. Set GOOGLE_API_KEY in environment.')
   }
 
-  // Empty slots stay null — they are reported as untranslated instead of
-  // throwing away the translations that did succeed.
-  return texts.map((_, i) => {
-    const value = parsed[i]
-    return typeof value === 'string' && value.trim().length > 0 ? value : null
-  })
+  const chunkSize = Math.max(1, options.chunkSize ?? 5)
+  const maxAttempts = Math.max(1, options.maxAttempts ?? 3)
+  const attemptTimeoutMs = options.attemptTimeoutMs ?? 45_000
+  const totalTimeoutMs = options.totalTimeoutMs ?? 80_000
+  const fetchImpl: typeof fetch =
+    options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init))
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)))
+
+  const systemPrompt = buildSystemPrompt(targetLang, langCode, glossaryTerms)
+  const slots: (string | null)[] = texts.map(() => null)
+  const failures: BatchFailure[] = []
+  const deadline = Date.now() + totalTimeoutMs
+
+  const chunks: number[][] = []
+  for (let i = 0; i < texts.length; i += chunkSize) {
+    chunks.push(Array.from({ length: Math.min(chunkSize, texts.length - i) }, (_, k) => i + k))
+  }
+
+  for (const chunk of chunks) {
+    let pending = chunk
+    let corrective = false
+    let lastTransport: TranslationError | null = null
+    const pendingReasons = new Map<number, { reason: string; language: boolean }>()
+
+    for (let attempt = 1; attempt <= maxAttempts && pending.length > 0; attempt++) {
+      if (attempt > 1) {
+        if (Date.now() >= deadline) break
+        await sleep(400 * 2 ** (attempt - 2))
+      }
+      if (Date.now() >= deadline) break
+
+      let items: unknown
+      try {
+        items = await requestChunk(
+          apiKey,
+          systemPrompt,
+          pending.map(p => texts[p]),
+          targetLang,
+          corrective,
+          attemptTimeoutMs,
+          fetchImpl,
+        )
+      } catch (err) {
+        const failure =
+          err instanceof TranslationError
+            ? err
+            : new TranslationError(
+                err instanceof Error ? err.message : 'Translation request failed',
+                'error',
+                true,
+              )
+        if (!failure.transient) {
+          for (const position of pending) {
+            failures.push({ index: position, reason: failure.message, kind: failure.kind })
+          }
+          pending = []
+          lastTransport = null
+          break
+        }
+        lastTransport = failure
+        continue
+      }
+
+      lastTransport = null
+      pendingReasons.clear()
+      const verdict = judgeChunk(items, pending, texts, langCode)
+      for (const [position, text] of verdict.applied) slots[position] = text
+      corrective = verdict.failed.some(f => f.language)
+      for (const failed of verdict.failed) {
+        pendingReasons.set(failed.index, { reason: failed.reason, language: failed.language })
+      }
+      pending = verdict.failed.map(f => f.index)
+    }
+
+    for (const position of pending) {
+      if (lastTransport) {
+        failures.push({ index: position, reason: lastTransport.message, kind: lastTransport.kind })
+      } else {
+        const recorded = pendingReasons.get(position)
+        failures.push({
+          index: position,
+          reason: recorded?.reason || 'the translation request ran out of time',
+          kind: 'untranslated',
+        })
+      }
+    }
+  }
+
+  return { slots, failures }
 }
 
 export interface QACheck {
