@@ -15,8 +15,8 @@ import {
 } from '@/lib/translate'
 import {
   BATCH_SIZE, type TranslationEntry, buildFreshSession, createInitialSessionState,
-  applyDraftTranslations, countByStatus, countUntranslated, confirmableCount,
-  isBatchResolved, findBatchToAdvance, stripFilenameTimestamps,
+  applyDraftTranslations, applyManualTranslation, countByStatus, countUntranslated,
+  confirmableCount, isBatchResolved, findBatchToAdvance, stripFilenameTimestamps,
 } from '@/lib/session'
 import { useAuth } from '@/lib/auth-context'
 
@@ -36,6 +36,7 @@ export default function TranslatePage() {
   const [formatErrors, setFormatErrors] = useState<Record<number, string>>({})
   const [initialUploadTimestamp, setInitialUploadTimestamp] = useState<string>('')
   const [originalBaseFilename, setOriginalBaseFilename] = useState<string>('')
+  const [templateFilename, setTemplateFilename] = useState<string>('')
   const [initialConfirmedCount, setInitialConfirmedCount] = useState<number>(0)
 
   // Monotonic id for the active upload session. Any state transition bumps it,
@@ -182,6 +183,7 @@ export default function TranslatePage() {
     setInitialConfirmedCount(initial.initialConfirmedCount)
     setInitialUploadTimestamp(initial.initialUploadTimestamp)
     setOriginalBaseFilename(initial.originalBaseFilename)
+    setTemplateFilename(initial.templateFilename)
     setPoHeaders({})
     setIsTranslating(false)
   }, [])
@@ -328,6 +330,7 @@ export default function TranslatePage() {
       setPoHeaders(d.po_headers || {})
       setInitialConfirmedCount(session.initialConfirmedCount)
       setOriginalBaseFilename(session.originalBaseFilename)
+      setTemplateFilename(session.templateFilename)
       setInitialUploadTimestamp(session.initialUploadTimestamp)
       setCurrentBatch(session.currentBatch)
       setReviewMode(session.reviewMode)
@@ -398,20 +401,13 @@ export default function TranslatePage() {
   const handleEditTranslation = useCallback((index: number, newMsgstr: string) => {
     const entry = entries.find(e => e.index === index)
     const issue = entry ? describeTranslationIssues(entry.msgid, newMsgstr, targetLang) : null
-    const hasText = newMsgstr.trim().length > 0
 
     // Status always follows the text: typing into an untranslated field turns
     // it into a translation awaiting review (so the AI never overwrites a
     // human draft and Confirm All can pick it up), while emptying a field sends
     // it back to pending so Translate can refill it. An empty string can never
     // be left looking confirmed.
-    setEntries(prev => prev.map(e => {
-      if (e.index !== index) return e
-      const status = hasText
-        ? (e.status === 'confirmed' ? 'confirmed' : 'reviewing')
-        : 'pending'
-      return { ...e, msgstr: newMsgstr, status }
-    }))
+    setEntries(prev => applyManualTranslation(prev, index, newMsgstr))
     setFormatErrors(prev => {
       const next = { ...prev }
       if (issue) next[index] = issue
@@ -625,6 +621,9 @@ export default function TranslatePage() {
                 setCurrentBatch(0)
                 setReviewMode(false)
                 setExpandedEntry(null)
+                setInitialUploadTimestamp('')
+                setOriginalBaseFilename('')
+                setTemplateFilename('')
                 setStep('work')
               }} className="btn-secondary flex items-center gap-2 mx-auto">
                 <Play size={16} />{t('translation_try_demo', 'Try Demo')}
@@ -638,8 +637,23 @@ export default function TranslatePage() {
         <div className="space-y-4">
           <div className="glass-card p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="flex items-center gap-4 text-sm flex-wrap">
-                <span className="text-[var(--tx-muted)]">
+              <div className="flex items-center gap-3 sm:gap-4 text-sm flex-wrap min-w-0">
+                <span
+                  className="flex min-w-0 max-w-full items-center gap-2 sm:max-w-sm lg:max-w-md"
+                  title={templateFilename || t('translation_no_file_selected', 'No file selected')}
+                >
+                  <FileText size={16} className="text-ubuntu-orange flex-shrink-0" />
+                  <span
+                    className={`truncate font-mono text-sm ${
+                      templateFilename
+                        ? 'text-[var(--tx-primary)]'
+                        : 'italic text-[var(--tx-faint)]'
+                    }`}
+                  >
+                    {templateFilename || t('translation_no_file_selected', 'No file selected')}
+                  </span>
+                </span>
+                <span className="text-[var(--tx-muted)] flex-shrink-0">
                   <span className="text-ubuntu-orange font-semibold">{untranslatedCount}</span>{' '}
                   {untranslatedCount === 1
                     ? t('translation_string', 'string')
@@ -711,18 +725,31 @@ export default function TranslatePage() {
                                 ? t('translation_preview', 'AI Translation \u2014 edit to refine')
                                 : t('translation_translation', 'Translation')
                               : t('translation_pending', 'Pending translation')}
+                            <span className={`badge ml-auto flex-shrink-0 ${
+                              entry.status === 'confirmed'
+                                ? 'badge-green'
+                                : entry.status === 'reviewing'
+                                  ? 'badge-yellow'
+                                  : 'badge-orange'
+                            }`}>
+                              {entry.status === 'confirmed'
+                                ? t('translation_status_confirmed', 'Confirmed')
+                                : entry.status === 'reviewing'
+                                  ? t('translation_status_needs_review', 'Needs Review')
+                                  : t('translation_status_pending', 'Pending')}
+                            </span>
                           </p>
-                          {entry.msgstr.trim().length > 0
-                            ? (
-                              <textarea
-                                value={entry.msgstr}
-                                onChange={(e) => handleEditTranslation(entry.index, e.target.value)}
-                                className="input-field w-full font-myanmar text-sm min-h-[4rem] resize-y bg-emerald-500/5 border-emerald-500/20 focus:border-ubuntu-orange/50"
-                                rows={2}
-                                placeholder={t('translation_enter_translation', 'Enter or edit translation...')}
-                              />
-                            )
-                            : <p className="text-[var(--tx-faint)] italic text-sm p-2.5 min-h-[4rem] flex items-center">{t('translation_pending_hint', 'Click Translate to generate')}</p>}
+                          <textarea
+                            value={entry.msgstr}
+                            onChange={(e) => handleEditTranslation(entry.index, e.target.value)}
+                            className={`input-field w-full font-myanmar text-sm min-h-[4rem] resize-y ${
+                              entry.msgstr.trim().length > 0
+                                ? 'bg-emerald-500/5 border-emerald-500/20 focus:border-ubuntu-orange/50'
+                                : 'border-[var(--border-light)]'
+                            }`}
+                            rows={2}
+                            placeholder={t('translation_pending_hint', 'Click Translate to generate')}
+                          />
                         </div>
                       </div>
                       {entry.status === 'reviewing' && (

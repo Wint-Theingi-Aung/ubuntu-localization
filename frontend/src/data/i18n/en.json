@@ -74,6 +74,7 @@
   "translation_upload_parse": "Upload & Parse",
   "translation_parsing": "Parsing...",
   "translation_no_file": "No .po file handy?",
+  "translation_no_file_selected": "No file selected",
   "translation_try_demo": "Try Demo",
   "translation_progress": "Progress",
   "translation_strings": "strings",

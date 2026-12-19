@@ -9,6 +9,7 @@
 import {
   BATCH_SIZE,
   applyDraftTranslations,
+  applyManualTranslation,
   buildFreshSession,
   buildSessionEntries,
   chunkIds,
@@ -90,6 +91,18 @@ describe('buildFreshSession — a new upload never reuses the previous session',
     expect(s.formatErrors).toEqual({})
     expect(s.initialUploadTimestamp).toBe('2026-10-25-100000')
     expect(s.originalBaseFilename).toBe('messages')
+    expect(s.templateFilename).toBe('messages.po')
+  })
+
+  it('keeps the actual uploaded .po filename, including extension, as session metadata', () => {
+    const s = buildFreshSession(
+      poFile(2),
+      'ubuntu-24.04-messages-2026-10-25-100000.po',
+      new Date('2026-10-25T10:00:00'),
+    )
+    expect(s.templateFilename).toBe('ubuntu-24.04-messages-2026-10-25-100000.po')
+    // The export/download base still strips the timestamp and extension.
+    expect(s.originalBaseFilename).toBe('ubuntu-24.04-messages')
   })
 
   it('re-uploading the same PO file creates an independent fresh session', () => {
@@ -126,6 +139,7 @@ describe('buildFreshSession — a new upload never reuses the previous session',
     expect(sessionTwo.entries.map(e => e.msgid)).toEqual(['Source 0', 'Source 1', 'Source 2', 'Source 3'])
     expect(sessionTwo.initialConfirmedCount).toBe(0)
     expect(sessionTwo.originalBaseFilename).toBe('other')
+    expect(sessionTwo.templateFilename).toBe('other.po')
   })
 
   it('counts only pre-existing human translations as initially confirmed', () => {
@@ -145,6 +159,7 @@ describe('buildFreshSession — a new upload never reuses the previous session',
       initialConfirmedCount: 0,
       initialUploadTimestamp: '',
       originalBaseFilename: '',
+      templateFilename: '',
     })
   })
 })
@@ -178,6 +193,74 @@ describe('applyDraftTranslations — AI drafts never overwrite human work', () =
     const prev = base()
     const next = applyDraftTranslations(prev, new Map<number, string>())
     expect(next).toBe(prev)
+  })
+})
+
+describe('applyManualTranslation — fixing failed/pending strings by hand', () => {
+  it('turns a manually entered pending string into a reviewable translation', () => {
+    const entries = buildSessionEntries(poFile(3))
+    const edited = applyManualTranslation(entries, 1, 'ကွၢ် manual')
+
+    expect(edited[1]).toMatchObject({ msgstr: 'ကွၢ် manual', status: 'reviewing' })
+    // Neighbours, source text and indexes are untouched.
+    expect(edited[0]).toMatchObject({ msgstr: '', status: 'pending', msgid: 'Source 0' })
+    expect(edited[2]).toMatchObject({ msgstr: '', status: 'pending', msgid: 'Source 2' })
+    expect(edited.map(e => e.index)).toEqual([0, 1, 2])
+  })
+
+  it('preserves a manual edit when AI drafts are applied later', () => {
+    const entries = buildSessionEntries(poFile(3))
+    const edited = applyManualTranslation(entries, 1, 'manual translation')
+    const next = applyDraftTranslations(edited, new Map([
+      [0, 'AI draft 0'],
+      [1, 'AI should not overwrite'],
+      [2, 'AI draft 2'],
+    ]))
+
+    expect(next[0]).toMatchObject({ msgstr: 'AI draft 0', status: 'reviewing' })
+    expect(next[1]).toMatchObject({ msgstr: 'manual translation', status: 'reviewing' })
+    expect(next[2]).toMatchObject({ msgstr: 'AI draft 2', status: 'reviewing' })
+  })
+
+  it('keeps confirmed text confirmed, and clearing an entry sends it back to pending', () => {
+    const entries = buildSessionEntries(poFile(2, i => `T${i}`))
+    expect(entries.every(e => e.status === 'confirmed')).toBe(true)
+
+    const editedConfirmed = applyManualTranslation(entries, 0, 'T0 refined')
+    expect(editedConfirmed[0]).toMatchObject({ msgstr: 'T0 refined', status: 'confirmed' })
+
+    const cleared = applyManualTranslation(editedConfirmed, 1, '   ')
+    expect(cleared[1]).toMatchObject({ msgstr: '   ', status: 'pending' })
+    expect(pendingDraftIndexes(cleared)).toEqual([1])
+    expect(countUntranslated(cleared)).toBe(1)
+  })
+
+  it('keeps manual fixes in their batch and preserves them across batch navigation', () => {
+    const entries = buildSessionEntries(poFile(12))
+    const drafted = applyDraftTranslations(entries, new Map(
+      Array.from({ length: 7 }, (_, i) => [i, `D${i}`] as [number, string]),
+    ))
+    // Strings 7-9 failed and stay pending; fill two of them manually.
+    const withManual = applyManualTranslation(
+      applyManualTranslation(drafted, 7, 'Manual 7'),
+      8,
+      'Manual 8',
+    )
+    expect(withManual.slice(0, 10).map(e => e.status)).toEqual([
+      'reviewing', 'reviewing', 'reviewing', 'reviewing', 'reviewing',
+      'reviewing', 'reviewing', 'reviewing', 'reviewing', 'pending',
+    ])
+    expect(withManual[7].msgstr).toBe('Manual 7')
+    expect(withManual[8].msgstr).toBe('Manual 8')
+    // Batch 2 is untouched and still pending.
+    expect(withManual.slice(10).every(e => e.status === 'pending' && e.msgstr === '')).toBe(true)
+
+    // Advancing to the next batch only changes the visible slice; manual text
+    // remains stored on the first batch's entries.
+    const nextBatch = withManual.slice(10, 20)
+    expect(nextBatch.map(e => e.index)).toEqual([10, 11])
+    expect(withManual[7].msgstr).toBe('Manual 7')
+    expect(withManual[8].msgstr).toBe('Manual 8')
   })
 })
 

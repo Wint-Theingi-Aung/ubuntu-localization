@@ -45,6 +45,8 @@ export interface SessionState {
   initialConfirmedCount: number
   initialUploadTimestamp: string
   originalBaseFilename: string
+  /** Current `.po` template filename, including extension, from the upload. */
+  templateFilename: string
 }
 
 export function stripFilenameTimestamps(name: string): string {
@@ -91,6 +93,7 @@ export function createInitialSessionState(): SessionState {
     initialConfirmedCount: 0,
     initialUploadTimestamp: '',
     originalBaseFilename: '',
+    templateFilename: '',
   }
 }
 
@@ -105,12 +108,14 @@ export function buildFreshSession(
   now: Date = new Date(),
 ): SessionState {
   const entries = buildSessionEntries(uploaded)
+  const uploadedFilename = filename || 'messages.po'
   return {
     ...createInitialSessionState(),
     entries,
     initialConfirmedCount: entries.filter(e => e.status === 'confirmed').length,
-    originalBaseFilename: stripFilenameTimestamps((filename || 'messages.po').replace(/\.po$/, '')),
+    originalBaseFilename: stripFilenameTimestamps(uploadedFilename.replace(/\.po$/, '')),
     initialUploadTimestamp: formatSessionTimestamp(now),
+    templateFilename: uploadedFilename,
   }
 }
 
@@ -130,6 +135,27 @@ export function applyDraftTranslations(
     const translated = translationMap.get(entry.index)
     if (translated === undefined || entry.status !== 'pending') return entry
     return { ...entry, msgstr: translated, status: 'reviewing' as const }
+  })
+}
+
+/**
+ * Apply a human edit to one entry. Status always follows the text: typing into
+ * an empty pending field turns it into a translation awaiting review so the AI
+ * never overwrites it, while emptying the field sends it back to pending so it
+ * can be retried. Editing an already-confirmed entry keeps it confirmed.
+ */
+export function applyManualTranslation(
+  entries: TranslationEntry[],
+  index: number,
+  msgstr: string,
+): TranslationEntry[] {
+  const hasText = msgstr.trim().length > 0
+  return entries.map(entry => {
+    if (entry.index !== index) return entry
+    const status: EntryStatus = hasText
+      ? (entry.status === 'confirmed' ? 'confirmed' : 'reviewing')
+      : 'pending'
+    return { ...entry, msgstr, status }
   })
 }
 

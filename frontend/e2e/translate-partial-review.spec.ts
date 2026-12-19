@@ -56,7 +56,7 @@ async function mockTranslateApi(page: Page) {
         translations: entries.map(e => ({
           index: e.index,
           msgid: e.msgid,
-          translated: `D${e.index} ${e.msgid}`,
+          translated: `D${e.index} ${e.msgid} မြန်မာ`,
           qa_passed: true,
           qa_checks: [],
         })),
@@ -251,7 +251,7 @@ test.describe('translation progress and review actions', () => {
           translations: entries.map(e => ({
             index: e.index,
             msgid: e.msgid,
-            translated: `D${e.index} ${e.msgid}`,
+            translated: `D${e.index} ${e.msgid} မြန်မာ`,
             qa_passed: true,
             qa_checks: [],
           })),
@@ -307,7 +307,7 @@ test.describe('translation progress and review actions', () => {
           translations: answered.map(e => ({
             index: e.index,
             msgid: e.msgid,
-            translated: `D${e.index} ${e.msgid}`,
+            translated: `D${e.index} ${e.msgid} မြန်မာ`,
             qa_passed: true,
             qa_checks: [],
           })),
@@ -319,19 +319,127 @@ test.describe('translation progress and review actions', () => {
     await uploadPo(page);
     await page.getByRole('button', { name: 'Translate', exact: true }).click();
 
-    // The eight answers land in their own field, in source order.
+    // All ten fields are immediately editable in source order. The eight
+    // answers land in their own field and the two skipped ones stay empty.
     const fields = page.locator('textarea:not([readonly])');
-    await expect(fields).toHaveCount(8);
-    await expect(fields.nth(0)).toHaveValue('D0 Power Off');
-    await expect(fields.nth(7)).toHaveValue('D7 Close Window');
-    // The two the model skipped stay untranslated instead of being dropped.
-    await expect(page.getByText('Click Translate to generate')).toHaveCount(2);
+    await expect(fields).toHaveCount(10);
+    await expect(fields.nth(0)).toHaveValue('D0 Power Off မြန်မာ');
+    await expect(fields.nth(7)).toHaveValue('D7 Close Window မြန်မာ');
+    await expect(fields.nth(8)).toHaveValue('');
+    await expect(fields.nth(9)).toHaveValue('');
+    await expect(fields.nth(8)).toHaveAttribute('placeholder', 'Click Translate to generate');
+    await expect(page.locator('.badge-orange', { hasText: 'Pending' })).toHaveCount(2);
     await expect(page.getByText('2 of 10 strings were not translated')).toBeVisible();
     await expect(page.getByText('2 strings remaining')).toBeVisible();
 
     // Nothing is marked translated that did not arrive.
-    await expect(page.getByText('D8 Search Files')).toHaveCount(0);
-    await expect(page.getByText('D9 System Settings')).toHaveCount(0);
+    await expect(fields.nth(8)).not.toHaveValue(/D8/);
+    await expect(fields.nth(9)).not.toHaveValue(/D9/);
+  });
+
+  test('failed strings are immediately editable as Pending and preserve manual entries', async ({ page }) => {
+    await page.route('**/api/translate', async route => {
+      const body = route.request().postDataJSON();
+      const entries: Array<{ index: number; msgid: string }> = body.entries;
+      const failed = entries.filter(e => e.index >= 7);
+      const answered = entries.filter(e => e.index < 7);
+      await route.fulfill({
+        json: {
+          translations: answered.map(e => ({
+            index: e.index,
+            msgid: e.msgid,
+            translated: `D${e.index} ${e.msgid} မြန်မာ`,
+            qa_passed: true,
+            qa_checks: [],
+          })),
+          summary: { total: answered.length, passed: answered.length, failed: 0 },
+          failed_indexes: failed.map(e => e.index),
+          failures: failed.map(e => ({
+            index: e.index,
+            reason: 'the model mixed Burmese script into a S\'gaw Karen translation',
+            kind: 'language',
+          })),
+        },
+      });
+    });
+
+    await uploadPo(page);
+    await page.getByRole('button', { name: 'Translate', exact: true }).click();
+
+    await expect(page.getByText('3 of 10 strings were not translated')).toBeVisible();
+    await expect(page.locator('.badge-orange', { hasText: 'Pending' })).toHaveCount(3);
+    const fields = page.locator('textarea:not([readonly])');
+    await expect(fields).toHaveCount(10);
+    await expect(fields.nth(0)).toHaveValue('D0 Power Off မြန်မာ');
+    await expect(fields.nth(7)).toHaveValue('');
+    await expect(fields.nth(8)).toHaveValue('');
+    await expect(fields.nth(9)).toHaveValue('');
+    // Failed fields never contain fallback Burmese/mixed-script output.
+    await expect(fields.nth(7)).not.toHaveValue(/[\u1000-\u109F]/);
+
+    // Manual entry works immediately, without opening Review Translations.
+    await fields.nth(7).fill('Manual translation 7 မြန်မာ');
+    await fields.nth(8).fill('Manual translation 8 မြန်မာ');
+    await expect(fields.nth(7)).toHaveValue('Manual translation 7 မြန်မာ');
+    await expect(fields.nth(8)).toHaveValue('Manual translation 8 မြန်မာ');
+    await expect(page.locator('.badge-orange', { hasText: 'Pending' })).toHaveCount(1);
+    await expect(page.locator('.badge-yellow', { hasText: 'Needs Review' })).toHaveCount(9);
+
+    // Opening review keeps both the AI drafts and the manual entries.
+    await page.getByRole('button', { name: 'Review Translations' }).click();
+    await expect(page.getByText('Manual translation 7')).toBeVisible();
+    await expect(page.getByText('Manual translation 8')).toBeVisible();
+    await expect(page.locator('.badge-orange', { hasText: 'Pending' })).toHaveCount(1);
+    await page.getByRole('button', { name: 'Back to Edit' }).click();
+    await expect(fields.nth(7)).toHaveValue('Manual translation 7 မြန်မာ');
+    await expect(fields.nth(8)).toHaveValue('Manual translation 8 မြန်မာ');
+  });
+
+  test('manual entries survive batch switches', async ({ page }) => {
+    let call = 0;
+    await page.route('**/api/translate', async route => {
+      const body = route.request().postDataJSON();
+      const entries: Array<{ index: number; msgid: string }> = body.entries;
+      call += 1;
+      const answered = call === 1 ? entries.filter(e => e.index < 7) : entries;
+      await route.fulfill({
+        json: {
+          translations: answered.map(e => ({
+            index: e.index,
+            msgid: e.msgid,
+            translated: `D${e.index} ${e.msgid} မြန်မာ`,
+            qa_passed: true,
+            qa_checks: [],
+          })),
+          summary: { total: answered.length, passed: answered.length, failed: 0 },
+          failed_indexes: call === 1 ? entries.filter(e => e.index >= 7).map(e => e.index) : [],
+        },
+      });
+    });
+
+    await uploadPoOf(page, 12);
+    await page.getByRole('button', { name: 'Translate', exact: true }).click();
+
+    const fields = page.locator('textarea:not([readonly])');
+    await expect(fields).toHaveCount(10);
+    await fields.nth(7).fill('Manual field 7 မြန်မာ');
+    await fields.nth(8).fill('Manual field 8 မြန်မာ');
+
+    await page.getByRole('button', { name: 'Review Translations' }).click();
+    await expect(page.getByText('Manual field 7')).toBeVisible();
+    await expect(page.getByText('Manual field 8')).toBeVisible();
+    await page.getByRole('button', { name: /Confirm Valid \(9\)/ }).click();
+    await page.getByRole('button', { name: 'Next Batch' }).click();
+
+    await expect(page.getByText('String 10', { exact: true })).toBeVisible();
+    await expect(page.getByText('String 19', { exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Translate', exact: true }).click();
+    await page.getByRole('button', { name: 'Review Translations' }).click();
+    await page.getByRole('button', { name: /Confirm All & Next Batch \(2\)/ }).click();
+
+    await expect(page.getByText('Translation Complete!')).toBeVisible();
+    // 7 AI drafts + 2 manual entries from batch 1, plus 2 from batch 2.
+    await expect(page.getByText('11 strings confirmed and ready to export')).toBeVisible();
   });
 });
 
@@ -396,7 +504,7 @@ async function mockPartialTranslate(page: Page, skipped: number[]) {
         translations: answered.map(e => ({
           index: e.index,
           msgid: e.msgid,
-          translated: `D${e.index} ${e.msgid}`,
+          translated: `D${e.index} ${e.msgid} မြန်မာ`,
           qa_passed: true,
           qa_checks: [],
         })),
@@ -459,7 +567,7 @@ test.describe('a batch the AI only partly answers', () => {
           translations: answered.map(e => ({
             index: e.index,
             msgid: e.msgid,
-            translated: `D${e.index} ${e.msgid}`,
+            translated: `D${e.index} ${e.msgid} မြန်မာ`,
             qa_passed: true,
             qa_checks: [],
           })),
@@ -471,18 +579,21 @@ test.describe('a batch the AI only partly answers', () => {
     await uploadPoOf(page, 10);
     await page.getByRole('button', { name: 'Translate', exact: true }).click();
     await expect(page.getByText('3 of 10 strings were not translated')).toBeVisible();
-    await expect(page.getByText('Click Translate to generate')).toHaveCount(3);
+    const fields = page.locator('textarea:not([readonly])');
+    await expect(fields).toHaveCount(10);
+    await expect(fields.nth(7)).toHaveValue('');
+    await expect(fields.nth(8)).toHaveValue('');
+    await expect(fields.nth(9)).toHaveValue('');
+    await expect(page.locator('.badge-orange', { hasText: 'Pending' })).toHaveCount(3);
 
     // Retry: only the 3 missing strings are sent, and each lands in its own
     // field — no result shifts onto a different source string.
     await page.getByRole('button', { name: 'Translate', exact: true }).click();
     await expect(page.getByText('0 strings remaining')).toBeVisible();
-    const fields = page.locator('textarea:not([readonly])');
-    await expect(fields).toHaveCount(10);
-    await expect(fields.nth(7)).toHaveValue('D7 String 7');
-    await expect(fields.nth(8)).toHaveValue('D8 String 8');
-    await expect(fields.nth(9)).toHaveValue('D9 String 9');
-    await expect(page.getByText('Click Translate to generate')).toHaveCount(0);
+    await expect(fields.nth(7)).toHaveValue('D7 String 7 မြန်မာ');
+    await expect(fields.nth(8)).toHaveValue('D8 String 8 မြန်မာ');
+    await expect(fields.nth(9)).toHaveValue('D9 String 9 မြန်မာ');
+    await expect(page.locator('.badge-orange', { hasText: 'Pending' })).toHaveCount(0);
   });
 
   test('does not block the final, smaller batch from completing', async ({ page }) => {
@@ -507,5 +618,71 @@ test.describe('a batch the AI only partly answers', () => {
 
     await expect(page.getByText('Translation Complete!')).toBeVisible();
     await expect(page.getByText('9 strings confirmed and ready to export')).toBeVisible();
+  });
+});
+
+test.describe('current template filename in translation progress', () => {
+  const ONE_PO = `msgid ""
+msgstr ""
+"Project-Id-Version: test\\n"
+"Language: my\\n"
+
+msgid "Power Off"
+msgstr ""
+`;
+
+  test('shows No file selected for a demo session without an uploaded file', async ({ page }) => {
+    await page.goto('/translate');
+    await page.getByRole('button', { name: 'Try Demo' }).click();
+    await expect(page.getByText('No file selected', { exact: true })).toBeVisible();
+  });
+
+  test('shows the uploaded .po filename immediately and never keeps a stale one', async ({ page }) => {
+    await mockTranslateApi(page);
+    await page.goto('/translate');
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'ubuntu-desktop-2026.po',
+      mimeType: 'text/x-gettext-translation',
+      buffer: Buffer.from(ONE_PO),
+    });
+    await page.getByRole('button', { name: 'Upload & Parse' }).click();
+
+    const firstName = page.getByTitle('ubuntu-desktop-2026.po');
+    await expect(firstName).toBeVisible();
+    await expect(firstName).toContainText('ubuntu-desktop-2026.po');
+    await expect(firstName.locator('svg')).toHaveCount(1);
+
+    // Finish the session, start a new one and upload a different template.
+    await page.getByRole('button', { name: 'Translate', exact: true }).click();
+    await page.getByRole('button', { name: 'Review Translations' }).click();
+    await page.getByRole('button', { name: /Confirm All & Next Batch \(1\)/ }).click();
+    await expect(page.getByText('Translation Complete!')).toBeVisible();
+    await page.getByRole('button', { name: 'Start New' }).click();
+
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'kde-settings-2026.po',
+      mimeType: 'text/x-gettext-translation',
+      buffer: Buffer.from(ONE_PO),
+    });
+    await page.getByRole('button', { name: 'Upload & Parse' }).click();
+
+    await expect(page.getByTitle('kde-settings-2026.po')).toBeVisible();
+    await expect(page.getByText('ubuntu-desktop-2026.po', { exact: true })).toHaveCount(0);
+  });
+
+  test('keeps a long filename full in the title/accessibility while truncating visually', async ({ page }) => {
+    const longName = 'ubuntu-very-long-desktop-installer-template-name-for-testing-2026.po';
+    await page.goto('/translate');
+    await page.locator('input[type="file"]').setInputFiles({
+      name: longName,
+      mimeType: 'text/x-gettext-translation',
+      buffer: Buffer.from(ONE_PO),
+    });
+    await page.getByRole('button', { name: 'Upload & Parse' }).click();
+
+    const label = page.getByTitle(longName);
+    await expect(label).toBeVisible();
+    await expect(label).toContainText(longName);
+    await expect(label.locator('.truncate')).toHaveClass(/truncate/);
   });
 });
