@@ -228,6 +228,7 @@ Rules:
 - Translate ONLY natural language text
 - Maintain the OS/software context — this is NOT general text
 - For menu items and button labels: use concise imperative form
+- Short UI labels and standalone English words (e.g. "Suspend", "Quit", "Apply") are natural-language text and must still be translated into ${targetLang}. Leave a single word unchanged ONLY when it is a brand/product name, command, identifier, acronym, or protected technical term.
 - For help text and descriptions: use natural explanatory language
 - For error messages: clear, actionable, respectful tone
 - CRITICAL: every natural-language string must come back written in ${targetLang}. NEVER return the source text in English (or any other source language) — copying the input is a failure, not an answer. If you are about to echo the input, translate it instead.
@@ -236,6 +237,7 @@ Rules:
   "text" must never be empty.
 - If a string must NOT be translated at all (brand names, code, identifiers, symbols), return its "text" unchanged — but never for an English sentence: sentences are always written in ${targetLang}.
 - NEVER use Zawgyi encoding, and never write in another language's script — always use ${langInfo.script}.
+- Do not mix characters from other scripts into the translation. Latin-script technical terms, product names, placeholders and punctuation may appear inside the translation, but the natural-language text must be written in ${langInfo.script}.
 
 Input is a JSON array of msgid strings to translate.`
 
@@ -288,66 +290,217 @@ const ENGLISH_UI_WORDS = new Set(
     'saved cancel confirm retry again already unable cannot enough space disk memory warning ' +
     'information message messages kernel panic string keyboard mouse network server client ' +
     'version package packages repository daemon service services process processes command ' +
-    'commands terminal shell prompt select selected loading waiting please help about').split(/\s+/),
+    'commands terminal shell prompt select selected loading waiting please help about ' +
+    'quit enable disable apply done back next previous rename reset move view volume theme ' +
+    'language browse connect disconnect properties restore favorite format history image info ' +
+    'minimize maximize media plugin photo recent security sound text trash video startup ' +
+    'software hardware graphics display document notification copy cut paste undo redo icon ' +
+    'font menu exit import export').split(/\s+/),
 )
 
-/** Tokens that stay as they are, so they never count as English prose. */
+/**
+ * Tokens that stay as they are, so they never count as English prose. This is
+ * an allowlist of Ubuntu/Linux technical terms and product/brand names, not a
+ * list of labels that need translating. Keeping it separate from
+ * `ENGLISH_UI_WORDS` is what lets any other standalone English word be treated
+ * as translatable instead of depending on a manually maintained label list.
+ */
 const TECHNICAL_SOURCE_WORDS = new Set(
-  ('sudo apt repo grub x11 wayland ext4 btrfs lvm dhcp dns ssh vpn tcp udp systemd dbus ' +
-    'pulseaudio pipewire apparmor firefox thunderbird libreoffice snap snapd flatpak docker ' +
-    'canonical debian gnome kde xfce linux').split(/\s+/),
+  ('sudo apt repo grub x11 xorg wayland ext4 btrfs zfs lvm luks dhcp dns ssh vpn tcp udp ip ' +
+    'http https ftp smtp systemd init dbus pulseaudio pipewire alsa apparmor selinux ' +
+    'firefox thunderbird libreoffice snap snapd flatpak docker podman canonical debian gnome kde ' +
+    'xfce mate cinnamon lxqt linux unix posix gnu python gtk qt opengl vulkan cuda ppa ' +
+    'ubuntu launchpad nautilus rhythmbox gimp vlc inkscape blender gedit evolution transmission ' +
+    'shotwell cheese brasero remmina dejavu noto wifi git node npm pip curl').split(/\s+/),
 )
 
 /** Language names: "S'gaw Karen" is not an English sentence. */
 const LANGUAGE_NAME_WORDS = new Set(
-  ('karen shan mon burmese myanmar english thai lao korean japanese chinese vietnamese tamil ' +
+  ('karen gaw shan mon burmese myanmar english thai lao korean japanese chinese vietnamese tamil ' +
     'hindi arabic french german spanish portuguese russian italian dutch polish turkish urdu ' +
     'bangla bengali khmer').split(/\s+/),
 )
 
-/**
- * Targets this tool ships with that are not written in the Latin script, so a
- * pure-ASCII answer for them is the model writing English. Unknown codes are
- * left out: a future Latin-script target must not be rejected by this rule.
- */
-const NON_LATIN_TARGETS = new Set(['my', 'shn', 'mnw', 'ksw'])
+/** First word of a shell command or CLI invocation, never prose. */
+const SHELL_COMMAND_WORDS = new Set(
+  ('sudo apt apt-get aptitude dpkg snap snapd flatpak systemctl service ls cd pwd echo cat grep ' +
+    'egrep awk sed rm cp mv chmod chown mkdir rmdir ps kill pkill su man tar zip unzip curl wget ' +
+    'ssh scp ping ip mount umount git make cmake gcc g++ python python3 node npm yarn pip ' +
+    'docker podman').split(/\s+/),
+)
 
-/**
- * English-looking words of a source string, with protected tokens (printf
- * specs, locales, markup, bare language codes) removed first so an identifier
- * such as `en_US` cannot be mistaken for prose.
- */
-export function sourceWordList(msgid: string): string[] {
-  if (!msgid) return []
-  let masked = msgid
-  for (const token of extractProtectedTokens(msgid)) {
+/** Known product/technical phrases whose correct translation is unchanged. */
+const PROTECTED_SOURCE_PHRASES = new Set([
+  "s'gaw karen",
+  'gnome shell',
+  'gnome terminal',
+  'gnome classic',
+  'gnome flashback',
+  'kde plasma',
+  'ubuntu software',
+  'ubuntu one',
+  'ubuntu mate',
+  'ubuntu studio',
+  'ubuntu budgie',
+  'ubuntu kylin',
+  'x11 forwarding',
+  'gnu/linux',
+  'software updater',
+])
+
+/** Normalise a source phrase for phrase/glossary matching. */
+function normalizeSourcePhrase(s: string): string {
+  return s.trim().replace(/\s+/g, ' ').replace(/[.!?…,:;]+$/g, '').toLowerCase()
+}
+
+/** Remove protected tokens before looking for English words. */
+function maskProtectedTokens(str: string): string {
+  let masked = str
+  for (const token of extractProtectedTokens(str)) {
     masked = masked.split(token).join(' ')
   }
   return masked
+}
+
+/** A token that is technical/brand/acronym/identifier rather than UI prose. */
+function isProtectedSourceWord(word: string): boolean {
+  const lower = word.toLowerCase()
+  if (
+    TECHNICAL_SOURCE_WORDS.has(lower) ||
+    LANGUAGE_NAME_WORDS.has(lower)
+  ) {
+    return true
+  }
+  // Short all-caps labels are acronyms/product codes (OK, USB, DNS, SSH...).
+  if (/^[A-Z]{2,6}$/.test(word)) return true
+  // camelCase tokens (LibreOffice, PulseAudio, iPhone...) are product names.
+  if (/[a-z][A-Z]/.test(word.slice(1))) return true
+  return false
+}
+
+/** True for an ordinary English alphabetic word (not an acronym/code). */
+function looksLikeEnglishWord(word: string): boolean {
+  if (!/^[A-Za-z]+$/.test(word)) return false
+  if (word.length < 2 || word.length > 24) return false
+  return /[aeiouy]/i.test(word)
+}
+
+/** Shell command lines, paths, options and snippets are not UI prose. */
+function looksLikeShellCommandOrPath(msgid: string): boolean {
+  const trimmed = msgid.trim()
+  if (!trimmed) return false
+  if (/^(?:\.{0,2}\/|\/|--?[A-Za-z]|[A-Za-z]:\\)/.test(trimmed)) return true
+  if (/[|;&`]|\$\(/.test(trimmed)) return true
+  const parts = trimmed.split(/\s+/)
+  const first = parts[0].toLowerCase()
+  if (!SHELL_COMMAND_WORDS.has(first)) return false
+  if (parts.length > 1) return true
+  // A single capitalised word like "Mount", "Kill" or "Service" is a UI label
+  // even though the lowercase spelling is also a shell command. Only lowercase
+  // or non-letter forms are treated as bare commands.
+  return parts[0] === first || !/^[A-Za-z]+$/.test(parts[0])
+}
+
+/** True when the source carries a versioned/underscored identifier like X11 or en_US. */
+function sourceHasTechnicalIdentifier(msgid: string): boolean {
+  const masked = maskProtectedTokens(msgid)
+  return (
+    /\b[A-Za-z][A-Za-z0-9_]*\d[A-Za-z0-9_]*\b/.test(masked) ||
+    /\b[A-Za-z]+_[A-Za-z0-9_]+\b/.test(masked) ||
+    /(?:^|\s)-{1,2}[A-Za-z]/.test(masked)
+  )
+}
+
+/** English-looking words of a source string, with protected tokens removed first. */
+export function sourceWordList(msgid: string): string[] {
+  if (!msgid) return []
+  return maskProtectedTokens(msgid)
     .replace(/[^A-Za-z]+/g, ' ')
     .split(/\s+/)
     .filter(w => w.length >= 2)
 }
 
+function findGlossaryTerm(
+  msgid: string,
+  glossaryTerms?: GlossaryTerm[],
+): GlossaryTerm | null {
+  if (!glossaryTerms || glossaryTerms.length === 0) return null
+  const key = normalizeSourcePhrase(msgid)
+  for (const term of glossaryTerms) {
+    if (!term || typeof term.en !== 'string') continue
+    if (normalizeSourcePhrase(term.en) === key) return term
+  }
+  return null
+}
+
+export interface EnglishProseContext {
+  langCode?: string
+  glossaryTerms?: GlossaryTerm[]
+}
+
 /**
  * True when `msgid` is English natural language that has to be translated —
- * a sentence, a label, an error message. False for brand names, shell
- * commands, locale identifiers and other strings whose correct translation
- * really is the original text.
+ * a sentence, a label, an error message, or a standalone English UI word.
+ * False for brand names, product names, shell commands, locale identifiers
+ * and other strings whose correct translation really is the original text.
+ *
+ * Short labels no longer depend on being present in a fixed word list: any
+ * standalone alphabetic English word that is not a protected technical term,
+ * acronym, product name or command is treated as translatable. Glossary
+ * context overrides the heuristic when an approved target form exists.
  */
-export function isEnglishProse(msgid: string): boolean {
+export function isEnglishProse(
+  msgid: string,
+  context: EnglishProseContext | GlossaryTerm[] = {},
+): boolean {
+  if (!msgid) return false
+
+  const glossaryTerms = Array.isArray(context) ? context : context.glossaryTerms
+  const glossaryTerm = findGlossaryTerm(msgid, glossaryTerms)
+  if (glossaryTerm) {
+    const target = glossaryTerm.translated.trim()
+    if (target.length > 0) {
+      // An approved glossary translation that differs from the source proves
+      // the string is meant to be translated; if it is identical (e.g. Root →
+      // root) leaving it unchanged is the approved result.
+      return normalizeSourcePhrase(target) !== normalizeSourcePhrase(msgid)
+    }
+  }
+
+  if (looksLikeShellCommandOrPath(msgid)) return false
+  if (PROTECTED_SOURCE_PHRASES.has(normalizeSourcePhrase(msgid))) return false
+
   const words = sourceWordList(msgid)
   if (words.length === 0) return false
 
   const lower = words.map(w => w.toLowerCase())
   if (lower.some(w => ENGLISH_FUNCTION_WORDS.has(w))) return true
 
+  const protectedFlags = words.map(w => isProtectedSourceWord(w))
+  if (protectedFlags.every(Boolean)) return false
+
+  const nonProtected = words.filter((_, i) => !protectedFlags[i])
   const uiHits = lower.filter(
-    w => ENGLISH_UI_WORDS.has(w) && !TECHNICAL_SOURCE_WORDS.has(w) && !LANGUAGE_NAME_WORDS.has(w),
+    (w, i) => !protectedFlags[i] && ENGLISH_UI_WORDS.has(w),
   ).length
   if (uiHits >= 2) return true
 
-  return words.length === 1 && uiHits === 1
+  if (sourceHasTechnicalIdentifier(msgid) && words.length <= 2) return false
+
+  if (words.length === 1) {
+    if (uiHits === 1) return true
+    return looksLikeEnglishWord(words[0])
+  }
+
+  // Short labels/status phrases with at least one recognized UI action.
+  if (uiHits >= 1) return true
+
+  // Other short 2–3 word labels made only of ordinary English words.
+  if (words.length <= 3 && nonProtected.length > 0 && nonProtected.every(looksLikeEnglishWord)) {
+    return true
+  }
+
+  return false
 }
 
 /** Case- and trailing-punctuation-insensitive comparison used to spot a copy. */
@@ -355,50 +508,219 @@ function normalizeForEcho(s: string): string {
   return s.trim().replace(/\s+/g, ' ').replace(/[.!?…,:;]+$/g, '').toLowerCase()
 }
 
-/**
- * Checks if a string contains Myanmar (Burmese) Unicode script characters (U+1000-U+109F).
- */
-function hasMyanmarScript(str: string): boolean {
-  return /[\u1000-\u109F]/.test(str)
-}
+// ── Output script validation ─────────────────────────────────────────
+//
+// Burmese, Shan, Mon and S'gaw Karen all use the Myanmar script family, while
+// the model occasionally slips into an unrelated writing system — producing a
+// mixed string such as "ခွင့်ပြုချက် ပယ်ချされました" (Burmese + Japanese).
+// We validate scripts rather than requiring every character to belong to the
+// target block: Latin technical terms, product names, placeholders, digits,
+// punctuation, symbols and emoji are all allowed.
+
+const MYANMAR_SCRIPT_RANGES: ReadonlyArray<readonly [number, number]> = [
+  [0x1000, 0x109f], // Myanmar
+  [0xa9e0, 0xa9fe], // Myanmar Extended-B
+  [0xaa60, 0xaa7f], // Myanmar Extended-A
+  [0x116d0, 0x116e3], // Myanmar Extended-C
+]
 
 /**
- * Checks if a string contains Shan Unicode script characters (U+A900-U+A9FF).
+ * Each supported target has its own script configuration. All four languages
+ * use Myanmar-family Unicode blocks, but keeping the table keyed by language
+ * avoids applying Burmese-only rules to Shan, Mon or S'gaw Karen.
  */
-function hasShanScript(str: string): boolean {
-  return /[\uA900-\uA9FF]/.test(str)
+const TARGET_SCRIPT_RANGES: Record<string, ReadonlyArray<readonly [number, number]>> = {
+  my: MYANMAR_SCRIPT_RANGES,
+  shn: MYANMAR_SCRIPT_RANGES,
+  mnw: MYANMAR_SCRIPT_RANGES,
+  ksw: MYANMAR_SCRIPT_RANGES,
 }
 
-/**
- * Checks if a string contains Mon Unicode script characters (U+AA00-U+AAFF).
- */
-function hasMonScript(str: string): boolean {
-  return /[\uAA00-\uAAFF]/.test(str)
+interface ScriptRangeEntry {
+  name: string
+  ranges: ReadonlyArray<readonly [number, number]>
 }
 
-/**
- * Checks if a string contains S'gaw Karen Unicode script characters.
- * S'gaw Karen uses characters in the Shan + Mon Unicode ranges.
- */
-function hasKarenScript(str: string): boolean {
-  return /[\uA900-\uA9FF]/.test(str) || /[\uAA00-\uAAFF]/.test(str)
-}
+/** Scripts unrelated to the supported targets that must not leak into output. */
+const FOREIGN_SCRIPT_RANGES: ScriptRangeEntry[] = [
+  { name: 'Japanese (Hiragana)', ranges: [[0x3041, 0x3096], [0x309d, 0x309f], [0x1b001, 0x1b11f], [0x1b132, 0x1b132], [0x1b150, 0x1b152]] },
+  { name: 'Japanese (Katakana)', ranges: [[0x30a1, 0x30fa], [0x30fd, 0x30ff], [0x31f0, 0x31ff], [0xff66, 0xff9f], [0x1b000, 0x1b000], [0x1b120, 0x1b122], [0x1b155, 0x1b155], [0x1b164, 0x1b167]] },
+  { name: 'Han', ranges: [[0x2e80, 0x2e99], [0x2e9b, 0x2ef3], [0x2f00, 0x2fd5], [0x3005, 0x3005], [0x3007, 0x3007], [0x3021, 0x3029], [0x3038, 0x303b], [0x3400, 0x4dbf], [0x4e00, 0x9fff], [0xf900, 0xfa6d], [0xfa70, 0xfad9], [0x20000, 0x2a6df], [0x2a700, 0x2b81d], [0x2b820, 0x2cead], [0x2ceb0, 0x2ebe0], [0x2ebf0, 0x2ee5d], [0x2f800, 0x2fa1d], [0x30000, 0x3134a], [0x31350, 0x33479]] },
+  { name: 'Korean (Hangul)', ranges: [[0x1100, 0x11ff], [0x302e, 0x302f], [0x3131, 0x318e], [0x3200, 0x321e], [0x3260, 0x327e], [0xa960, 0xa97c], [0xac00, 0xd7a3], [0xd7b0, 0xd7c6], [0xd7cb, 0xd7fb], [0xffa0, 0xffbe], [0xffc2, 0xffc7], [0xffca, 0xffcf], [0xffd2, 0xffd7], [0xffda, 0xffdc]] },
+  { name: 'Bopomofo', ranges: [[0x2ea, 0x2eb], [0x3105, 0x312f], [0x31a0, 0x31bf]] },
+  { name: 'Thai', ranges: [[0x0e00, 0x0e7f]] },
+  { name: 'Lao', ranges: [[0x0e80, 0x0eff]] },
+  { name: 'Tibetan', ranges: [[0x0f00, 0x0fff]] },
+  { name: 'Khmer', ranges: [[0x1780, 0x17ff], [0x19e0, 0x19ff]] },
+  { name: 'Cyrillic', ranges: [[0x0400, 0x052f], [0x1c80, 0x1c8f], [0x2de0, 0x2dff], [0xa640, 0xa69f]] },
+  { name: 'Greek', ranges: [[0x0370, 0x03ff], [0x1f00, 0x1fff]] },
+  { name: 'Arabic', ranges: [[0x0600, 0x06ff], [0x0750, 0x077f], [0x08a0, 0x08ff], [0xfb50, 0xfdff], [0xfe70, 0xfeff]] },
+  { name: 'Hebrew', ranges: [[0x0590, 0x05ff], [0xfb1d, 0xfb4f]] },
+  { name: 'Devanagari', ranges: [[0x0900, 0x097f], [0xa8e0, 0xa8ff]] },
+  { name: 'Bengali', ranges: [[0x0980, 0x09ff]] },
+  { name: 'Gurmukhi', ranges: [[0x0a00, 0x0a7f]] },
+  { name: 'Gujarati', ranges: [[0x0a80, 0x0aff]] },
+  { name: 'Oriya', ranges: [[0x0b00, 0x0b7f]] },
+  { name: 'Tamil', ranges: [[0x0b80, 0x0bff]] },
+  { name: 'Telugu', ranges: [[0x0c00, 0x0c7f]] },
+  { name: 'Kannada', ranges: [[0x0c80, 0x0cff]] },
+  { name: 'Malayalam', ranges: [[0x0d00, 0x0d7f]] },
+  { name: 'Sinhala', ranges: [[0x0d80, 0x0dff]] },
+  { name: 'Georgian', ranges: [[0x10a0, 0x10ff], [0x1c90, 0x1cbf], [0x2d00, 0x2d2f]] },
+  { name: 'Armenian', ranges: [[0x0530, 0x058f], [0xfb13, 0xfb17]] },
+  { name: 'Ethiopic', ranges: [[0x1200, 0x139f], [0x2d80, 0x2ddf], [0xab00, 0xab2f]] },
+  { name: 'Cherokee', ranges: [[0x13a0, 0x13ff], [0xab70, 0xabbf]] },
+  { name: 'Javanese', ranges: [[0xa980, 0xa9df]] },
+  { name: 'Sundanese', ranges: [[0x1b80, 0x1bbf], [0x1cc0, 0x1cc7]] },
+  { name: 'Balinese', ranges: [[0x1b00, 0x1b7f]] },
+  { name: 'Buginese', ranges: [[0x1a00, 0x1a1f]] },
+  { name: 'Cham', ranges: [[0xaa00, 0xaa5f]] },
+  { name: 'Tai Tham', ranges: [[0x1a20, 0x1aad]] },
+  { name: 'Tai Viet', ranges: [[0xaa80, 0xaadf]] },
+  { name: 'New Tai Lue', ranges: [[0x1980, 0x19df]] },
+  { name: 'Lisu', ranges: [[0xa4d0, 0xa4ff], [0x11fb0, 0x11fb0]] },
+  { name: 'Miao', ranges: [[0x16f00, 0x16f9f]] },
+  { name: 'Yi', ranges: [[0xa000, 0xa4cf]] },
+  { name: 'Tifinagh', ranges: [[0x2d30, 0x2d7f]] },
+]
 
-/**
- * Detects whether the translated text uses the script expected for the target language.
- * Returns true when the translation contains characters from the target script.
- * @param translated - The translated string
- * @param langCode - The target language code (my, shn, mnw, ksw)
- */
-function detectTargetScript(translated: string, langCode: string): boolean {
-  if (!translated) return false
-  switch (langCode) {
-    case 'my': return hasMyanmarScript(translated)
-    case 'shn': return hasShanScript(translated)
-    case 'mnw': return hasMonScript(translated)
-    case 'ksw': return hasKarenScript(translated)
-    default: return false
+function isInRanges(cp: number, ranges: ReadonlyArray<readonly [number, number]>): boolean {
+  for (const [start, end] of ranges) {
+    if (cp >= start && cp <= end) return true
   }
+  return false
+}
+
+/** Latin-script letters/diacritics are allowed inside a target translation. */
+function isLatinCodePoint(cp: number): boolean {
+  return (
+    (cp >= 0x0041 && cp <= 0x005a) ||
+    (cp >= 0x0061 && cp <= 0x007a) ||
+    (cp >= 0x00c0 && cp <= 0x02af) ||
+    (cp >= 0x1d00 && cp <= 0x1d7f) ||
+    (cp >= 0x1e00 && cp <= 0x1eff) ||
+    (cp >= 0x2c60 && cp <= 0x2c7f) ||
+    (cp >= 0xa720 && cp <= 0xa7ff) ||
+    (cp >= 0xab30 && cp <= 0xab6f) ||
+    (cp >= 0xfb00 && cp <= 0xfb06) ||
+    (cp >= 0xff21 && cp <= 0xff3a) ||
+    (cp >= 0xff41 && cp <= 0xff5a)
+  )
+}
+
+/**
+ * Punctuation, digits, symbols, combine marks and emoji are script-neutral:
+ * placeholders and formatting must never be mistaken for contamination.
+ */
+function isNeutralCodePoint(cp: number): boolean {
+  return (
+    cp <= 0x007f ||
+    (cp >= 0x00a0 && cp <= 0x00bf) ||
+    (cp >= 0x0300 && cp <= 0x036f) ||
+    (cp >= 0x2000 && cp <= 0x206f) ||
+    (cp >= 0x20a0 && cp <= 0x20cf) ||
+    (cp >= 0x2100 && cp <= 0x214f) ||
+    (cp >= 0x2190 && cp <= 0x2bff) ||
+    (cp >= 0x3000 && cp <= 0x303f) ||
+    (cp >= 0xfe00 && cp <= 0xfe0f) ||
+    (cp >= 0xff00 && cp <= 0xff65) ||
+    (cp >= 0xffe0 && cp <= 0xffef) ||
+    (cp >= 0x1f000 && cp <= 0x1faff) ||
+    (cp >= 0xe0000 && cp <= 0xe007f)
+  )
+}
+
+function foreignScriptName(cp: number): string {
+  for (const entry of FOREIGN_SCRIPT_RANGES) {
+    if (isInRanges(cp, entry.ranges)) return entry.name
+  }
+  return 'foreign'
+}
+
+/** True when `cp` belongs to a known unrelated writing system. */
+function isForeignCodePoint(cp: number): boolean {
+  for (const entry of FOREIGN_SCRIPT_RANGES) {
+    if (isInRanges(cp, entry.ranges)) return true
+  }
+  return false
+}
+
+export interface ScriptAnalysis {
+  /** Number of code points written in the target language's script. */
+  targetChars: number
+  /** Code points from unrelated scripts (not target script or Latin). */
+  foreignChars: string[]
+  /** Names of the foreign scripts found in the text. */
+  foreignScripts: string[]
+}
+
+/**
+ * Classify the scripts used by `text` for `langCode`. Unlike a naive
+ * "every character must be target script" check, this permits Latin technical
+ * terms, placeholders, digits, punctuation and symbols while flagging any
+ * character from an unrelated writing system.
+ */
+export function analyzeScriptUsage(text: string, langCode: string): ScriptAnalysis {
+  const targetRanges = TARGET_SCRIPT_RANGES[langCode]
+  if (!targetRanges || !text) {
+    return { targetChars: 0, foreignChars: [], foreignScripts: [] }
+  }
+
+  let targetChars = 0
+  const foreignChars: string[] = []
+  const foreignSet = new Set<string>()
+
+  for (const ch of Array.from(text)) {
+    const cp = ch.codePointAt(0) as number
+    if (isInRanges(cp, targetRanges)) {
+      targetChars += 1
+      continue
+    }
+    // Foreign scripts are tested before the neutral allowlist: the neutral
+    // punctuation window (U+3000–U+303F) overlaps Han and Hangul characters
+    // such as U+3005 (々) and U+302E, and a script check must win there.
+    if (isForeignCodePoint(cp)) {
+      foreignChars.push(ch)
+      foreignSet.add(foreignScriptName(cp))
+      continue
+    }
+    if (isLatinCodePoint(cp)) continue
+    if (isNeutralCodePoint(cp)) continue
+    foreignChars.push(ch)
+    foreignSet.add(foreignScriptName(cp))
+  }
+
+  return {
+    targetChars,
+    foreignChars,
+    foreignScripts: Array.from(foreignSet),
+  }
+}
+
+/**
+ * Human-readable script problem for a translation, or null when it is safe.
+ * Used by the UI/QA validation gates in addition to the model-output gate.
+ */
+export function describeScriptIssue(
+  msgid: string,
+  translated: string,
+  langCode: string,
+): string | null {
+  if (!TARGET_SCRIPT_RANGES[langCode]) return null
+  if (!translated || translated.trim().length === 0) return null
+
+  const analysis = analyzeScriptUsage(translated, langCode)
+  const langName = LANGUAGES[langCode]?.name || langCode
+
+  if (analysis.foreignScripts.length > 0) {
+    return `Mixed script: ${analysis.foreignScripts.join(', ')} characters in a ${langName} translation`
+  }
+
+  if (isEnglishProse(msgid, { langCode }) && analysis.targetChars === 0) {
+    return `Not written in ${LANGUAGES[langCode]?.script || `${langName} Unicode`}`
+  }
+
+  return null
 }
 
 /** True when the model answered with the source text itself. */
@@ -412,50 +734,6 @@ function isAsciiOnly(s: string): boolean {
   return !/[^\x00-\x7F]/.test(s)
 }
 
-/**
- * Checks if a string contains characters from foreign scripts that are
- * incompatible with the target languages (Myanmar, Shan, Mon, S'gaw Karen).
- * Specifically detects Japanese (hiragana/katakana), Korean (Hangul), and
- * CJK Unified Ideographs which should never appear in translations for these
- * indigenous Ubuntu languages.
- *
- * This is separate from the target-script check because we want to allow
- * legitimate non-Latin translations (e.g., Myanmar script for Shan target)
- * while rejecting contamination from completely different writing systems.
- */
-function hasForeignScriptContamination(translated: string): boolean {
-  // Japanese Hiragana: U+3040-U+309F
-  const hasJapaneseHiragana = /[\u3040-\u309F]/.test(translated)
-  // Japanese Katakana: U+30A0-U+30FF
-  const hasJapaneseKatakana = /[\u30A0-\u30FF]/.test(translated)
-  // Korean Hangul (syllables): U+AC00-U+D7AF
-  const hasKoreanHangul = /[\uAC00-\uD7AF]/.test(translated)
-  // CJK Unified Ideographs: U+4E00-U+9FFF
-  const hasCJKIdeographs = /[\u4E00-\u9FFF]/.test(translated)
-
-  return hasJapaneseHiragana || hasJapaneseKatakana || hasKoreanHangul || hasCJKIdeographs
-}
-
-/**
- * True when the translation for a non-Latin target language contains
- * characters from a foreign script that is incompatible with the target
- * languages. This detects mixed-script contamination (e.g. Burmese + Japanese)
- * without requiring every character to belong to the target script.
- *
- * For Latin-script targets, this check is not applied (returns false so as not
- * to interfere with Latin-target validation).
- */
-function hasIncompatibleScript(translated: string, langCode: string): boolean {
-  // For non-Latin targets, check for foreign script contamination
-  if (NON_LATIN_TARGETS.has(langCode)) {
-    return hasForeignScriptContamination(translated)
-  }
-  // For Latin-script targets, no incompatible script check
-  return false
-}
-
-
-
 export interface SlotVerdict {
   usable: boolean
   /** Human-readable reason the string must stay pending. */
@@ -464,34 +742,80 @@ export interface SlotVerdict {
   language?: boolean
 }
 
+export type SlotValidationContext = { glossaryTerms?: GlossaryTerm[] } | GlossaryTerm[]
+
+function glossaryTermsFromContext(context?: SlotValidationContext): GlossaryTerm[] | undefined {
+  if (!context) return undefined
+  return Array.isArray(context) ? context : context.glossaryTerms
+}
+
 /**
  * Decide whether one model output may be stored as the translation of `msgid`.
  *
- * Empty output is never usable. When the source is English prose the output
- * must actually be in the target language: an exact copy of the source, or
- * plain ASCII for a target that is not written in the Latin script, means the
- * model answered in English — the string stays pending for a retry instead of
- * being marked translated.
+ * Empty output is never usable. Contamination by an unrelated writing system
+ * (for example Japanese mixed into a Burmese string) is always rejected, even
+ * when the source is a label or technical phrase. When the source is English
+ * prose the output must also genuinely be written in the target script: an
+ * exact copy of the source, plain ASCII, or Latin-only text with no target
+ * script means the model answered in the wrong language — the string stays
+ * pending for a retry instead of being marked translated.
+ *
+ * Latin technical terms, product names, placeholders, punctuation and symbols
+ * are allowed inside a valid target-script translation.
  */
-export function judgeSlot(msgid: string, translated: string, langCode: string): SlotVerdict {
+export function judgeSlot(
+  msgid: string,
+  translated: string,
+  langCode: string,
+  context: SlotValidationContext = {},
+): SlotVerdict {
   if (translated.trim().length === 0) {
     return { usable: false, reason: 'the model returned an empty translation' }
   }
-  if (!isEnglishProse(msgid)) return { usable: true }
 
+  const glossaryTerms = glossaryTermsFromContext(context)
   const langName = LANGUAGES[langCode]?.name || langCode
+  const targetRanges = TARGET_SCRIPT_RANGES[langCode]
+  const prose = isEnglishProse(msgid, { langCode, glossaryTerms })
+
+  if (targetRanges) {
+    const analysis = analyzeScriptUsage(translated, langCode)
+
+    if (analysis.foreignScripts.length > 0) {
+      return {
+        usable: false,
+        language: true,
+        reason: `the model mixed ${analysis.foreignScripts.join(', ')} script into a ${langName} translation; expected ${LANGUAGES[langCode]?.script || 'the target script'} only`,
+      }
+    }
+
+    if (prose && isSourceEcho(msgid, translated)) {
+      return {
+        usable: false,
+        language: true,
+        reason: `the model returned the English source text instead of a ${langName} translation`,
+      }
+    }
+
+    if (prose && analysis.targetChars === 0) {
+      return {
+        usable: false,
+        language: true,
+        reason: isAsciiOnly(translated)
+          ? `the model returned English text instead of a ${langName} translation`
+          : `the model returned text not written in ${LANGUAGES[langCode]?.script || 'the target script'} instead of a ${langName} translation`,
+      }
+    }
+
+    return { usable: true }
+  }
+
+  if (!prose) return { usable: true }
   if (isSourceEcho(msgid, translated)) {
     return {
       usable: false,
       language: true,
       reason: `the model returned the English source text instead of a ${langName} translation`,
-    }
-  }
-  if (NON_LATIN_TARGETS.has(langCode) && (isAsciiOnly(translated) || hasIncompatibleScript(translated, langCode))) {
-    return {
-      usable: false,
-      language: true,
-      reason: `the model returned English text instead of a ${langName} translation`,
     }
   }
   return { usable: true }
@@ -571,6 +895,7 @@ async function requestChunk(
   systemPrompt: string,
   inputTexts: string[],
   targetLang: string,
+  scriptName: string,
   corrective: boolean,
   attemptTimeoutMs: number,
   fetchImpl: typeof fetch,
@@ -579,7 +904,7 @@ async function requestChunk(
     `Translate each string of the following JSON array into ${targetLang}.`,
     `Return a JSON array of objects: {"index": <position of the string in this input>, "text": "<translation written in ${targetLang}>"}.`,
     corrective
-      ? `A previous attempt answered some strings with the English source text. That is wrong: every "text" must be written in ${targetLang}.`
+      ? `A previous attempt answered some strings with the English source text or in the wrong script. That is wrong: every "text" must be written in ${targetLang} using only ${scriptName} (Latin technical terms and placeholders are allowed).`
       : null,
     `Input:\n${JSON.stringify(inputTexts)}`,
   ]
@@ -682,6 +1007,7 @@ function judgeChunk(
   requestPositions: number[],
   texts: string[],
   langCode: string,
+  glossaryTerms?: GlossaryTerm[],
 ): { applied: Array<[number, string]>; failed: Array<{ index: number; reason: string; language: boolean }> } {
   const outcome = new Map<number, SlotOutcome>()
 
@@ -701,7 +1027,7 @@ function judgeChunk(
         outcome.set(globalIndex, { ok: false, reason: 'the model returned a non-text value' })
         continue
       }
-      const verdict = judgeSlot(texts[globalIndex], text, langCode)
+      const verdict = judgeSlot(texts[globalIndex], text, langCode, { glossaryTerms })
       outcome.set(
         globalIndex,
         verdict.usable
@@ -738,8 +1064,8 @@ function judgeChunk(
  *
  * A chunk that cannot be answered never stops the chunks after it, a transient
  * upstream error (429, 503, timeout, network) is retried with backoff, and a
- * chunk whose model output came back in English is retried once with an
- * explicit instruction to write in the target language.
+ * chunk whose model output came back in English or used a foreign script is
+ * retried with an explicit instruction to write in the target language/script.
  *
  * Indexes are positions within `texts`. Throws only when nothing can run at
  * all (missing API key).
@@ -765,6 +1091,7 @@ export async function translateBatch(
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)))
 
   const systemPrompt = buildSystemPrompt(targetLang, langCode, glossaryTerms)
+  const scriptName = LANGUAGES[langCode]?.script || LANGUAGES.my.script
   const slots: (string | null)[] = texts.map(() => null)
   const failures: BatchFailure[] = []
   const deadline = Date.now() + totalTimeoutMs
@@ -794,6 +1121,7 @@ export async function translateBatch(
           systemPrompt,
           pending.map(p => texts[p]),
           targetLang,
+          scriptName,
           corrective,
           attemptTimeoutMs,
           fetchImpl,
@@ -821,7 +1149,7 @@ export async function translateBatch(
 
       lastTransport = null
       pendingReasons.clear()
-      const verdict = judgeChunk(items, pending, texts, langCode)
+      const verdict = judgeChunk(items, pending, texts, langCode, glossaryTerms)
       for (const [position, text] of verdict.applied) slots[position] = text
       corrective = verdict.failed.some(f => f.language)
       for (const failed of verdict.failed) {
@@ -1091,7 +1419,11 @@ export function compareProtectedTokens(
  * Format-specifier problems come first so existing messages stay stable;
  * protected-token problems are appended.
  */
-export function describeTranslationIssues(msgid: string, msgstr: string): string | null {
+export function describeTranslationIssues(
+  msgid: string,
+  msgstr: string,
+  langCode?: string,
+): string | null {
   if (!msgstr || msgstr.trim().length === 0) return null
 
   const parts: string[] = []
@@ -1107,6 +1439,11 @@ export function describeTranslationIssues(msgid: string, msgstr: string): string
   if (missingOther.length > 0) parts.push(`Preserve: ${missingOther.join(', ')}`)
   if (extraOther.length > 0) parts.push(`Unexpected: ${extraOther.join(', ')}`)
 
+  if (langCode) {
+    const scriptIssue = describeScriptIssue(msgid, msgstr, langCode)
+    if (scriptIssue) parts.push(scriptIssue)
+  }
+
   return parts.length > 0 ? parts.join('; ') : null
 }
 
@@ -1114,12 +1451,13 @@ export function describeTranslationIssues(msgid: string, msgstr: string): string
 export function collectTranslationIssues(
   batch: Array<{ index: number; msgid: string }>,
   translationMap: Map<number, string>,
+  langCode?: string,
 ): Record<number, string> {
   const errors: Record<number, string> = {}
   for (const entry of batch) {
     const translated = translationMap.get(entry.index)
     if (translated === undefined) continue
-    const issue = describeTranslationIssues(entry.msgid, translated)
+    const issue = describeTranslationIssues(entry.msgid, translated, langCode)
     if (issue) errors[entry.index] = issue
   }
   return errors
@@ -1128,7 +1466,8 @@ export function collectTranslationIssues(
 export function verifyTranslation(
   msgid: string,
   translated: string,
-  index: number
+  index: number,
+  langCode?: string,
 ): QAResult {
   const checks: QACheck[] = []
 
@@ -1175,6 +1514,16 @@ export function verifyTranslation(
     passed: tokenIssues.length === 0,
     detail: tokenIssues.length > 0 ? tokenIssues.join('; ') : 'OK',
   })
+
+  // Check 1c: target-language script validation (when the target is known)
+  if (langCode && TARGET_SCRIPT_RANGES[langCode]) {
+    const scriptIssue = describeScriptIssue(msgid, translated, langCode)
+    checks.push({
+      name: 'Target Script',
+      passed: scriptIssue === null,
+      detail: scriptIssue || 'OK',
+    })
+  }
 
   // Check 2: Mnemonic underscore integrity
   const srcMnemonics: string[] = msgid.match(/_[A-Za-z]/g) || []

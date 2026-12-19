@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
         })
         return
       }
-      const qa = verifyTranslation(entry.msgid, translated, entry.index)
+      const qa = verifyTranslation(entry.msgid, translated, entry.index, langCode)
       results.push({
         index: entry.index,
         msgid: entry.msgid,

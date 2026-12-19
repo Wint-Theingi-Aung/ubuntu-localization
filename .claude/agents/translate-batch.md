@@ -78,6 +78,9 @@ These Ubuntu/Linux technical terms must stay in English:
 
 **Myanmar (my)**:
 - Use Unicode Myanmar script (U+1000–U+109F) ONLY — never Zawgyi
+- Never mix in characters from another script — not even one. Lao (e.g. `ບ`),
+  Thai, Khmer and similar-looking characters are a failure, even when they are
+  buried inside an otherwise correct Burmese word
 - Formal/polite register for UI elements
 - Verb-final structure (SOV)
 
@@ -112,5 +115,8 @@ These Ubuntu/Linux technical terms must stay in English:
 - Did I preserve every placeholder character-for-character?
 - Did I keep all technical terms in English?
 - Did I maintain whitespace and newlines?
+- Does every character of natural-language text belong to the target script?
+  Check inside words too: one Lao, Thai, Khmer, Cyrillic, Arabic, Greek,
+  Hangul or Han character anywhere makes the whole string wrong
 - Does this read naturally in the target language?
 - Is the register appropriate for the context (menu vs. help text)?

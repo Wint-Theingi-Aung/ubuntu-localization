@@ -162,3 +162,19 @@ Severity levels:
 **Shan**: Verify tone marks preserved, Shan script characters not confused with Myanmar
 **Mon**: Verify Mon-specific characters are present, not substituted with Myanmar equivalents
 **S'gaw Karen**: Verify Karen script, correct SVO word order (does it read naturally?)
+
+### Script contamination (all four languages)
+
+Scan the translation **character by character, including inside single words**
+— never word by word, and never by eyeballing the whole string:
+
+- **FAIL** on any character from an unrelated script, even one: Lao (e.g. `ບ`
+  U+0E9A), Thai, Khmer, Cyrillic, Arabic, Greek, Hebrew, Hangul, Hiragana,
+  Katakana, Han, Devanagari, or any other non-target script. A single foreign
+  character spliced into the middle of a word is contamination.
+- **Do NOT accept on a majority rule.** A translation that is 95% Myanmar
+  Unicode with one Lao character is a FAIL, not a pass. "Most of the characters
+  look right" is exactly the approval this review exists to prevent.
+- Latin-script technical terms, product names, placeholders, digits and
+  punctuation inside the target script are legitimate — they are not
+  contamination.

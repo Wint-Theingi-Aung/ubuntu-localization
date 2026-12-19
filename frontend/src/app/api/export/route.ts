@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     const mismatchIndices = new Set<number>()
     for (const entry of entries) {
       if (entry.msgstr && entry.msgid) {
-        if (describeTranslationIssues(entry.msgid, entry.msgstr)) {
+        if (describeTranslationIssues(entry.msgid, entry.msgstr, language_code)) {
           mismatchIndices.add(entry.index)
         }
       }

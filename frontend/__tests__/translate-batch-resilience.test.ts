@@ -203,11 +203,14 @@ describe('judgeSlot', () => {
 // ── Issue 1: Mixed-script contamination regression tests ──
 
 describe('mixed-script contamination', () => {
-  // The exact string reported in the issue: Burmese characters with Latin
-  // interspersed. The model output Myanmar characters with Roman characters
-  // — this should not be rejected as foreign script contamination since it
-  // contains the expected target script.
-  it('handles the exact bug-report string without false rejection', () => {
+  it('rejects the exact bug-report string (Burmese + Japanese hiragana)', () => {
+    const result = judgeSlot('Permission denied', 'ခွင့်ပြုချက် ပယ်ချされました', 'my')
+    expect(result.usable).toBe(false)
+    expect(result.language).toBe(true)
+    expect(result.reason).toMatch(/script|Hiragana/i)
+  })
+
+  it('does not reject legitimate Latin technical text inside Myanmar script', () => {
     const result = judgeSlot('Some msgid', 'ခွင့်ပြုချက် ပယ်ပceriaße', 'my')
     expect(result.usable).toBe(true)
   })

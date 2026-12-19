@@ -257,7 +257,7 @@ export default function TranslatePage() {
       if (sessionRunRef.current !== runId) return null
 
       const translationMap = validation.translationMap!
-      const issues = collectTranslationIssues(batch, translationMap)
+      const issues = collectTranslationIssues(batch, translationMap, targetLang)
       const failed = validation.failedIndexes || []
 
       // Apply the validated batch atomically. Drafts only ever land on
@@ -397,7 +397,7 @@ export default function TranslatePage() {
 
   const handleEditTranslation = useCallback((index: number, newMsgstr: string) => {
     const entry = entries.find(e => e.index === index)
-    const issue = entry ? describeTranslationIssues(entry.msgid, newMsgstr) : null
+    const issue = entry ? describeTranslationIssues(entry.msgid, newMsgstr, targetLang) : null
     const hasText = newMsgstr.trim().length > 0
 
     // Status always follows the text: typing into an untranslated field turns
@@ -418,7 +418,7 @@ export default function TranslatePage() {
       else delete next[index]
       return next
     })
-  }, [entries])
+  }, [entries, targetLang])
 
   const handleConfirmEntry = useCallback((index: number) => {
     const entry = entries.find(e => e.index === index)
