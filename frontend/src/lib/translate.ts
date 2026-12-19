@@ -416,11 +416,25 @@ function looksLikeShellCommandOrPath(msgid: string): boolean {
   const parts = trimmed.split(/\s+/)
   const first = parts[0].toLowerCase()
   if (!SHELL_COMMAND_WORDS.has(first)) return false
-  if (parts.length > 1) return true
-  // A single capitalised word like "Mount", "Kill" or "Service" is a UI label
-  // even though the lowercase spelling is also a shell command. Only lowercase
-  // or non-letter forms are treated as bare commands.
+  // A capitalised invocation like "Mount", "Kill", "Service" or the acronym
+  // "IP" in "IP addresses, comma separated" is a UI label, not a shell
+  // command. Only lowercase or non-letter invocations are treated as commands.
   return parts[0] === first || !/^[A-Za-z]+$/.test(parts[0])
+}
+
+/**
+ * A whole source string that is just a URL, domain name, email address or
+ * other whitespace-free technical locator should be preserved verbatim. A
+ * URL embedded in an English sentence does not make that sentence literal.
+ */
+function looksLikeUrlOrAddress(msgid: string): boolean {
+  const trimmed = msgid.trim()
+  if (!trimmed || /\s/.test(trimmed)) return false
+  return (
+    /^(?:[a-z][a-z0-9+.-]*:\/\/|www\.)\S+$/i.test(trimmed) ||
+    /^(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$/i.test(trimmed) ||
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
+  )
 }
 
 /** True when the source carries a versioned/underscored identifier like X11 or en_US. */
@@ -461,6 +475,23 @@ export interface EnglishProseContext {
 }
 
 /**
+ * Approved glossary decision, when one exists: true means the glossary gives
+ * a different target form (so the source has to be translated), false means
+ * the approved target is identical to the source (leaving it unchanged is
+ * correct), and null means there is no usable glossary decision.
+ */
+function glossaryTranslationRequirement(
+  msgid: string,
+  glossaryTerms?: GlossaryTerm[],
+): boolean | null {
+  const glossaryTerm = findGlossaryTerm(msgid, glossaryTerms)
+  if (!glossaryTerm) return null
+  const target = glossaryTerm.translated.trim()
+  if (target.length === 0) return null
+  return normalizeSourcePhrase(target) !== normalizeSourcePhrase(msgid)
+}
+
+/**
  * True when `msgid` is English natural language that has to be translated —
  * a sentence, a label, an error message, or a standalone English UI word.
  * False for brand names, product names, shell commands, locale identifiers
@@ -478,25 +509,36 @@ export function isEnglishProse(
   if (!msgid) return false
 
   const glossaryTerms = Array.isArray(context) ? context : context.glossaryTerms
-  const glossaryTerm = findGlossaryTerm(msgid, glossaryTerms)
-  if (glossaryTerm) {
-    const target = glossaryTerm.translated.trim()
-    if (target.length > 0) {
-      // An approved glossary translation that differs from the source proves
-      // the string is meant to be translated; if it is identical (e.g. Root →
-      // root) leaving it unchanged is the approved result.
-      return normalizeSourcePhrase(target) !== normalizeSourcePhrase(msgid)
-    }
-  }
+  const glossaryDecision = glossaryTranslationRequirement(msgid, glossaryTerms)
+  if (glossaryDecision !== null) return glossaryDecision
 
   if (looksLikeShellCommandOrPath(msgid)) return false
+  if (looksLikeUrlOrAddress(msgid)) return false
   if (PROTECTED_SOURCE_PHRASES.has(normalizeSourcePhrase(msgid))) return false
+
+  const trimmed = msgid.trim()
+  // Standalone English words that also collide with language codes (`no`,
+  // `to`, `is`, ...) are UI labels, not literal identifiers.
+  const trimmedLower = trimmed.toLowerCase()
+  if (ENGLISH_FUNCTION_WORDS.has(trimmedLower) || ENGLISH_UI_WORDS.has(trimmedLower)) {
+    return true
+  }
+
+  const exactTokens = extractProtectedTokens(trimmed)
+  const isExactProtectedToken = exactTokens.length === 1 && exactTokens[0] === trimmed
 
   const words = sourceWordList(msgid)
   if (words.length === 0) return false
 
   const lower = words.map(w => w.toLowerCase())
   if (lower.some(w => ENGLISH_FUNCTION_WORDS.has(w))) return true
+
+  // A whole language/locale/technical token like `ar` or `en_US` stays
+  // literal, but an ordinary single English word (including collisions such
+  // as `no`) is still prose that has to be translated.
+  if (isExactProtectedToken && !(words.length === 1 && ENGLISH_UI_WORDS.has(lower[0]))) {
+    return false
+  }
 
   const protectedFlags = words.map(w => isProtectedSourceWord(w))
   if (protectedFlags.every(Boolean)) return false
@@ -522,7 +564,74 @@ export function isEnglishProse(
     return true
   }
 
+  // Comma-separated descriptions such as "IP addresses, comma separated" can
+  // be longer than a short label and start with a technical acronym, so they
+  // do not match the rules above even though they are natural-language text.
+  if (
+    /,/.test(msgid) &&
+    nonProtected.length >= 2 &&
+    nonProtected.every(looksLikeEnglishWord)
+  ) {
+    return true
+  }
+
   return false
+}
+
+/**
+ * True when a whole source string can legitimately be returned unchanged:
+ * protected product/technical phrases, URLs, shell commands, identifiers,
+ * numbers/placeholders/symbols or strings made only of protected tokens.
+ * This is deliberately independent of the prose heuristic so an unchanged
+ * source echo is rejected whenever the source is not a literal.
+ */
+function sourceCanRemainUnchanged(msgid: string): boolean {
+  const trimmed = msgid.trim()
+  if (!trimmed) return true
+  if (looksLikeShellCommandOrPath(msgid)) return true
+  if (looksLikeUrlOrAddress(msgid)) return true
+  if (PROTECTED_SOURCE_PHRASES.has(normalizeSourcePhrase(msgid))) return true
+  const trimmedLower = trimmed.toLowerCase()
+  if (ENGLISH_FUNCTION_WORDS.has(trimmedLower) || ENGLISH_UI_WORDS.has(trimmedLower)) {
+    return false
+  }
+
+  const words = sourceWordList(msgid)
+  if (words.length === 0) return true
+
+  const lower = words.map(w => w.toLowerCase())
+  const isSingleEnglishKeyword =
+    words.length === 1 &&
+    (ENGLISH_FUNCTION_WORDS.has(lower[0]) || ENGLISH_UI_WORDS.has(lower[0]))
+  const exactTokens = extractProtectedTokens(trimmed)
+  if (
+    !isSingleEnglishKeyword &&
+    exactTokens.length === 1 &&
+    exactTokens[0] === trimmed
+  ) {
+    return true
+  }
+
+  if (words.every(isProtectedSourceWord)) return true
+  if (sourceHasTechnicalIdentifier(msgid) && words.length <= 2) return true
+  return false
+}
+
+/**
+ * True when the source requires translation rather than being accepted
+ * verbatim. Used by echo detection so the decision does not depend on the
+ * narrower `isEnglishProse` heuristic (for example, an acronym-led
+ * comma-separated description). Glossary-approved unchanged terms stay valid.
+ */
+export function sourceRequiresTranslation(
+  msgid: string,
+  context: EnglishProseContext | GlossaryTerm[] = {},
+): boolean {
+  if (!msgid || msgid.trim().length === 0) return false
+  const glossaryTerms = Array.isArray(context) ? context : context.glossaryTerms
+  const glossaryDecision = glossaryTranslationRequirement(msgid, glossaryTerms)
+  if (glossaryDecision !== null) return glossaryDecision
+  return !sourceCanRemainUnchanged(msgid)
 }
 
 /** Case- and trailing-punctuation-insensitive comparison used to spot a copy. */
@@ -738,7 +847,7 @@ export function describeScriptIssue(
     return `Mixed script: ${analysis.foreignScripts.join(', ')} characters in a ${langName} translation`
   }
 
-  if (isEnglishProse(msgid, { langCode }) && analysis.targetChars === 0) {
+  if (sourceRequiresTranslation(msgid, { langCode }) && analysis.targetChars === 0) {
     return `Not written in ${LANGUAGES[langCode]?.script || `${langName} Unicode`}`
   }
 
@@ -1043,7 +1152,7 @@ export function judgeSlot(
   const glossaryTerms = glossaryTermsFromContext(context)
   const langName = LANGUAGES[langCode]?.name || langCode
   const targetRanges = TARGET_SCRIPT_RANGES[langCode]
-  const prose = isEnglishProse(msgid, { langCode, glossaryTerms })
+  const requiresTranslation = sourceRequiresTranslation(msgid, { langCode, glossaryTerms })
 
   if (targetRanges) {
     const analysis = analyzeScriptUsage(translated, langCode)
@@ -1057,7 +1166,7 @@ export function judgeSlot(
       }
     }
 
-    if (prose && isSourceEcho(msgid, translated)) {
+    if (requiresTranslation && isSourceEcho(msgid, translated)) {
       return {
         usable: false,
         language: true,
@@ -1066,7 +1175,7 @@ export function judgeSlot(
       }
     }
 
-    if (prose && analysis.targetChars === 0) {
+    if (requiresTranslation && analysis.targetChars === 0) {
       return {
         usable: false,
         language: true,
@@ -1095,7 +1204,7 @@ export function judgeSlot(
     return { usable: true }
   }
 
-  if (!prose) return { usable: true }
+  if (!requiresTranslation) return { usable: true }
   if (isSourceEcho(msgid, translated)) {
     return {
       usable: false,

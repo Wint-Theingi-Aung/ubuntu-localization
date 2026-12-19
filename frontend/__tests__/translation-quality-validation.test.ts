@@ -20,6 +20,7 @@ import {
   isEnglishProse,
   hasSgawKarenEvidence,
   judgeSlot,
+  sourceRequiresTranslation,
   translateBatch,
   verifyTranslation,
 } from '../src/lib/translate'
@@ -345,6 +346,78 @@ describe('short UI labels and standalone English words', () => {
   })
 })
 
+describe('unchanged English descriptions and technical literals', () => {
+  it('rejects unchanged English labels and comma-separated descriptions for ksw', () => {
+    const sources = [
+      'IP addresses, comma separated',
+      'Primary partition',
+      'Block device',
+      'Network',
+      'volume group',
+    ]
+    for (const msgid of sources) {
+      expect({ msgid, prose: isEnglishProse(msgid) }).toEqual({ msgid, prose: true })
+      expect({ msgid, requiresTranslation: sourceRequiresTranslation(msgid) }).toEqual({
+        msgid,
+        requiresTranslation: true,
+      })
+      const verdict = judgeSlot(msgid, msgid, 'ksw')
+      expect({ msgid, usable: verdict.usable, language: verdict.language, issue: verdict.issue }).toEqual({
+        msgid,
+        usable: false,
+        language: true,
+        issue: 'echo',
+      })
+      expect(verdict.reason).toContain('English source text')
+      expect(describeScriptIssue(msgid, msgid, 'ksw')).toMatch(/Not written in/i)
+    }
+  })
+
+  it('rejects a fresh English answer for a comma-separated description', () => {
+    const verdict = judgeSlot(
+      'IP addresses, comma separated',
+      'IP addresses separated by commas',
+      'ksw',
+    )
+    expect(verdict.usable).toBe(false)
+    expect(verdict.language).toBe(true)
+    expect(verdict.issue).toBe('english')
+    expect(verdict.reason).toContain("S'gaw Karen")
+  })
+
+  it('keeps technical literals, URLs, versions and symbols unchanged', () => {
+    const literals = [
+      'Ubuntu',
+      'sudo apt update',
+      '22.04',
+      'v1.2.3',
+      'https://example.com/path?x=1',
+      'X11 forwarding',
+      'en_US UTF-8',
+      'ar',
+      '100%',
+      '...',
+    ]
+    for (const literal of literals) {
+      expect({ literal, requiresTranslation: sourceRequiresTranslation(literal) }).toEqual({
+        literal,
+        requiresTranslation: false,
+      })
+      expect({ literal, verdict: judgeSlot(literal, literal, 'ksw') }).toEqual({
+        literal,
+        verdict: { usable: true },
+      })
+    }
+  })
+
+  it('keeps genuine S\'gaw Karen translations containing English technical terms', () => {
+    const kswGithub = 'ကွၢ် GitHub'
+    const kswTranslation = 'တၢ်ကွဲးကျိာ်'
+    expect(judgeSlot('View on GitHub', kswGithub, 'ksw')).toEqual({ usable: true })
+    expect(judgeSlot('Translation', `${kswTranslation} sudo`, 'ksw')).toEqual({ usable: true })
+  })
+})
+
 describe('retry behavior for invalid model output', () => {
   const run = (
     texts: string[],
@@ -562,6 +635,38 @@ describe("S'gaw Karen (ksw) language quality", () => {
 
     const withMnemonic = verifyTranslation('_View _G', `${KSW_NAV} _V _G`, 2, 'ksw')
     expect(withMnemonic.checks.find(c => c.name === 'Mnemonic Underscores')!.passed).toBe(true)
+  })
+
+  it('accepts reordered named placeholders but rejects loss, duplication and corruption', () => {
+    const source = 'Cannot edit {selflabel} as it is part of the {cdtype} {cdname}.'
+    const reordered = `${KSW_NAV} {cdtype} ${KSW_DASHBOARD} {cdname} {selflabel}`
+
+    const accepted = verifyTranslation(source, reordered, 0, 'ksw')
+    expect(accepted.passed).toBe(true)
+    expect(accepted.checks.find(c => c.name === 'Protected Tokens')).toEqual({
+      name: 'Protected Tokens',
+      passed: true,
+      detail: 'OK',
+    })
+    expect(judgeSlot(source, reordered, 'ksw')).toEqual({ usable: true })
+
+    const duplicated = `${reordered} {selflabel}`
+    expect(
+      verifyTranslation(source, duplicated, 1, 'ksw').checks.find(c => c.name === 'Protected Tokens')!.passed,
+    ).toBe(false)
+
+    const missing = `${KSW_NAV} {cdtype} {cdname}`
+    expect(
+      verifyTranslation(source, missing, 2, 'ksw').checks.find(c => c.name === 'Protected Tokens')!.passed,
+    ).toBe(false)
+
+    const corrupted = `${KSW_NAV} {cdtype} {cdname} {selfLabel}`
+    const corruptedResult = verifyTranslation(source, corrupted, 3, 'ksw')
+    expect(corruptedResult.checks.find(c => c.name === 'Protected Tokens')!.passed).toBe(false)
+    expect(corruptedResult.passed).toBe(false)
+
+    // Positional printf specifiers still require their original order.
+    expect(describeTranslationIssues('%s is %d', '%d is %s')).toBe('Placeholder order changed')
   })
 
   it('states the S\'gaw Karen language requirements in the system prompt', () => {
@@ -786,6 +891,30 @@ describe("S'gaw Karen (ksw) language quality", () => {
     expect(failures).toHaveLength(1)
     expect(failures[0].reason).toContain('English source text')
     expect(fetchImpl.mock.calls).toHaveLength(2)
+  })
+
+  it('retries an echoed comma-separated description and keeps it pending if repeated', async () => {
+    const source = 'IP addresses, comma separated'
+    const recoveredFetch = fetchMock((_input, call) =>
+      ok([{ index: 0, text: call === 1 ? source : KSW_NAV }]),
+    )
+    const recovered = await runKsw([source], recoveredFetch, { maxAttempts: 2 })
+
+    expect(recovered.failures).toEqual([])
+    expect(recovered.slots).toEqual([KSW_NAV])
+    expect(recoveredFetch.mock.calls).toHaveLength(2)
+    const retryBody = JSON.parse(String((recoveredFetch.mock.calls[1][1] as RequestInit).body))
+    const retryText: string = retryBody.contents[0].parts[0].text
+    expect(retryText).toContain('returned the English source text unchanged')
+
+    const alwaysEcho = fetchMock(input => ok(input.map((text, index) => ({ index, text }))))
+    const failed = await runKsw([source], alwaysEcho, { maxAttempts: 2 })
+
+    expect(failed.slots).toEqual([null])
+    expect(failed.failures).toHaveLength(1)
+    expect(failed.failures[0].kind).toBe('untranslated')
+    expect(failed.failures[0].reason).toContain('English source text')
+    expect(alwaysEcho.mock.calls).toHaveLength(2)
   })
 
   it('leaves ksw strings pending when retries only return Burmese', async () => {

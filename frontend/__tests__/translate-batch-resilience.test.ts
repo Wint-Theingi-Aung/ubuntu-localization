@@ -120,6 +120,15 @@ describe('source-language detection', () => {
     }
   })
 
+  it('treats comma-separated descriptions as prose and URLs/versions as literal', () => {
+    expect(isEnglishProse('IP addresses, comma separated')).toBe(true)
+    expect(isEnglishProse('https://example.com/path?x=1')).toBe(false)
+    expect(isEnglishProse('22.04')).toBe(false)
+    expect(isEnglishProse('ar')).toBe(false)
+    expect(isEnglishProse('my')).toBe(false)
+    expect(isEnglishProse('no')).toBe(true)
+  })
+
   it('leaves brand names, commands and identifiers alone', () => {
     const literal = [
       'Ubuntu',
