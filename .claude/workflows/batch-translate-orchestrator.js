@@ -165,6 +165,11 @@ const translationResults = await parallel(
       }))
     })
 
+    const languageRules = langCode === 'ksw'
+      ? `
+- S'gaw Karen (ksw) specific rules: write genuine S'gaw Karen (the S'gaw Karen language) — NOT Burmese, Shan, Mon or any other Myanmar-script language, even though they share the same Unicode block. Use natural idiomatic S'gaw Karen (SVO). NEVER return the English source unchanged or substitute English prose. Preserve established English technical/product names (Ubuntu, GNOME, sudo ...) and every placeholder, tag, mnemonic and newline. Do not invent pseudo-S'gaw spellings or fall back to Burmese.`
+      : ''
+
     return agent(
       `Translate the following batch of Ubuntu .po entries to ${targetLang} (${langCode}).
 
@@ -176,7 +181,7 @@ Translation rules:
 - Keep brand names: Ubuntu, Canonical, Debian, Firefox, LibreOffice
 - For menu items and buttons: concise imperative form
 - For help text and descriptions: natural explanatory language
-- NEVER use Zawgyi encoding — always Unicode Myanmar (Myanmar only)
+- NEVER use Zawgyi encoding — always Unicode Myanmar (Myanmar only)${languageRules}
 - Return ONLY valid JSON matching the required schema
 
 Input batch:

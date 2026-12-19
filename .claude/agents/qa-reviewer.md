@@ -161,7 +161,7 @@ Severity levels:
 **Myanmar**: Verify Unicode (not Zawgyi), correct tone markers, no Latin characters where they shouldn't be
 **Shan**: Verify tone marks preserved, Shan script characters not confused with Myanmar
 **Mon**: Verify Mon-specific characters are present, not substituted with Myanmar equivalents
-**S'gaw Karen**: Verify Karen script, correct SVO word order (does it read naturally?)
+**S'gaw Karen**: Verify genuine S'gaw Karen language — not Burmese, Shan, Mon or another Myanmar-script language (they share the Myanmar Unicode block), and not English prose. Check SVO word order (does it read naturally?). Established English technical/product names and placeholders inside genuine S'gaw Karen are allowed; do not rely on script detection alone to identify S'gaw Karen.
 
 ### Script contamination (all four languages)
 

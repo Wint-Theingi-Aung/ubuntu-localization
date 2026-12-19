@@ -93,8 +93,17 @@ These Ubuntu/Linux technical terms must stay in English:
 - Verb-final structure
 
 **S'gaw Karen (ksw)**:
-- Use S'gaw Karen Unicode block
-- SVO word order (different from Myanmar SOV)
+- Write in the **S'gaw Karen language** — natural, idiomatic S'gaw Karen with
+  SVO word order. Never Burmese, never English: S'gaw Karen shares the Myanmar
+  Unicode block with Burmese, so a Burmese sentence *looks* script-valid but is
+  still the wrong language
+- Use S'gaw-specific letters where S'gaw Karen requires them: ၡ ၢ ၣ ၤ
+- NEVER return the English source unchanged, and never leave English prose in
+  place of a translation
+- Keep established English technical/product names (Ubuntu, GNOME, sudo …)
+  unchanged; preserve every placeholder, tag and newline exactly
+- Do not invent pseudo-S'gaw spellings and do not fall back to Burmese when
+  unsure — use genuine S'gaw Karen wording
 
 ### 6. Edge Cases
 - **Already in target language**: Return unchanged (brand names, code, etc.)

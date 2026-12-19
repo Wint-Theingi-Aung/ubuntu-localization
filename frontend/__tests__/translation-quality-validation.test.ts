@@ -4,14 +4,21 @@
  * - mixed-script contamination without rejecting technical Latin terms
  * - standalone/short English UI labels (e.g. "Suspend")
  * - glossary-aware validation and safe retries
+ * - S'gaw Karen (ksw) language quality: English fallback, source echo,
+ *   Burmese fallback, and corrective retries
  */
+
+import * as fs from 'node:fs'
+import * as path from 'node:path'
 
 import {
   analyzeScriptUsage,
+  buildSystemPrompt,
   collectTranslationIssues,
   describeScriptIssue,
   describeTranslationIssues,
   isEnglishProse,
+  hasSgawKarenEvidence,
   judgeSlot,
   translateBatch,
   verifyTranslation,
@@ -244,7 +251,7 @@ describe('legitimate technical terms and formatting', () => {
       ['Suspend\nNow...', 'ဆိုင်းငံ့\nယခု...', 'my'],
       ['Suspend', 'ဆိုင်းငံ့', 'shn'],
       ['Suspend', 'ဆိုင်းငံ့', 'mnw'],
-      ['Suspend', 'ဆိုင်းငံ့', 'ksw'],
+      ['Navigation', 'တၢ်ဟ့ၣ်လီၤ', 'ksw'],
     ]
     for (const [msgid, translated, code] of cases) {
       expect({ msgid, code, usable: judgeSlot(msgid, translated, code).usable }).toEqual({
@@ -418,5 +425,380 @@ describe('retry behavior for invalid model output', () => {
     expect(slots).toEqual([null])
     expect(failures).toHaveLength(1)
     expect(failures[0].reason).toContain('English source text')
+  })
+})
+
+describe("S'gaw Karen (ksw) language quality", () => {
+  // Fixtures are real S'gaw Karen strings from the project's own UI
+  // translations — never invented S'gaw Karen. Only genuinely S'gaw entries
+  // (those carrying S'gaw-specific characters or Karen orthography) are used.
+  const KSW_NAV = 'တၢ်ဟ့ၣ်လီၤ' // sidebar_navigation: "Navigation"
+  const KSW_DASHBOARD = 'ကီၢ်ပဒိၣ်' // sidebar_dashboard: "Dashboard"
+  const KSW_TRANSLATION = 'တၢ်ကွဲးကျိာ်' // sidebar_translation: "Translation"
+  const KSW_GLOSSARY = 'တၢ်ကတိၤသီ' // sidebar_glossary: "Glossary"
+  const KSW_GITHUB = 'ကွၢ် GitHub' // sidebar_view_github: S'gaw + English product name
+
+  const runKsw = (
+    texts: string[],
+    fetchImpl: typeof fetch,
+    options: Parameters<typeof translateBatch>[4] = {},
+  ) =>
+    translateBatch(texts, "S'gaw Karen", 'ksw', [], {
+      chunkSize: 5,
+      maxAttempts: 3,
+      sleep: noSleep,
+      ...options,
+      fetchImpl,
+    })
+
+  it("uses only real corpus strings as genuine S'gaw Karen fixtures", () => {
+    const corpus: Record<string, string> = JSON.parse(
+      fs.readFileSync(path.join(__dirname, '../src/data/i18n/ksw.json'), 'utf8'),
+    )
+    const values = Object.values(corpus)
+    for (const fixture of [
+      KSW_NAV,
+      KSW_DASHBOARD,
+      KSW_TRANSLATION,
+      KSW_GLOSSARY,
+      KSW_GITHUB,
+    ]) {
+      expect({ fixture, inCorpus: values.includes(fixture) }).toEqual({
+        fixture,
+        inCorpus: true,
+      })
+      expect({ fixture, hasSgawEvidence: hasSgawKarenEvidence(fixture) }).toEqual({
+        fixture,
+        hasSgawEvidence: true,
+      })
+    }
+  })
+
+  it('accepts genuine S\'gaw Karen output', () => {
+    const cases: Array<[string, string]> = [
+      ['Navigation', KSW_NAV],
+      ['Dashboard', KSW_DASHBOARD],
+      ['Translation', KSW_TRANSLATION],
+      ['Glossary', KSW_GLOSSARY],
+    ]
+    for (const [msgid, ksw] of cases) {
+      const verdict = judgeSlot(msgid, ksw, 'ksw')
+      expect({ msgid, usable: verdict.usable }).toEqual({ msgid, usable: true })
+      expect(describeScriptIssue(msgid, ksw, 'ksw')).toBeNull()
+      const analysis = analyzeScriptUsage(ksw, 'ksw')
+      expect(analysis.targetChars).toBeGreaterThan(0)
+      expect(analysis.foreignScripts).toEqual([])
+      const qa = verifyTranslation(msgid, ksw, 0, 'ksw')
+      expect(qa.checks.find(c => c.name === 'Target Script')!.passed).toBe(true)
+      expect(qa.passed).toBe(true)
+    }
+  })
+
+  it('rejects entirely English output when the source requires translation', () => {
+    const cases: Array<[string, string]> = [
+      ['Permission denied', 'Access denied'],
+      ['The settings will be applied on reboot', 'Settings are applied when you reboot'],
+      ['Navigation', 'The navigation menu has moved'],
+    ]
+    for (const [msgid, english] of cases) {
+      const verdict = judgeSlot(msgid, english, 'ksw')
+      expect({ msgid, usable: verdict.usable }).toEqual({ msgid, usable: false })
+      expect(verdict.language).toBe(true)
+      expect(verdict.issue).toBe('english')
+      expect(verdict.reason).toMatch(/English/i)
+      expect(describeScriptIssue(msgid, english, 'ksw')).toMatch(/Not written in/i)
+    }
+  })
+
+  it('rejects an unchanged English source as an echo', () => {
+    const verdict = judgeSlot('Navigation', 'Navigation', 'ksw')
+    expect(verdict.usable).toBe(false)
+    expect(verdict.language).toBe(true)
+    expect(verdict.issue).toBe('echo')
+    expect(verdict.reason).toContain('English source text')
+  })
+
+  it('accepts English technical terms embedded in genuine S\'gaw Karen', () => {
+    expect(judgeSlot('View on GitHub', KSW_GITHUB, 'ksw')).toEqual({ usable: true })
+    expect(judgeSlot('Translation', `${KSW_TRANSLATION} sudo`, 'ksw')).toEqual({ usable: true })
+    expect(judgeSlot('Navigation', `${KSW_NAV} Ubuntu GNOME`, 'ksw')).toEqual({
+      usable: true,
+    })
+    expect(analyzeScriptUsage(KSW_GITHUB, 'ksw').foreignScripts).toEqual([])
+  })
+
+  it('preserves placeholders, formatting and mnemonics in ksw output', () => {
+    const withPlaceholder = verifyTranslation(
+      '{count} glossary terms',
+      `{count} ${KSW_GLOSSARY}`,
+      0,
+      'ksw',
+    )
+    expect(withPlaceholder.checks.find(c => c.name === 'Format Specifiers')!.passed).toBe(true)
+    expect(withPlaceholder.checks.find(c => c.name === 'Target Script')!.passed).toBe(true)
+    expect(withPlaceholder.passed).toBe(true)
+
+    expect(judgeSlot('{count} glossary terms', `{count} ${KSW_GLOSSARY}`, 'ksw')).toEqual({
+      usable: true,
+    })
+    const droppedPlaceholder = verifyTranslation(
+      '{count} glossary terms',
+      KSW_GLOSSARY,
+      0,
+      'ksw',
+    )
+    expect(droppedPlaceholder.passed).toBe(false)
+    expect(droppedPlaceholder.checks.find(c => c.name === 'Protected Tokens')!.passed).toBe(false)
+
+    const withPrintf = verifyTranslation(
+      'Copy %s to %s\nDone',
+      `${KSW_TRANSLATION} %s → %s\n${KSW_DASHBOARD}`,
+      1,
+      'ksw',
+    )
+    expect(withPrintf.checks.find(c => c.name === 'Format Specifiers')!.passed).toBe(true)
+    expect(withPrintf.checks.find(c => c.name === 'Newline Count')!.passed).toBe(true)
+    expect(withPrintf.checks.find(c => c.name === 'Target Script')!.passed).toBe(true)
+
+    const withMnemonic = verifyTranslation('_View _G', `${KSW_NAV} _V _G`, 2, 'ksw')
+    expect(withMnemonic.checks.find(c => c.name === 'Mnemonic Underscores')!.passed).toBe(true)
+  })
+
+  it('states the S\'gaw Karen language requirements in the system prompt', () => {
+    const prompt = buildSystemPrompt("S'gaw Karen", 'ksw')
+    expect(prompt).toContain("S'gaw Karen language itself")
+    expect(prompt).toContain('Burmese')
+    expect(prompt).toContain('any other Myanmar-script language')
+    expect(prompt).toContain('NEVER return the English source text unchanged')
+    expect(prompt).toContain('NEVER substitute English prose')
+    expect(prompt).toContain('Ubuntu, GNOME, sudo')
+    expect(prompt).toContain('placeholder')
+    expect(prompt).toContain('fall back to Burmese')
+    // The block is ksw-specific: Burmese keeps the generic rules only.
+    expect(buildSystemPrompt('Burmese', 'my')).not.toContain('specific requirements')
+  })
+
+  it('retries English-only output with explicit S\'gaw Karen instructions', async () => {
+    const fetchImpl = fetchMock((_input, call) =>
+      ok([{ index: 0, text: call === 1 ? 'Access denied' : KSW_NAV }]),
+    )
+
+    const { slots, failures } = await runKsw(['Permission denied'], fetchImpl)
+
+    expect(failures).toEqual([])
+    expect(slots).toEqual([KSW_NAV])
+    expect(fetchImpl.mock.calls).toHaveLength(2)
+
+    const first = String((fetchImpl.mock.calls[0][1] as RequestInit).body)
+    expect(first).not.toContain('previous attempt') // no corrective on attempt 1
+
+    const second = String((fetchImpl.mock.calls[1][1] as RequestInit).body)
+    expect(second).toContain('in English')
+    expect(second).toContain("S'gaw Karen")
+    expect(second).toContain('not Burmese')
+    expect(second).toContain('never return the source text unchanged')
+  })
+
+  it('retries an unchanged English source and recovers', async () => {
+    const fetchImpl = fetchMock((_input, call) =>
+      ok([{ index: 0, text: call === 1 ? 'Navigation' : KSW_NAV }]),
+    )
+
+    const { slots, failures } = await runKsw(['Navigation'], fetchImpl)
+
+    expect(failures).toEqual([])
+    expect(slots).toEqual([KSW_NAV])
+    expect(fetchImpl.mock.calls).toHaveLength(2)
+    const second = String((fetchImpl.mock.calls[1][1] as RequestInit).body)
+    expect(second).toContain('source text unchanged')
+    expect(second).toContain("S'gaw Karen")
+  })
+
+  it('rejects Burmese output returned for ksw', () => {
+    const burmeseCases: Array<[string, string]> = [
+      ['Navigation', 'လမ်းညွှန်'],
+      ['Dashboard', 'ပင်မစာမျက်နှာ'],
+      ['Permission denied', 'ခွင့်ပြုချက် ပယ်ချပါ'],
+      ['Glossary', 'ဝေါဟာရ'],
+    ]
+    for (const [msgid, burmese] of burmeseCases) {
+      const verdict = judgeSlot(msgid, burmese, 'ksw')
+      expect({ msgid, usable: verdict.usable }).toEqual({ msgid, usable: false })
+      expect(verdict.language).toBe(true)
+      expect(verdict.issue).toBe('language')
+      expect(verdict.reason).toMatch(/Burmese/i)
+      expect(verdict.reason).toMatch(/S'gaw Karen/)
+      expect(describeScriptIssue(msgid, burmese, 'ksw')).toMatch(/Burmese/i)
+      const qa = verifyTranslation(msgid, burmese, 0, 'ksw')
+      expect(qa.checks.find(c => c.name === 'Target Script')!.passed).toBe(false)
+      expect(qa.passed).toBe(false)
+    }
+  })
+
+  it('rejects mixed Burmese and S\'gaw Karen output', () => {
+    const mixedCases: Array<[string, string]> = [
+      ['Navigation', 'တၢ်ဟ့ၣ်လီၤ လမ်းညွှန်'],
+      ['Translation', 'ကွဲးကျိာ်ပြီးပါပြီ'],
+      ['Glossary', 'တၢ်ကတိၤသီများ'],
+      ['Dashboard', 'ကီၢ်ပဒိၣ် ပင်မစာမျက်နှာ'],
+    ]
+    for (const [msgid, mixed] of mixedCases) {
+      const verdict = judgeSlot(msgid, mixed, 'ksw')
+      expect({ msgid, mixed, usable: verdict.usable }).toEqual({
+        msgid,
+        mixed,
+        usable: false,
+      })
+      expect(verdict.language).toBe(true)
+      expect(verdict.issue).toBe('language')
+      expect(verdict.reason).toMatch(/mixed/i)
+      expect(verdict.reason).toMatch(/Burmese/i)
+      expect(verdict.reason).toMatch(/S'gaw Karen/)
+      expect(describeScriptIssue(msgid, mixed, 'ksw')).toMatch(/mixed/i)
+      // Script analysis alone cannot distinguish the two languages.
+      expect(analyzeScriptUsage(mixed, 'ksw').targetChars).toBeGreaterThan(0)
+      expect(analyzeScriptUsage(mixed, 'ksw').foreignScripts).toEqual([])
+      const qa = verifyTranslation(msgid, mixed, 0, 'ksw')
+      expect(qa.checks.find(c => c.name === 'Target Script')!.passed).toBe(false)
+      expect(qa.passed).toBe(false)
+    }
+  })
+
+  it('rejects Burmese output for non-prose and short source strings', () => {
+    for (const msgid of ['sudo apt update', 'Ubuntu', '123', '...']) {
+      expect({ msgid, usable: judgeSlot(msgid, 'လမ်းညွှန်', 'ksw').usable }).toEqual({
+        msgid,
+        usable: false,
+      })
+      expect(describeScriptIssue(msgid, 'လမ်းညွှန်', 'ksw')).toMatch(/Burmese/i)
+    }
+    expect(judgeSlot('sudo apt update', 'sudo apt update', 'ksw')).toEqual({ usable: true })
+    expect(judgeSlot('Ubuntu', 'Ubuntu', 'ksw')).toEqual({ usable: true })
+    expect(judgeSlot('123', '123', 'ksw')).toEqual({ usable: true })
+    expect(judgeSlot('...', '...', 'ksw')).toEqual({ usable: true })
+    expect(judgeSlot('100%', '100%', 'ksw')).toEqual({ usable: true })
+  })
+
+  it('accepts short, named, numeric and placeholder-bearing genuine ksw', () => {
+    const genuineCases: Array<[string, string]> = [
+      ['Navigation', 'တၢ်ပာ်ဖျါ'],
+      ['File', 'ဖုဲ'],
+      ['Search', 'ဃု'],
+      ['GitHub', 'ကွၢ် GitHub'],
+      ['{count} items', '{count} ဖုဲ'],
+      ['OK', 'OK'],
+      ['123', '123'],
+      ['...', '...'],
+    ]
+    for (const [msgid, translated] of genuineCases) {
+      expect({
+        msgid,
+        translated,
+        usable: judgeSlot(msgid, translated, 'ksw').usable,
+      }).toEqual({ msgid, translated, usable: true })
+      expect(describeScriptIssue(msgid, translated, 'ksw')).toBeNull()
+    }
+  })
+
+  it('does not rely on Myanmar Unicode script detection alone for ksw', () => {
+    // Burmese and S'gaw Karen share the same Unicode block, so script analysis
+    // sees Burmese text as "target script". The language check must still
+    // reject it while accepting genuine S'gaw Karen in the same block.
+    const burmese = 'လမ်းညွှန်' // real Burmese from i18n/my.json
+    expect(analyzeScriptUsage(burmese, 'ksw').targetChars).toBeGreaterThan(0)
+    expect(analyzeScriptUsage(burmese, 'ksw').foreignScripts).toEqual([])
+    expect(hasSgawKarenEvidence(burmese)).toBe(false)
+    expect(judgeSlot('Navigation', burmese, 'ksw').usable).toBe(false)
+
+    expect(analyzeScriptUsage(KSW_NAV, 'ksw').targetChars).toBeGreaterThan(0)
+    expect(hasSgawKarenEvidence(KSW_NAV)).toBe(true)
+    expect(judgeSlot('Navigation', KSW_NAV, 'ksw').usable).toBe(true)
+  })
+
+  it('retries Burmese output with explicit S\'gaw Karen instructions', async () => {
+    const fetchImpl = fetchMock((_input, call) =>
+      ok([{ index: 0, text: call === 1 ? 'လမ်းညွှန်' : KSW_NAV }]),
+    )
+
+    const { slots, failures } = await runKsw(['Navigation'], fetchImpl)
+
+    expect(failures).toEqual([])
+    expect(slots).toEqual([KSW_NAV])
+    expect(fetchImpl.mock.calls).toHaveLength(2)
+    const second = String((fetchImpl.mock.calls[1][1] as RequestInit).body)
+    expect(second).toContain('in Burmese')
+    expect(second).toContain("S'gaw Karen")
+    expect(second).toContain('not Burmese, Shan or Mon')
+  })
+
+  it('retries mixed Burmese and S\'gaw Karen output with a mixed-language warning', async () => {
+    const mixed = 'တၢ်ဟ့ၣ်လီၤ လမ်းညွှန်'
+    const fetchImpl = fetchMock((_input, call) =>
+      ok([{ index: 0, text: call === 1 ? mixed : KSW_NAV }]),
+    )
+
+    const { slots, failures } = await runKsw(['Navigation'], fetchImpl)
+
+    expect(failures).toEqual([])
+    expect(slots).toEqual([KSW_NAV])
+    expect(fetchImpl.mock.calls).toHaveLength(2)
+    const second = String((fetchImpl.mock.calls[1][1] as RequestInit).body)
+    expect(second).toContain('in Burmese')
+    expect(second).toContain('never mix Burmese')
+    expect(second).toContain("S'gaw Karen")
+  })
+
+  it('reports a mixed-language failure after retries are exhausted', async () => {
+    const fetchImpl = fetchMock(input =>
+      ok(input.map((_, index) => ({ index, text: 'ကွဲးကျိာ်ပြီးပါပြီ' }))),
+    )
+
+    const { slots, failures } = await runKsw(['Navigation'], fetchImpl, { maxAttempts: 2 })
+
+    expect(slots).toEqual([null])
+    expect(failures).toHaveLength(1)
+    expect(failures[0].kind).toBe('untranslated')
+    expect(failures[0].reason).toMatch(/mixed/i)
+    expect(failures[0].reason).toMatch(/Burmese/i)
+    expect(fetchImpl.mock.calls).toHaveLength(2)
+  })
+
+  it('leaves ksw strings pending when every retry stays English', async () => {
+    const fetchImpl = fetchMock(input =>
+      ok(input.map((_, index) => ({ index, text: 'Access denied' }))),
+    )
+
+    const { slots, failures } = await runKsw(['Permission denied'], fetchImpl, { maxAttempts: 2 })
+
+    expect(slots).toEqual([null])
+    expect(failures).toHaveLength(1)
+    expect(failures[0].kind).toBe('untranslated')
+    expect(failures[0].reason).toMatch(/English/)
+    expect(fetchImpl.mock.calls).toHaveLength(2)
+  })
+
+  it('never stores an echoed English source after retries are exhausted', async () => {
+    const fetchImpl = fetchMock(input => ok(input.map((text, index) => ({ index, text }))))
+
+    const { slots, failures } = await runKsw(['Navigation'], fetchImpl, { maxAttempts: 2 })
+
+    expect(slots).toEqual([null])
+    expect(failures).toHaveLength(1)
+    expect(failures[0].reason).toContain('English source text')
+    expect(fetchImpl.mock.calls).toHaveLength(2)
+  })
+
+  it('leaves ksw strings pending when retries only return Burmese', async () => {
+    const fetchImpl = fetchMock(input =>
+      ok(input.map((_, index) => ({ index, text: 'လမ်းညွှန်' }))),
+    )
+
+    const { slots, failures } = await runKsw(['Navigation'], fetchImpl, { maxAttempts: 2 })
+
+    expect(slots).toEqual([null])
+    expect(failures).toHaveLength(1)
+    expect(failures[0].kind).toBe('untranslated')
+    expect(failures[0].reason).toMatch(/Burmese/i)
+    expect(fetchImpl.mock.calls).toHaveLength(2)
   })
 })

@@ -195,12 +195,34 @@ export function validateBatchResponse(
   return { ok: true, translationMap }
 }
 
+/**
+ * Requirements that go beyond the generic rules, for targets whose *language* is easy to confuse with a neighbour. S'gaw Karen shares the
+ * Myanmar Unicode block with Burmese, so "write in ${script}" alone does not
+ * tell the model which language to write — these rules do.
+ */
+const LANGUAGE_RULES: Record<string, string[]> = {
+  ksw: [
+    "The translation MUST be in the S'gaw Karen language itself. Burmese, Shan, Mon or any other Myanmar-script language is WRONG for this target even though their characters share the same Unicode block — a Burmese sentence is not a S'gaw Karen translation.",
+    "Write natural, idiomatic S'gaw Karen with SVO word order; use S'gaw Karen letters such as ၡ ၢ ၣ ၤ where S'gaw Karen requires them.",
+    'NEVER return the English source text unchanged, and NEVER substitute English prose for a translation — every natural-language string comes back written in S\'gaw Karen.',
+    'Preserve established English technical and product names (Ubuntu, GNOME, sudo, PipeWire …) in English where that is the established form.',
+    'Preserve every placeholder, format specifier, HTML tag, mnemonic underscore and newline exactly as in the source.',
+    "Do not invent unfamiliar or pseudo-S'gaw letter forms, never mix Burmese words or particles into a S'gaw Karen sentence, and never fall back to Burmese or English — use genuine S'gaw Karen wording.",
+  ],
+}
+
 export function buildSystemPrompt(
   targetLang: string,
   langCode: string,
   glossaryTerms?: GlossaryTerm[],
 ): string {
   const langInfo = LANGUAGES[langCode] || LANGUAGES.my
+  const languageRules = LANGUAGE_RULES[langCode]
+  const languageRulesBlock = languageRules
+    ? `\n${langInfo.name} (${langCode}) specific requirements:\n${languageRules
+        .map(rule => `- ${rule}`)
+        .join('\n')}\n`
+    : ''
 
   let prompt = `You are a professional Ubuntu Linux localization engine.
 
@@ -238,7 +260,7 @@ Rules:
 - If a string must NOT be translated at all (brand names, code, identifiers, symbols), return its "text" unchanged — but never for an English sentence: sentences are always written in ${targetLang}.
 - NEVER use Zawgyi encoding, and never write in another language's script — always use ${langInfo.script}.
 - Do not mix characters from other scripts into the translation. Latin-script technical terms, product names, placeholders and punctuation may appear inside the translation, but the natural-language text must be written in ${langInfo.script}.
-
+${languageRulesBlock}
 Input is a JSON array of msgid strings to translate.`
 
   // Append glossary terms if available
@@ -720,6 +742,11 @@ export function describeScriptIssue(
     return `Not written in ${LANGUAGES[langCode]?.script || `${langName} Unicode`}`
   }
 
+  if (langCode === 'ksw' && MYANMAR_LANGUAGE_CHAR_RE.test(translated)) {
+    const languageIssue = sgawKarenLanguageIssue(translated)
+    if (languageIssue) return languageIssue
+  }
+
   return null
 }
 
@@ -728,11 +755,249 @@ export function isSourceEcho(msgid: string, translated: string): boolean {
   return normalizeForEcho(msgid) === normalizeForEcho(translated)
 }
 
+/**
+ * S'gaw Karen shares the Myanmar Unicode block with Burmese, Shan and Mon, so
+ * the script check alone cannot tell which language a string is written in.
+ *
+ * Genuine S'gaw Karen text carries either one of the S'gaw Karen-specific
+ * characters (U+1061–U+1064) or one of the distinctive Karen orthographic
+ * sequences/morphemes below. The markers come from genuine S'gaw Karen strings
+ * in the project corpus; they are matched on whole sequences (never a single
+ * ambiguous Myanmar letter) so ordinary Burmese text is not mistaken for
+ * S'gaw Karen.
+ */
+const SGAW_KAREN_CHAR_RE = /[\u1061-\u1064]/
+
+/**
+ * U+1062 also appears in the project's Shan/Mon data, so it is weaker evidence
+ * than the S'gaw Karen-specific letters/tones in `SGAW_KAREN_CHAR_RE`.
+ */
+const SGAW_KAREN_STRONG_CHAR_RE = /[\u1061\u1063\u1064]/
+
+const SGAW_KAREN_MARKERS: readonly string[] = [
+  'ကွဲး',
+  'ကျိာ်',
+  'ိာ်',
+  'ဃု',
+  'ဖုဲ',
+  'ပဆဲး',
+  'ဂီု',
+  'သုး',
+  'တက့ၢ်',
+  'ထံးစိ',
+  'ဟဲထီု',
+  'ကညီ',
+]
+
+/** Markers strong enough to identify S'gaw Karen without U+1062. */
+const SGAW_KAREN_STRONG_MARKERS: readonly string[] = SGAW_KAREN_MARKERS.filter(
+  marker => marker !== 'ိာ်',
+)
+
+/** Characters associated with Shan and the other Karen languages, not S'gaw. */
+const SHAN_SPECIFIC_RE = new RegExp(
+  '[\\u1075-\\u108e\\u1090-\\u109f\\ua9e0-\\ua9fe\\uaa60-\\uaa7f\\u{116d0}-\\u{116e3}]',
+  'u',
+)
+/** Mon-only letters; genuine S'gaw Karen UI text does not use them. */
+const MON_SPECIFIC_RE = /[\u105a-\u1060]/
+/** Western/Eastern Pwo and Kayah Karen blocks — not S'gaw Karen. */
+const OTHER_KAREN_SPECIFIC_RE = /[\u1065-\u1074]/
+
+/**
+ * Burmese grammatical particles and common UI words that do not occur in
+ * genuine S'gaw Karen. Finding one next to S'gaw Karen evidence means the
+ * model mixed a Burmese phrase into the answer instead of translating it.
+ *
+ * These are lexical markers, not a character rule: S'gaw Karen and Burmese
+ * share almost all of their letters, so only language-specific words can
+ * separate them reliably.
+ */
+const BURMESE_FALLBACK_MARKERS: readonly string[] = [
+  // Particles and grammar words.
+  'သည်',
+  'များ',
+  'ခြင်း',
+  'ပြီး',
+  'နှင့်',
+  'အတွက်',
+  'သို့',
+  'တွင်',
+  'ရန်',
+  '၏',
+  '၌',
+  'သော',
+  'သည့်',
+  'မည်',
+  'နိုင်',
+  'ဖို့',
+  'ထား',
+  'ပေး',
+  'ဖြင့်',
+  'မှာ',
+  'ခဲ့',
+  'မယ်',
+  'တော့',
+  'ပေါ့',
+  '၍',
+  'စွာ',
+  'လျှင်',
+  'သို့မဟုတ်',
+  'အပေါ်',
+  'အောက်',
+  'အထဲ',
+  'အပြင်',
+  'အတွင်း',
+  'ကြောင့်',
+  'အားလုံး',
+  'အခြား',
+  'ဤ',
+  'ထို',
+  'ငှာ',
+  'ဖြစ်',
+  'ရှိ',
+  // Common Burmese UI terms and phrases.
+  'လမ်းညွှန်',
+  'ပင်မစာမျက်နှာ',
+  'ခွင့်ပြု',
+  'ပယ်ချ',
+  'ဝေါဟာရ',
+  'ဘာသာပြန်',
+  'စကားလုံး',
+  'ဆက်တင်',
+  'စာမျက်နှာ',
+  'ဘာသာစကား',
+  'အကူအညီ',
+  'ဒေါင်းလုဒ်',
+  'တင်သွင်း',
+  'ကူးယူ',
+  'ထည့်သွင်း',
+  'ဖျက်သိမ်း',
+  'ဖျက်ရန်',
+  'ပယ်ဖျက်',
+  'ပြန်သွား',
+  'ပြင်ဆင်ရန်',
+  'အတည်ပြုရန်',
+  'ရှာဖွေရန်',
+  'ကြည့်ရန်',
+  'ပိတ်ရန်',
+  'ဖွင့်ရန်',
+  'သိမ်းရန်',
+  'ရွေးချယ်ရန်',
+  'ဒေါင်းလုဒ်လုပ်',
+  'ထွက်ရန်',
+  'လုပ်ဆောင်',
+  'ချိတ်ဆက်',
+  'ပံ့ပိုး',
+  'မှတ်တမ်း',
+  'အသုံးပြု',
+  'စစ်ဆေး',
+  'စုစုပေါင်း',
+  'မူရင်း',
+  'အမျိုးအစား',
+  'ဦးစားပေး',
+  'စာကြောင်း',
+  'ပါဝင်',
+  'ပြီးမြောက်',
+  'အသစ်',
+  'ဟောင်း',
+  'အမည်',
+  'နှိပ်',
+  'ပြန်',
+  'ရှာဖွေ',
+  'ထည့်',
+  'သွင်း',
+  'ဖျက်',
+  'သိမ်း',
+  'စီမံ',
+  'မှု',
+  'ချက်',
+  // More common Burmese UI verbs/nouns seen in mixed model output.
+  'စတင်',
+  'ပစ်မှတ်',
+  'ထိပ်တန်း',
+  'တွေ့',
+  'ကူညီ',
+  'အကြောင်း',
+  'ဖိုင်',
+  'ဖန်တီး',
+  'စိစစ်ရေး',
+  'စစ်ဆေးရေး',
+  'ပါသည်',
+  'ပါပြီ',
+  'ပါ။',
+  'ပါ?',
+  'ပါ...',
+  'ပါလား',
+  'ပါဦး',
+  'ပါစေ',
+  'ပါမည်',
+  'ပါတယ်',
+  'ပါရန်',
+]
+
+/**
+ * Any Myanmar-script letter or combining mark (not merely a digit or
+ * punctuation): numeric/punctuation-only answers must stay script-neutral.
+ */
+const MYANMAR_LANGUAGE_CHAR_RE = new RegExp(
+  '[\\u1000-\\u1021\\u1023-\\u103f\\u1050-\\u109f\\ua9e0-\\ua9fe\\uaa60-\\uaa7f\\u{116d0}-\\u{116e3}]',
+  'u',
+)
+
+/**
+ * True only when `text` carries positive S'gaw Karen language evidence —
+ * not merely Myanmar-script characters. Used for `ksw` output validation so a
+ * Burmese (or Shan/Mon) fallback is not accepted as a S'gaw Karen translation.
+ */
+export function hasSgawKarenEvidence(text: string): boolean {
+  if (!text) return false
+  if (SGAW_KAREN_CHAR_RE.test(text)) return true
+  return SGAW_KAREN_MARKERS.some(marker => text.includes(marker))
+}
+
+/** Stronger evidence that does not rely on the shared U+1062 vowel sign. */
+function hasStrongSgawKarenEvidence(text: string): boolean {
+  if (SGAW_KAREN_STRONG_CHAR_RE.test(text)) return true
+  return SGAW_KAREN_STRONG_MARKERS.some(marker => text.includes(marker))
+}
+
+/** True when the text contains a Burmese word/particle that is not S'gaw Karen. */
+function hasBurmeseFallbackEvidence(text: string): boolean {
+  return BURMESE_FALLBACK_MARKERS.some(marker => text.includes(marker))
+}
+
+/** Name of a non-S'gaw Myanmar-family language detected in the text, if any. */
+function otherMyanmarLanguage(text: string): string | null {
+  if (SHAN_SPECIFIC_RE.test(text)) return 'Shan'
+  if (MON_SPECIFIC_RE.test(text)) return 'Mon'
+  if (OTHER_KAREN_SPECIFIC_RE.test(text)) return 'another Karen language'
+  return null
+}
+
+/** Description of the S'gaw Karen language check, or null when it passes. */
+function sgawKarenLanguageIssue(text: string): string | null {
+  if (!hasSgawKarenEvidence(text)) {
+    return "Wrong language: the text is Burmese or another Myanmar-script language, not S'gaw Karen"
+  }
+  if (hasBurmeseFallbackEvidence(text)) {
+    return "Wrong language: mixed Burmese and S'gaw Karen text; expected genuine S'gaw Karen only"
+  }
+  if (!hasStrongSgawKarenEvidence(text)) {
+    const other = otherMyanmarLanguage(text)
+    if (other) return `Wrong language: the text is ${other}, not S'gaw Karen`
+  }
+  return null
+}
+
 /** True when every character of `s` is 7-bit ASCII. */
 function isAsciiOnly(s: string): boolean {
   // eslint-disable-next-line no-control-regex
   return !/[^\x00-\x7F]/.test(s)
 }
+
+/** Why a language-gated verdict failed; selects the corrective retry prompt. */
+export type SlotIssue = 'script' | 'echo' | 'english' | 'language'
 
 export interface SlotVerdict {
   usable: boolean
@@ -740,6 +1005,8 @@ export interface SlotVerdict {
   reason?: string
   /** True when the model answered in the source language instead of the target. */
   language?: boolean
+  /** Machine-readable failure class, used to phrase the corrective retry. */
+  issue?: SlotIssue
 }
 
 export type SlotValidationContext = { glossaryTerms?: GlossaryTerm[] } | GlossaryTerm[]
@@ -785,6 +1052,7 @@ export function judgeSlot(
       return {
         usable: false,
         language: true,
+        issue: 'script' as const,
         reason: `the model mixed ${analysis.foreignScripts.join(', ')} script into a ${langName} translation; expected ${LANGUAGES[langCode]?.script || 'the target script'} only`,
       }
     }
@@ -793,6 +1061,7 @@ export function judgeSlot(
       return {
         usable: false,
         language: true,
+        issue: 'echo' as const,
         reason: `the model returned the English source text instead of a ${langName} translation`,
       }
     }
@@ -801,9 +1070,25 @@ export function judgeSlot(
       return {
         usable: false,
         language: true,
+        issue: 'english' as const,
         reason: isAsciiOnly(translated)
           ? `the model returned English text instead of a ${langName} translation`
           : `the model returned text not written in ${LANGUAGES[langCode]?.script || 'the target script'} instead of a ${langName} translation`,
+      }
+    }
+
+    if (langCode === 'ksw' && MYANMAR_LANGUAGE_CHAR_RE.test(translated)) {
+      const languageIssue = sgawKarenLanguageIssue(translated)
+      if (languageIssue) {
+        const mixed = languageIssue.includes('mixed')
+        return {
+          usable: false,
+          language: true,
+          issue: 'language' as const,
+          reason: mixed
+            ? `the model mixed Burmese and S'gaw Karen text instead of writing a ${langName} translation`
+            : `the model returned Burmese or another Myanmar-script language instead of a ${langName} translation`,
+        }
       }
     }
 
@@ -815,6 +1100,7 @@ export function judgeSlot(
     return {
       usable: false,
       language: true,
+      issue: 'echo' as const,
       reason: `the model returned the English source text instead of a ${langName} translation`,
     }
   }
@@ -889,6 +1175,54 @@ function httpError(status: number, message: string): TranslationError {
   return new TranslationError(message || `Gemini API error (HTTP ${status})`, 'error', false)
 }
 
+/**
+ * Per-language line appended to every corrective retry. It restates what the
+ * target actually is — for S'gaw Karen that means saying out loud that Burmese
+ * (same Unicode block, different language) and English are both wrong.
+ */
+const LANGUAGE_RETRY_LINES: Record<string, string> = {
+  ksw: "For S'gaw Karen (ksw): write in the S'gaw Karen LANGUAGE itself — not Burmese (it shares the same Unicode block but is a different language), and not English. Use natural S'gaw Karen wording (SVO), with S'gaw letters such as ၢ ၣ ၤ where required; keep established English technical names (Ubuntu, GNOME, sudo …) unchanged; preserve all placeholders; never mix Burmese words or particles into a S'gaw Karen sentence; never return the source text unchanged.",
+}
+
+/**
+ * User-message lines for a retry after a language failure. Each line names
+ * exactly what went wrong; the per-language line restates the requirements the
+ * model missed. The first attempt never carries any of them.
+ */
+function correctiveLinesFor(
+  issues: SlotIssue[],
+  langCode: string,
+  targetLang: string,
+  scriptName: string,
+): string[] {
+  const lines: string[] = []
+  if (issues.includes('echo')) {
+    lines.push(
+      `A previous attempt returned the English source text unchanged. That is wrong: echoing the input never counts — every "text" must be a real ${targetLang} translation.`,
+    )
+  }
+  if (issues.includes('english')) {
+    lines.push(
+      `A previous attempt answered some strings in English. That is wrong: English prose is never the answer — write every natural-language "text" in ${targetLang}.`,
+    )
+  }
+  if (issues.includes('script')) {
+    lines.push(
+      `A previous attempt answered some strings in the wrong script. That is wrong: every "text" must be written in ${targetLang} using only ${scriptName} (Latin technical terms and placeholders are allowed).`,
+    )
+  }
+  if (issues.includes('language')) {
+    lines.push(
+      `A previous attempt answered some strings in Burmese or another Myanmar-script language instead of ${targetLang}. That is wrong: ${targetLang} shares the Unicode block but is a different language — write genuine ${targetLang} wording, not Burmese, Shan or Mon prose, and never mix Burmese phrases into a ${targetLang} sentence.`,
+    )
+  }
+  lines.push(
+    LANGUAGE_RETRY_LINES[langCode] ||
+      `For ${targetLang} (${langCode}): use only ${scriptName} for natural-language text, keep English technical terms and placeholders, and never return the source unchanged.`,
+  )
+  return lines
+}
+
 /** One Gemini call for a chunk of strings, returning the parsed JSON array. */
 async function requestChunk(
   apiKey: string,
@@ -896,20 +1230,16 @@ async function requestChunk(
   inputTexts: string[],
   targetLang: string,
   scriptName: string,
-  corrective: boolean,
+  correctiveLines: string[],
   attemptTimeoutMs: number,
   fetchImpl: typeof fetch,
 ): Promise<unknown> {
   const userText = [
     `Translate each string of the following JSON array into ${targetLang}.`,
     `Return a JSON array of objects: {"index": <position of the string in this input>, "text": "<translation written in ${targetLang}>"}.`,
-    corrective
-      ? `A previous attempt answered some strings with the English source text or in the wrong script. That is wrong: every "text" must be written in ${targetLang} using only ${scriptName} (Latin technical terms and placeholders are allowed).`
-      : null,
+    ...correctiveLines,
     `Input:\n${JSON.stringify(inputTexts)}`,
-  ]
-    .filter((line): line is string => line !== null)
-    .join('\n')
+  ].join('\n')
 
   // No silent hangs: a stuck upstream call must surface as a failure the UI
   // can show, not as a spinner that never resolves.
@@ -992,6 +1322,7 @@ interface SlotOutcome {
   text?: string
   reason?: string
   language?: boolean
+  issue?: SlotIssue
 }
 
 /**
@@ -1008,7 +1339,7 @@ function judgeChunk(
   texts: string[],
   langCode: string,
   glossaryTerms?: GlossaryTerm[],
-): { applied: Array<[number, string]>; failed: Array<{ index: number; reason: string; language: boolean }> } {
+): { applied: Array<[number, string]>; failed: Array<{ index: number; reason: string; language: boolean; issue?: SlotIssue }> } {
   const outcome = new Map<number, SlotOutcome>()
 
   if (Array.isArray(items)) {
@@ -1032,13 +1363,18 @@ function judgeChunk(
         globalIndex,
         verdict.usable
           ? { ok: true, text }
-          : { ok: false, reason: verdict.reason, language: verdict.language === true },
+          : {
+              ok: false,
+              reason: verdict.reason,
+              language: verdict.language === true,
+              issue: verdict.issue,
+            },
       )
     }
   }
 
   const applied: Array<[number, string]> = []
-  const failed: Array<{ index: number; reason: string; language: boolean }> = []
+  const failed: Array<{ index: number; reason: string; language: boolean; issue?: SlotIssue }> = []
   for (const pos of requestPositions) {
     const result = outcome.get(pos)
     if (result?.ok && typeof result.text === 'string') {
@@ -1048,6 +1384,7 @@ function judgeChunk(
         index: pos,
         reason: result?.reason || 'the model did not return this string',
         language: result?.language === true,
+        issue: result?.issue,
       })
     }
   }
@@ -1103,7 +1440,7 @@ export async function translateBatch(
 
   for (const chunk of chunks) {
     let pending = chunk
-    let corrective = false
+    let correctiveLines: string[] = []
     let lastTransport: TranslationError | null = null
     const pendingReasons = new Map<number, { reason: string; language: boolean }>()
 
@@ -1122,7 +1459,7 @@ export async function translateBatch(
           pending.map(p => texts[p]),
           targetLang,
           scriptName,
-          corrective,
+          correctiveLines,
           attemptTimeoutMs,
           fetchImpl,
         )
@@ -1151,7 +1488,14 @@ export async function translateBatch(
       pendingReasons.clear()
       const verdict = judgeChunk(items, pending, texts, langCode, glossaryTerms)
       for (const [position, text] of verdict.applied) slots[position] = text
-      corrective = verdict.failed.some(f => f.language)
+      // Only language failures earn a corrective retry; each retry names the
+      // failure class (English / echoed source / wrong script) and restates
+      // the target-language requirements the model missed.
+      const issues = Array.from(
+        new Set(verdict.failed.map(f => f.issue).filter((i): i is SlotIssue => i !== undefined)),
+      )
+      correctiveLines =
+        issues.length > 0 ? correctiveLinesFor(issues, langCode, targetLang, scriptName) : []
       for (const failed of verdict.failed) {
         pendingReasons.set(failed.index, { reason: failed.reason, language: failed.language })
       }

@@ -504,11 +504,12 @@ describe('translateBatch language validation', () => {
     expect(failures).toEqual([])
     expect(slots).toEqual(['ခွင့်ပြုချက် ပယ်ချက်', 'စက်ပိတ်ရန်'])
 
-    // The corrective instruction names the target language on the second try.
+    // The corrective instruction names the failure and the target language on
+    // the second try. Echoes get the echo-specific line now.
     const second = fetchImpl.mock.calls[1][1] as RequestInit
     expect(systemPromptOf(second)).toContain('Burmese')
     expect(String(JSON.parse(String(second.body)).contents[0].parts[0].text)).toContain(
-      'previous attempt answered some strings with the English source text',
+      'A previous attempt returned the English source text unchanged',
     )
   })
 
@@ -541,8 +542,9 @@ describe('translateBatch language validation', () => {
       const verdict = judgeSlot('Permission denied', 'Permission denied', code)
       expect({ code, usable: verdict.usable }).toEqual({ code, usable: false })
       expect(verdict.reason).toContain(name)
-      // Any non-Latin-script answer is usable: the rule only refuses English.
-      expect(judgeSlot('Permission denied', 'ခွင့်ပြုချက် ပယ်ချက်', code).usable).toBe(true)
+      // A genuine answer in the target language is usable.
+      const sample = code === 'ksw' ? 'တၢ်ပာ်ဖျါ' : 'ခွင့်ပြုချက် ပယ်ချက်'
+      expect(judgeSlot('Permission denied', sample, code).usable).toBe(true)
     }
   })
 })
