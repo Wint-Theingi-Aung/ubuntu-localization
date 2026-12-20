@@ -1864,13 +1864,61 @@ export function compareProtectedTokens(
   return { missing, extra }
 }
 
+/** Mnemonic underscore tokens (`_E`, `_File`) — never identifiers like `file_name`. */
+function extractMnemonics(str: string): string[] {
+  return str.match(/(?<![A-Za-z0-9_])_[A-Za-z]/g) || []
+}
+
+function newlineCount(str: string): number {
+  return (str.match(/\n/g) || []).length
+}
+
+/**
+ * Validate every form of a plural entry. Each non-empty form is checked
+ * against the singular and plural msgids so dropped placeholders, tags,
+ * mnemonics or script problems are caught in any form.
+ */
+export function describePluralTranslationIssues(
+  msgid: string,
+  msgidPlural: string | undefined,
+  forms: string[],
+  langCode?: string,
+): string | null {
+  const parts: string[] = []
+  forms.forEach((form, formIndex) => {
+    if (!form || form.trim().length === 0) return
+    const sources = formIndex === 0
+      ? [msgid]
+      : [msgidPlural || msgid]
+    if (msgidPlural && msgidPlural !== msgid) sources.push(msgidPlural)
+    const issues = new Set<string>()
+    for (const source of Array.from(new Set(sources))) {
+      const issue = describeTranslationIssues(source, form, langCode)
+      if (issue) for (const part of issue.split('; ')) issues.add(part)
+    }
+    if (issues.size > 0) parts.push(`Form ${formIndex}: ${Array.from(issues).join('; ')}`)
+  })
+  return parts.length > 0 ? parts.join(' | ') : null
+}
+
+/** Describe validation issues for a singular or plural entry. */
+export function describeEntryTranslationIssues(
+  entry: { msgid: string; msgid_plural?: string; msgstr: string; msgstr_plural?: string[] },
+  langCode?: string,
+): string | null {
+  if (Array.isArray(entry.msgstr_plural)) {
+    return describePluralTranslationIssues(entry.msgid, entry.msgid_plural, entry.msgstr_plural, langCode)
+  }
+  return describeTranslationIssues(entry.msgid, entry.msgstr, langCode)
+}
+
 /**
  * Single validation entry point used before a translation is accepted, edited
  * or exported. Returns a human-readable reason the draft must be reviewed, or
  * `null` when the translation is safe to keep.
  *
  * Format-specifier problems come first so existing messages stay stable;
- * protected-token problems are appended.
+ * protected-token, mnemonic, newline and source-echo problems are appended.
  */
 export function describeTranslationIssues(
   msgid: string,
@@ -1891,6 +1939,21 @@ export function describeTranslationIssues(
   const extraOther = extra.filter(t => !covered.has(t))
   if (missingOther.length > 0) parts.push(`Preserve: ${missingOther.join(', ')}`)
   if (extraOther.length > 0) parts.push(`Unexpected: ${extraOther.join(', ')}`)
+
+  const srcMnemonics = extractMnemonics(msgid)
+  const tgtMnemonics = extractMnemonics(msgstr)
+  const missingMnemonics = srcMnemonics.filter(m => !tgtMnemonics.includes(m))
+  const extraMnemonics = tgtMnemonics.filter(m => !srcMnemonics.includes(m))
+  if (missingMnemonics.length > 0) parts.push(`Missing mnemonic: ${missingMnemonics.join(', ')}`)
+  if (extraMnemonics.length > 0) parts.push(`Unexpected mnemonic: ${extraMnemonics.join(', ')}`)
+
+  if (newlineCount(msgid) !== newlineCount(msgstr)) {
+    parts.push(`Newlines changed: source ${newlineCount(msgid)}, target ${newlineCount(msgstr)}`)
+  }
+
+  if (sourceRequiresTranslation(msgid, { langCode }) && isSourceEcho(msgid, msgstr)) {
+    parts.push('Untranslated: source text was returned unchanged')
+  }
 
   if (langCode) {
     const scriptIssue = describeScriptIssue(msgid, msgstr, langCode)
@@ -1979,8 +2042,8 @@ export function verifyTranslation(
   }
 
   // Check 2: Mnemonic underscore integrity
-  const srcMnemonics: string[] = msgid.match(/_[A-Za-z]/g) || []
-  const tgtMnemonics: string[] = translated.match(/_[A-Za-z]/g) || []
+  const srcMnemonics = extractMnemonics(msgid)
+  const tgtMnemonics = extractMnemonics(translated)
   const missingMnemonics = srcMnemonics.filter(m => !tgtMnemonics.includes(m))
   const extraMnemonics = tgtMnemonics.filter(m => !srcMnemonics.includes(m))
   const mnemonicsMatch = missingMnemonics.length === 0 && extraMnemonics.length === 0
@@ -1999,9 +2062,18 @@ export function verifyTranslation(
     detail: mnemonicDetail,
   })
 
+  // Check 2b: source echo (an English source returned unchanged is not a translation)
+  const echoRelevant = sourceRequiresTranslation(msgid, { langCode })
+  const echo = echoRelevant && isSourceEcho(msgid, translated)
+  checks.push({
+    name: 'Source Echo',
+    passed: !echo,
+    detail: echo ? 'Source text was returned unchanged' : 'OK',
+  })
+
   // Check 3: Newline count
-  const srcNewlines = (msgid.match(/\n/g) || []).length
-  const tgtNewlines = (translated.match(/\n/g) || []).length
+  const srcNewlines = newlineCount(msgid)
+  const tgtNewlines = newlineCount(translated)
   checks.push({
     name: 'Newline Count',
     passed: srcNewlines === tgtNewlines,
@@ -2029,6 +2101,57 @@ export function verifyTranslation(
     index,
     msgid,
     translated,
+    checks,
+    passed: checks.every(c => c.passed),
+  }
+}
+
+/**
+ * QA validation for a plural entry: every non-empty form must pass the same
+ * checks as a singular translation, against the singular/plural msgids.
+ */
+export function verifyPluralTranslation(
+  msgid: string,
+  msgidPlural: string | undefined,
+  forms: string[],
+  index: number,
+  langCode?: string,
+): QAResult {
+  const checks: QACheck[] = []
+  const list = forms.length > 0 ? forms : ['']
+
+  list.forEach((form, formIndex) => {
+    const source = formIndex === 0 ? msgid : (msgidPlural || msgid)
+    const result = verifyTranslation(source, form, index, langCode)
+    for (const check of result.checks) {
+      checks.push({
+        ...check,
+        name: `Plural ${formIndex}: ${check.name}`,
+      })
+    }
+    if (msgidPlural && msgidPlural !== source) {
+      // Placeholders in the plural source must also survive in every form.
+      const fmt = compareFormatSpecifiers(msgidPlural, form)
+      const tokens = compareProtectedTokens(msgidPlural, form)
+      if (!fmt.match || tokens.missing.length > 0 || tokens.extra.length > 0) {
+        checks.push({
+          name: `Plural ${formIndex}: Plural Source Tokens`,
+          passed: false,
+          detail: [
+            fmt.missing.length ? `Missing: ${fmt.missing.join(', ')}` : '',
+            fmt.extra.length ? `Extra: ${fmt.extra.join(', ')}` : '',
+            tokens.missing.length ? `Dropped: ${tokens.missing.join(', ')}` : '',
+            tokens.extra.length ? `Added: ${tokens.extra.join(', ')}` : '',
+          ].filter(Boolean).join('; '),
+        })
+      }
+    }
+  })
+
+  return {
+    index,
+    msgid,
+    translated: list.join(' / '),
     checks,
     passed: checks.every(c => c.passed),
   }

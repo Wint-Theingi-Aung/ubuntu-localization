@@ -22,6 +22,11 @@ export interface TranslationEntry {
   occurrences: string[]
   tcomment?: string
   status: EntryStatus
+  /** Plural entries preserve their gettext plural source and forms. */
+  msgid_plural?: string
+  msgstr_plural?: string[]
+  translatorComments?: string[]
+  previousComments?: string[]
 }
 
 /** Shape returned by POST /api/upload in `all_entries`. */
@@ -33,6 +38,25 @@ export interface UploadedPoEntry {
   flags: string[]
   occurrences: string[]
   tcomment?: string
+  msgid_plural?: string
+  msgstr_plural?: string[]
+  translatorComments?: string[]
+  previousComments?: string[]
+}
+
+/**
+ * True when an entry holds a usable translation. For plural entries every
+ * form must be filled; a partial plural translation is never complete.
+ */
+export function entryHasCompleteTranslation(entry: {
+  msgstr: string
+  msgstr_plural?: string[]
+}): boolean {
+  if (Array.isArray(entry.msgstr_plural)) {
+    return entry.msgstr_plural.length > 0 &&
+      entry.msgstr_plural.every(form => typeof form === 'string' && form.trim().length > 0)
+  }
+  return typeof entry.msgstr === 'string' && entry.msgstr.trim().length > 0
 }
 
 /** Everything that belongs to one upload session and must reset on re-upload. */
@@ -73,10 +97,18 @@ export function buildSessionEntries(uploaded: UploadedPoEntry[]): TranslationEnt
   return uploaded.map(e => {
     const flags = e.flags || []
     const isFuzzy = flags.includes('fuzzy')
-    const hasText = typeof e.msgstr === 'string' && e.msgstr.trim().length > 0
+    const hasText = entryHasCompleteTranslation(e)
 
     if (isFuzzy) {
-      return { ...e, flags, msgstr: '', status: 'pending' as const }
+      return {
+        ...e,
+        ...(Array.isArray(e.msgstr_plural)
+          ? { msgstr_plural: e.msgstr_plural.map(() => '') }
+          : {}),
+        flags,
+        msgstr: '',
+        status: 'pending' as const,
+      }
     }
     return { ...e, flags, status: hasText ? ('confirmed' as const) : ('pending' as const) }
   })
@@ -134,6 +166,14 @@ export function applyDraftTranslations(
   return prev.map(entry => {
     const translated = translationMap.get(entry.index)
     if (translated === undefined || entry.status !== 'pending') return entry
+    if (Array.isArray(entry.msgstr_plural)) {
+      return {
+        ...entry,
+        msgstr: translated,
+        msgstr_plural: entry.msgstr_plural.map((form, i) => (i === 0 ? translated : form)),
+        status: 'reviewing' as const,
+      }
+    }
     return { ...entry, msgstr: translated, status: 'reviewing' as const }
   })
 }
@@ -152,10 +192,47 @@ export function applyManualTranslation(
   const hasText = msgstr.trim().length > 0
   return entries.map(entry => {
     if (entry.index !== index) return entry
-    const status: EntryStatus = hasText
-      ? (entry.status === 'confirmed' ? 'confirmed' : 'reviewing')
-      : 'pending'
-    return { ...entry, msgstr, status }
+    const updated = Array.isArray(entry.msgstr_plural)
+      ? {
+          ...entry,
+          msgstr,
+          msgstr_plural: entry.msgstr_plural.map((form, i) => (i === 0 ? msgstr : form)),
+        }
+      : { ...entry, msgstr }
+    const complete = entryHasCompleteTranslation(updated)
+    const status: EntryStatus = !hasText
+      ? 'pending'
+      : entry.status === 'confirmed' && complete
+        ? 'confirmed'
+        : 'reviewing'
+    return { ...updated, status }
+  })
+}
+
+/**
+ * Apply a human edit to one form of a plural entry (`msgstr[formIndex]`).
+ * Form 0 stays mirrored in `msgstr`; empty form text returns the entry to
+ * pending only when every form is empty.
+ */
+export function applyManualPluralTranslation(
+  entries: TranslationEntry[],
+  index: number,
+  formIndex: number,
+  value: string,
+): TranslationEntry[] {
+  if (formIndex === 0) return applyManualTranslation(entries, index, value)
+  return entries.map(entry => {
+    if (entry.index !== index || !Array.isArray(entry.msgstr_plural)) return entry
+    const forms = entry.msgstr_plural.map((form, i) => (i === formIndex ? value : form))
+    const updated = { ...entry, msgstr_plural: forms }
+    const complete = entryHasCompleteTranslation(updated)
+    const hasAnyText = entry.msgstr.trim().length > 0 || forms.some(form => form.trim().length > 0)
+    const status: EntryStatus = !hasAnyText
+      ? 'pending'
+      : entry.status === 'confirmed' && complete
+        ? 'confirmed'
+        : 'reviewing'
+    return { ...updated, status }
   })
 }
 
@@ -192,7 +269,7 @@ export function countByStatus(entries: TranslationEntry[]): StatusCounts {
 export function countUntranslated(entries: TranslationEntry[]): number {
   let remaining = 0
   for (const e of entries) {
-    if (e.status === 'pending' || e.msgstr.trim().length === 0) remaining++
+    if (e.status === 'pending' || !entryHasCompleteTranslation(e)) remaining++
   }
   return remaining
 }
@@ -212,7 +289,7 @@ export function confirmableCount(
   formatErrors: Record<number, string>,
 ): number {
   return entries.filter(e =>
-    e.status === 'reviewing' && e.msgstr.trim().length > 0 && !formatErrors[e.index]
+    e.status === 'reviewing' && entryHasCompleteTranslation(e) && !formatErrors[e.index]
   ).length
 }
 

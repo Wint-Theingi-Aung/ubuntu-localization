@@ -13,12 +13,16 @@ export type ExportEntryStatus = 'pending' | 'reviewing' | 'confirmed'
 export interface ExportableEntry {
   index: number
   msgid: string
+  msgid_plural?: string
   msgstr: string
+  msgstr_plural?: string[]
   status?: ExportEntryStatus | string
   msgctxt?: string
   flags?: string[]
   occurrences?: string[]
   tcomment?: string
+  translatorComments?: string[]
+  previousComments?: string[]
 }
 
 export interface ExportPartition<T extends ExportableEntry> {
@@ -51,7 +55,7 @@ export function partitionExportEntries<T extends ExportableEntry>(
   }
 
   for (const entry of entries) {
-    const hasText = typeof entry.msgstr === 'string' && entry.msgstr.trim().length > 0
+    const hasText = hasCompleteExportText(entry)
     if (entry.status === 'confirmed') {
       if (hasText) partition.confirmed.push(entry)
       else partition.confirmedEmpty.push(entry)
@@ -65,6 +69,14 @@ export function partitionExportEntries<T extends ExportableEntry>(
   }
 
   return partition
+}
+
+function hasCompleteExportText(entry: ExportableEntry): boolean {
+  if (Array.isArray(entry.msgstr_plural)) {
+    return entry.msgstr_plural.length > 0 &&
+      entry.msgstr_plural.every(form => typeof form === 'string' && form.trim().length > 0)
+  }
+  return typeof entry.msgstr === 'string' && entry.msgstr.trim().length > 0
 }
 
 export interface ExportPreflightSummary {

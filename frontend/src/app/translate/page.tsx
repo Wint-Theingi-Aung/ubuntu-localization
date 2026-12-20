@@ -11,11 +11,13 @@ import { LANGUAGES, TRANSLATION_CONFIG } from '@/lib/constants'
 import { recordHistory } from '@/lib/history'
 import {
   validateBatchResponse, canReviewBatch,
-  describeTranslationIssues, collectTranslationIssues,
+  describeTranslationIssues, describeEntryTranslationIssues, collectTranslationIssues,
 } from '@/lib/translate'
 import {
   BATCH_SIZE, type TranslationEntry, buildFreshSession, createInitialSessionState,
-  applyDraftTranslations, applyManualTranslation, countByStatus, countUntranslated,
+  applyDraftTranslations, applyManualTranslation, applyManualPluralTranslation,
+  entryHasCompleteTranslation,
+  countByStatus, countUntranslated,
   confirmableCount, isBatchResolved, findBatchToAdvance, stripFilenameTimestamps,
 } from '@/lib/session'
 import { useAuth } from '@/lib/auth-context'
@@ -119,7 +121,7 @@ export default function TranslatePage() {
   const batchWillBeFullyConfirmed = currentBatchEntries.length > 0 &&
     currentBatchEntries.every(e =>
       e.status === 'confirmed' ||
-      (e.status === 'reviewing' && e.msgstr.trim().length > 0 && !formatErrors[e.index])
+      (e.status === 'reviewing' && entryHasCompleteTranslation(e) && !formatErrors[e.index])
     )
   // Next Batch opens once every translated string of the batch has been dealt
   // with. Strings the AI never answered for stay pending and do not block it:
@@ -446,7 +448,7 @@ export default function TranslatePage() {
     // while a request is still running, never from an empty batch.
     if (isTranslating || !canReviewBatch(currentBatchEntries)) return
     setEntries(prev => prev.map(e => {
-      if (currentBatchEntries.some(be => be.index === e.index) && e.msgstr.trim().length > 0 && e.status !== 'confirmed') {
+      if (currentBatchEntries.some(be => be.index === e.index) && entryHasCompleteTranslation(e) && e.status !== 'confirmed') {
         return { ...e, status: 'reviewing' as const }
       }
       return e
@@ -454,16 +456,29 @@ export default function TranslatePage() {
     setReviewMode(true)
   }, [currentBatchEntries, isTranslating])
 
-  const handleEditTranslation = useCallback((index: number, newMsgstr: string) => {
+  const handleEditTranslation = useCallback((index: number, newMsgstr: string, formIndex = 0) => {
     const entry = entries.find(e => e.index === index)
-    const issue = entry ? describeTranslationIssues(entry.msgid, newMsgstr, targetLang) : null
+    const updatedEntry = entry
+      ? {
+          ...entry,
+          msgstr: formIndex === 0 ? newMsgstr : entry.msgstr,
+          msgstr_plural: Array.isArray(entry.msgstr_plural)
+            ? entry.msgstr_plural.map((form, i) => (i === formIndex ? newMsgstr : form))
+            : undefined,
+        }
+      : null
+    const issue = updatedEntry ? describeEntryTranslationIssues(updatedEntry, targetLang) : null
 
     // Status always follows the text: typing into an untranslated field turns
     // it into a translation awaiting review (so the AI never overwrites a
     // human draft and Confirm All can pick it up), while emptying a field sends
     // it back to pending so Translate can refill it. An empty string can never
     // be left looking confirmed.
-    setEntries(prev => applyManualTranslation(prev, index, newMsgstr))
+    if (entry && Array.isArray(entry.msgstr_plural)) {
+      setEntries(prev => applyManualPluralTranslation(prev, index, formIndex, newMsgstr))
+    } else {
+      setEntries(prev => applyManualTranslation(prev, index, newMsgstr))
+    }
     setFormatErrors(prev => {
       const next = { ...prev }
       if (issue) next[index] = issue
@@ -475,7 +490,7 @@ export default function TranslatePage() {
   const handleConfirmEntry = useCallback((index: number) => {
     const entry = entries.find(e => e.index === index)
     // Never confirm a string that holds no translation.
-    if (!entry || !entry.msgstr.trim() || formatErrors[index]) return
+    if (!entry || !entryHasCompleteTranslation(entry) || formatErrors[index]) return
     setEntries(prev => prev.map(e =>
       e.index === index ? { ...e, status: 'confirmed' as const } : e
     ))
@@ -492,7 +507,7 @@ export default function TranslatePage() {
     const end = start + BATCH_SIZE
     setEntries(prev => prev.map(e =>
       e.index >= start && e.index < end && e.status === 'reviewing' &&
-      e.msgstr.trim().length > 0 && !formatErrors[e.index]
+      entryHasCompleteTranslation(e) && !formatErrors[e.index]
         ? { ...e, status: 'confirmed' as const }
         : e
     ))
@@ -500,7 +515,16 @@ export default function TranslatePage() {
 
   const handleResetToAI = useCallback((index: number) => {
     setEntries(prev => prev.map(e =>
-      e.index === index ? { ...e, msgstr: '', status: 'pending' as const } : e
+      e.index === index
+        ? {
+            ...e,
+            msgstr: '',
+            ...(Array.isArray(e.msgstr_plural)
+              ? { msgstr_plural: e.msgstr_plural.map(() => '') }
+              : {}),
+            status: 'pending' as const,
+          }
+        : e
     ))
     setFormatErrors(prev => {
       const next = { ...prev }
@@ -525,7 +549,7 @@ export default function TranslatePage() {
   const confirmExport = useCallback(async () => {
     if (!preflightReviewed || exporting) return
     const confirmedEntries = entries.filter(
-      e => e.status === 'confirmed' && e.msgstr.trim().length > 0
+      e => e.status === 'confirmed' && entryHasCompleteTranslation(e)
     )
     if (confirmedEntries.length === 0) return
     try {
@@ -539,12 +563,16 @@ export default function TranslatePage() {
           entries: confirmedEntries.map(e => ({
             index: e.index,
             msgid: e.msgid,
+            msgid_plural: e.msgid_plural,
             msgstr: e.msgstr || '',
+            msgstr_plural: e.msgstr_plural,
             status: e.status,
             msgctxt: e.msgctxt || '',
             flags: e.flags || [],
             occurrences: e.occurrences || [],
             tcomment: e.tcomment || '',
+            translatorComments: e.translatorComments,
+            previousComments: e.previousComments,
           })),
           confirmed: true,
           language_code: targetLang,
@@ -795,7 +823,9 @@ export default function TranslatePage() {
                           </p>
                           <textarea
                             readOnly
-                            value={entry.msgid}
+                            value={entry.msgid_plural
+                              ? `${entry.msgid}\n\n${entry.msgid_plural}`
+                              : entry.msgid}
                             className="input-field w-full font-mono text-sm min-h-[4rem] resize-y bg-[var(--surface-overlay)] border-[var(--border-light)] text-[var(--tx-primary)] cursor-default"
                             rows={3}
                           />
@@ -803,7 +833,7 @@ export default function TranslatePage() {
                         <div className="flex flex-col">
                           <p className="text-xs text-[var(--tx-dim)] mb-1 flex items-center gap-1">
                             <Languages size={10} />
-                            {entry.msgstr.trim().length > 0
+                            {entryHasCompleteTranslation(entry)
                               ? entry.status === 'reviewing'
                                 ? t('translation_preview', 'AI Translation \u2014 edit to refine')
                                 : t('translation_translation', 'Translation')
@@ -822,17 +852,40 @@ export default function TranslatePage() {
                                   : t('translation_status_pending', 'Pending')}
                             </span>
                           </p>
-                          <textarea
-                            value={entry.msgstr}
-                            onChange={(e) => handleEditTranslation(entry.index, e.target.value)}
-                            className={`input-field w-full font-myanmar text-sm min-h-[4rem] resize-y ${
-                              entry.msgstr.trim().length > 0
-                                ? 'bg-emerald-500/5 border-emerald-500/20 focus:border-ubuntu-orange/50'
-                                : 'border-[var(--border-light)]'
-                            }`}
-                            rows={2}
-                            placeholder={t('translation_pending_hint', 'Click Translate to generate')}
-                          />
+                          {Array.isArray(entry.msgstr_plural) ? (
+                            <div className="space-y-2">
+                              {entry.msgstr_plural.map((form, formIndex) => (
+                                <div key={formIndex}>
+                                  <p className="text-[10px] text-[var(--tx-dim)] mb-1">
+                                    {t('translation_plural_form', 'Plural form')} {formIndex}
+                                  </p>
+                                  <textarea
+                                    value={form}
+                                    onChange={(e) => handleEditTranslation(entry.index, e.target.value, formIndex)}
+                                    className={`input-field w-full font-myanmar text-sm min-h-[3rem] resize-y ${
+                                      form.trim().length > 0
+                                        ? 'bg-emerald-500/5 border-emerald-500/20 focus:border-ubuntu-orange/50'
+                                        : 'border-[var(--border-light)]'
+                                    }`}
+                                    rows={2}
+                                    placeholder={t('translation_pending_hint', 'Click Translate to generate')}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <textarea
+                              value={entry.msgstr}
+                              onChange={(e) => handleEditTranslation(entry.index, e.target.value)}
+                              className={`input-field w-full font-myanmar text-sm min-h-[4rem] resize-y ${
+                                entry.msgstr.trim().length > 0
+                                  ? 'bg-emerald-500/5 border-emerald-500/20 focus:border-ubuntu-orange/50'
+                                  : 'border-[var(--border-light)]'
+                              }`}
+                              rows={2}
+                              placeholder={t('translation_pending_hint', 'Click Translate to generate')}
+                            />
+                          )}
                         </div>
                       </div>
                       {entry.status === 'reviewing' && (
@@ -932,7 +985,9 @@ export default function TranslatePage() {
                           {isConfirmed ? <Check size={14} /> : isReviewing ? <Edit3 size={14} /> : <FileText size={14} />}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-mono text-[var(--tx-secondary)] truncate">{entry.msgid}</p>
+                          <p className="text-sm font-mono text-[var(--tx-secondary)] truncate">
+                            {entry.msgid_plural ? `${entry.msgid} / ${entry.msgid_plural}` : entry.msgid}
+                          </p>
                           {/* Untranslated strings keep their place in the list
                               with an explicit label instead of being dropped,
                               so the ones the AI skipped stay identifiable. */}
@@ -943,8 +998,8 @@ export default function TranslatePage() {
                                 ? 'text-amber-300 font-myanmar'
                                 : 'text-[var(--tx-faint)] italic'
                           }`}>
-                            {entry.msgstr.trim()
-                              ? entry.msgstr
+                            {entryHasCompleteTranslation(entry)
+                              ? (entry.msgstr_plural ? entry.msgstr_plural.join(' · ') : entry.msgstr)
                               : t('translation_not_translated', 'Not translated yet')}
                           </p>
                         </div>
@@ -965,7 +1020,9 @@ export default function TranslatePage() {
                               </label>
                               <textarea
                                 readOnly
-                                value={entry.msgid}
+                                value={entry.msgid_plural
+                                  ? `${entry.msgid}\n\n${entry.msgid_plural}`
+                                  : entry.msgid}
                                 className="input-field w-full font-mono text-sm min-h-[5rem] resize-y bg-[var(--surface-overlay)] border-[var(--border-light)] text-[var(--tx-primary)] whitespace-pre-wrap cursor-default"
                                 rows={3}
                               />
@@ -975,17 +1032,40 @@ export default function TranslatePage() {
                                 <Edit3 size={10} />
                                 {t('translation_review_label', 'Translation')} {isReviewing && <span className="text-amber-400">({t('translation_ai_review_hint', 'AI-generated \u2014 review & edit')})</span>}
                               </label>
-                              <textarea
-                                value={entry.msgstr}
-                                onChange={(e) => handleEditTranslation(entry.index, e.target.value)}
-                                className={`input-field w-full font-myanmar text-sm min-h-[5rem] resize-y ${
-                                  isReviewing
-                                    ? 'bg-amber-400/10 border-amber-400/40 focus:border-amber-400/70'
-                                    : ''
-                                }`}
-                                rows={3}
-                                placeholder={t('translation_enter_translation', 'Enter translation...')}
-                              />
+                              {Array.isArray(entry.msgstr_plural) ? (
+                                <div className="space-y-2">
+                                  {entry.msgstr_plural.map((form, formIndex) => (
+                                    <div key={formIndex}>
+                                      <p className="text-[10px] text-[var(--tx-dim)] mb-1">
+                                        {t('translation_plural_form', 'Plural form')} {formIndex}
+                                      </p>
+                                      <textarea
+                                        value={form}
+                                        onChange={(e) => handleEditTranslation(entry.index, e.target.value, formIndex)}
+                                        className={`input-field w-full font-myanmar text-sm min-h-[4rem] resize-y ${
+                                          isReviewing
+                                            ? 'bg-amber-400/10 border-amber-400/40 focus:border-amber-400/70'
+                                            : ''
+                                        }`}
+                                        rows={3}
+                                        placeholder={t('translation_enter_translation', 'Enter translation...')}
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <textarea
+                                  value={entry.msgstr}
+                                  onChange={(e) => handleEditTranslation(entry.index, e.target.value)}
+                                  className={`input-field w-full font-myanmar text-sm min-h-[5rem] resize-y ${
+                                    isReviewing
+                                      ? 'bg-amber-400/10 border-amber-400/40 focus:border-amber-400/70'
+                                      : ''
+                                  }`}
+                                  rows={3}
+                                  placeholder={t('translation_enter_translation', 'Enter translation...')}
+                                />
+                              )}
                             </div>
                           </div>
 
@@ -1009,7 +1089,7 @@ export default function TranslatePage() {
                             ) : (
                               <button
                                 onClick={() => handleConfirmEntry(entry.index)}
-                                disabled={!entry.msgstr.trim() || !!formatErrors[entry.index]}
+                                disabled={!entryHasCompleteTranslation(entry) || !!formatErrors[entry.index]}
                                 className={`flex items-center gap-1.5 text-sm ${
                                   formatErrors[entry.index]
                                     ? 'btn-ghost text-red-400 cursor-not-allowed opacity-50'
