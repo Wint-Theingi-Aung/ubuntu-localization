@@ -3,7 +3,7 @@ import { generatePoContent } from '@/lib/po-parser'
 import { describeEntryTranslationIssues } from '@/lib/translate'
 import { partitionExportEntries, validateExportRequest } from '@/lib/export-gate'
 import { checkRequestRateLimit, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
-import { sanitizePoFilename } from '@/lib/session'
+import { sanitizePoFilename, buildDownloadFilename } from '@/lib/session'
 
 export async function POST(request: NextRequest) {
   try {
@@ -105,7 +105,9 @@ export async function POST(request: NextRequest) {
     )
 
     const safeOriginal = sanitizePoFilename(typeof filename === 'string' ? filename : 'messages.po')
-    const safeDownload = sanitizePoFilename(typeof download_name === 'string' ? download_name : safeOriginal)
+    const safeDownload = typeof download_name === 'string' && download_name.trim()
+      ? sanitizePoFilename(download_name)
+      : buildDownloadFilename(safeOriginal, new Date(), typeof language_code === 'string' ? language_code : undefined)
 
     const exportedCount = partition.confirmed.length
 
