@@ -14,11 +14,12 @@ import {
   describeTranslationIssues, describeEntryTranslationIssues, collectTranslationIssues,
 } from '@/lib/translate'
 import {
-  BATCH_SIZE, type TranslationEntry, buildFreshSession, createInitialSessionState,
+  BATCH_SIZE, type TranslationEntry, type UploadedPoEntry, buildFreshSession, createInitialSessionState,
   applyDraftTranslations, applyManualTranslation, applyManualPluralTranslation,
   entryHasCompleteTranslation,
   countByStatus, countUntranslated,
   confirmableCount, isBatchResolved, findBatchToAdvance, stripFilenameTimestamps,
+  isEligibleUntranslatedEntry,
 } from '@/lib/session'
 import { getPluralFormsCount } from '@/lib/po-parser'
 import { useAuth } from '@/lib/auth-context'
@@ -37,6 +38,7 @@ export default function TranslatePage() {
   const [expandedEntry, setExpandedEntry] = useState<number | null>(null)
   const [poHeaders, setPoHeaders] = useState<Record<string, string>>({})
   const [orderedBlocks, setOrderedBlocks] = useState<any[]>([])
+  const [allEntries, setAllEntries] = useState<UploadedPoEntry[]>([])
   const [reviewMode, setReviewMode] = useState(false)
   const [formatErrors, setFormatErrors] = useState<Record<number, string>>({})
   const [initialUploadTimestamp, setInitialUploadTimestamp] = useState<string>('')
@@ -214,6 +216,7 @@ export default function TranslatePage() {
     setTemplateFilename(initial.templateFilename)
     setPoHeaders({})
     setOrderedBlocks([])
+    setAllEntries([])
     setIsTranslating(false)
     setReviewAcknowledged(false)
     setShowExportPreflight(false)
@@ -380,7 +383,9 @@ export default function TranslatePage() {
       if (!r.ok) { const d = await r.json(); throw new Error(d.error || 'Upload failed') }
       const d = await r.json()
 
-      const session = buildFreshSession(d.all_entries, d.filename || 'messages.po')
+      const sourceAllEntries = Array.isArray(d.all_entries) ? d.all_entries : []
+      const session = buildFreshSession(sourceAllEntries, d.filename || 'messages.po')
+      setAllEntries(sourceAllEntries)
       setEntries(session.entries)
       setPoHeaders(d.po_headers || {})
       setOrderedBlocks(Array.isArray(d.ordered_blocks) ? d.ordered_blocks : [])
@@ -559,36 +564,73 @@ export default function TranslatePage() {
 
   const confirmExport = useCallback(async () => {
     if (!preflightReviewed || exporting) return
-    const confirmedEntries = entries.filter(
+    const confirmedWorkload = entries.filter(
       e => e.status === 'confirmed' && entryHasCompleteTranslation(e)
     )
-    if (confirmedEntries.length === 0) return
+    if (confirmedWorkload.length === 0) return
     try {
       setExporting(true)
       setError(null)
+
+      // Merge only confirmed workload translations into the full original PO.
+      // Unconfirmed workload entries and pre-translated originals remain unchanged.
+      const confirmedByIndex = new Map(confirmedWorkload.map(e => [e.index, e]))
+      const sourceEntries = allEntries.length > 0 ? allEntries : entries
+      const mergedEntries = sourceEntries.map((original: any) => {
+        const confirmed = confirmedByIndex.get(original.index)
+        if (confirmed) {
+          return {
+            ...original,
+            msgstr: confirmed.msgstr ?? original.msgstr ?? '',
+            msgstr_plural: confirmed.msgstr_plural ?? original.msgstr_plural,
+            status: 'confirmed',
+          }
+        }
+        // Unconfirmed workload entries must remain in original untranslated form
+        // (do not leak drafts, do not keep stale fuzzy msgstr).
+        if (isEligibleUntranslatedEntry(original)) {
+          return {
+            ...original,
+            msgstr: '',
+            ...(Array.isArray(original.msgstr_plural)
+              ? { msgstr_plural: original.msgstr_plural.map(() => '') }
+              : {}),
+            status: 'pending',
+          }
+        }
+        return { ...original }
+      })
+
+      const now = new Date()
+      const ts = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}-${String(now.getUTCHours()).padStart(2, '0')}${String(now.getUTCMinutes()).padStart(2, '0')}${String(now.getUTCSeconds()).padStart(2, '0')}`
+      const originalName = (file?.name || templateFilename || 'messages.po').replace(/[\\/]/g, '_')
+      const baseName = stripFilenameTimestamps(originalName.replace(/\.pot?$/i, '').replace(/\.po$/i, '')) || 'messages'
+      const downloadName = `${baseName}-${ts}.po`
+
       const r = await fetch('/api/export', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          entries: confirmedEntries.map(e => ({
+          entries: mergedEntries.map((e: any) => ({
             index: e.index,
             msgid: e.msgid,
             msgid_plural: e.msgid_plural,
             msgstr: e.msgstr || '',
             msgstr_plural: e.msgstr_plural,
-            status: e.status,
+            status: e.status || (entryHasCompleteTranslation(e) ? 'confirmed' : 'pending'),
             msgctxt: e.msgctxt || '',
             flags: e.flags || [],
             occurrences: e.occurrences || [],
             tcomment: e.tcomment || '',
             translatorComments: e.translatorComments,
             previousComments: e.previousComments,
-            commentOrder: (e as any).commentOrder,
+            commentOrder: e.commentOrder,
           })),
           confirmed: true,
           language_code: targetLang,
-          filename: `${originalBaseFilename || (file?.name || 'messages.po').replace(/\.po$/, '')}.po`,
+          filename: originalName,
+          download_name: downloadName,
           po_headers: poHeaders,
           ordered_blocks: orderedBlocks,
         }),
@@ -601,15 +643,12 @@ export default function TranslatePage() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      const now = new Date()
-      const ts = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
-      const baseName = stripFilenameTimestamps(originalBaseFilename || (file?.name || 'messages.po').replace(/\.po$/, ''))
-      a.download = `${baseName}-${ts}.po`
+      a.download = downloadName
       document.body.appendChild(a); a.click(); document.body.removeChild(a)
       URL.revokeObjectURL(url)
 
       const headerCount = Number(r.headers.get('X-Export-Exported'))
-      const cc = Number.isFinite(headerCount) && headerCount > 0 ? headerCount : confirmedEntries.length
+      const cc = Number.isFinite(headerCount) && headerCount > 0 ? headerCount : confirmedWorkload.length
       const pct = entries.length > 0 ? Math.round((cc / entries.length) * 100) : 0
       const langName = LANGUAGES.find(l => l.code === targetLang)?.name || targetLang
       recordAndSyncHistory({
@@ -623,12 +662,13 @@ export default function TranslatePage() {
         detailsParams: { count: cc, percent: pct },
       })
       setShowExportPreflight(false)
+      setStep('complete')
     } catch (err: any) {
       setError(err.message)
     } finally {
       setExporting(false)
     }
-  }, [preflightReviewed, exporting, entries, targetLang, file, poHeaders, recordAndSyncHistory, originalBaseFilename])
+  }, [allEntries, entries, exporting, file?.name, orderedBlocks, poHeaders, preflightReviewed, recordAndSyncHistory, targetLang, templateFilename])
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">

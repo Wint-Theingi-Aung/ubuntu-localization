@@ -116,11 +116,15 @@ describe('buildFreshSession — a new upload never reuses the previous session',
     expect(b.reviewMode).toBe(false)
     expect(b.initialUploadTimestamp).toBe('2026-10-25-110000')
 
+    // Workload contains only eligible untranslated entries (5 already translated excluded).
+    expect(a.entries).toHaveLength(7)
+    expect(a.entries.every(e => e.status === 'pending')).toBe(true)
+
     // Mutating the new session cannot touch the old one.
     b.entries[0].msgstr = 'changed'
     b.entries[0].status = 'reviewing'
-    expect(a.entries[0].msgstr).toBe('T')
-    expect(a.entries[0].status).toBe('confirmed')
+    expect(a.entries[0].msgstr).toBe('')
+    expect(a.entries[0].status).toBe('pending')
   })
 
   it('a second, different PO file discards the first file’s progress', () => {
@@ -142,10 +146,12 @@ describe('buildFreshSession — a new upload never reuses the previous session',
     expect(sessionTwo.templateFilename).toBe('other.po')
   })
 
-  it('counts only pre-existing human translations as initially confirmed', () => {
+  it('excludes pre-existing human translations from the translation workload', () => {
     const s = buildFreshSession(poFile(6, i => (i < 4 ? 'T' : '')), 'messages.po')
-    expect(countByStatus(s.entries)).toEqual({ total: 6, pending: 2, reviewing: 0, confirmed: 4 })
-    expect(s.initialConfirmedCount).toBe(4)
+    // Only the 2 untranslated entries enter the workload.
+    expect(countByStatus(s.entries)).toEqual({ total: 2, pending: 2, reviewing: 0, confirmed: 0 })
+    expect(s.initialConfirmedCount).toBe(0)
+    expect(s.entries.map(e => e.index)).toEqual([4, 5])
   })
 
   it('resetting to the upload step returns an empty session', () => {

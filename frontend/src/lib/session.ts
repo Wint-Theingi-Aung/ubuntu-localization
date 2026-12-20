@@ -61,6 +61,21 @@ export function entryHasCompleteTranslation(entry: {
   return typeof entry.msgstr === 'string' && entry.msgstr.trim().length > 0
 }
 
+/**
+ * Eligible untranslated workload: empty/incomplete translations and fuzzy
+ * entries. Already-translated non-fuzzy entries are excluded from workload.
+ * Obsolete entries are excluded by the parser before upload.
+ */
+export function isEligibleUntranslatedEntry(entry: {
+  msgstr: string
+  msgstr_plural?: string[]
+  flags?: string[]
+}): boolean {
+  const flags = entry.flags || []
+  if (flags.includes('fuzzy')) return true
+  return !entryHasCompleteTranslation(entry)
+}
+
 /** Everything that belongs to one upload session and must reset on re-upload. */
 export interface SessionState {
   entries: TranslationEntry[]
@@ -88,12 +103,13 @@ export function formatSessionTimestamp(now: Date): string {
 /**
  * Compute the starting status of every entry in a freshly uploaded PO file.
  *
- * - empty `msgstr`  → `pending`, so the AI generates the first draft
- * - `fuzzy` flag    → `pending` with the stale text dropped; a fuzzy
- *                     translation is a rejected draft, not a usable one
- * - otherwise       → `confirmed`, it is already a human translation
+ * - empty/incomplete `msgstr` → `pending`, so the AI generates the first draft
+ * - `fuzzy` flag              → `pending` with stale text dropped; a fuzzy
+ *                               translation is a rejected draft, not usable
+ * - otherwise                 → `confirmed`, it is already a human translation
  *
- * Every entry in `all_entries` is returned — nothing eligible is filtered out.
+ * Every entry passed in is returned (no filtering). Use
+ * `buildWorkloadEntries()` to select only the eligible untranslated workload.
  */
 export function buildSessionEntries(uploaded: UploadedPoEntry[]): TranslationEntry[] {
   return uploaded.map(e => {
@@ -116,6 +132,15 @@ export function buildSessionEntries(uploaded: UploadedPoEntry[]): TranslationEnt
   })
 }
 
+/**
+ * Build translation workload entries only: empty/incomplete translations and
+ * fuzzy entries. Already-translated non-fuzzy entries are excluded from the
+ * workload but remain in the original PO data for export merge.
+ */
+export function buildWorkloadEntries(uploaded: UploadedPoEntry[]): TranslationEntry[] {
+  return buildSessionEntries(uploaded.filter(isEligibleUntranslatedEntry))
+}
+
 /** Empty state — the baseline every new session starts from. */
 export function createInitialSessionState(): SessionState {
   return {
@@ -132,21 +157,23 @@ export function createInitialSessionState(): SessionState {
 }
 
 /**
- * Build a completely fresh session for one uploaded PO file. Calling this for
- * a second upload always yields independent state, so re-uploading the same
- * file creates a new session rather than resuming the previous one.
+ * Build a completely fresh session for one uploaded PO file. The session
+ * workload contains only eligible untranslated entries (empty/incomplete or
+ * fuzzy). Already-translated non-fuzzy entries are excluded from workload and
+ * counts, but remain in the original PO data for export merge.
  */
 export function buildFreshSession(
   uploaded: UploadedPoEntry[],
   filename: string,
   now: Date = new Date(),
 ): SessionState {
-  const entries = buildSessionEntries(uploaded)
+  const entries = buildWorkloadEntries(uploaded)
   const uploadedFilename = filename || 'messages.po'
   return {
     ...createInitialSessionState(),
     entries,
-    initialConfirmedCount: entries.filter(e => e.status === 'confirmed').length,
+    // Workload-only: newly confirmed during this session starts at 0.
+    initialConfirmedCount: 0,
     originalBaseFilename: stripFilenameTimestamps(uploadedFilename.replace(/\.po$/, '')),
     initialUploadTimestamp: formatSessionTimestamp(now),
     templateFilename: uploadedFilename,

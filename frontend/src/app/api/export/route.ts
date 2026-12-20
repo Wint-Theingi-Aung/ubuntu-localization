@@ -4,6 +4,13 @@ import { describeEntryTranslationIssues } from '@/lib/translate'
 import { partitionExportEntries, validateExportRequest } from '@/lib/export-gate'
 import { checkRequestRateLimit, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
 
+function sanitizeDownloadFilename(name: string): string {
+  const base = (name || 'messages.po').replace(/[\\/\x00-\x1f\x7f]/g, '_').trim()
+  const cleaned = base.replace(/[^A-Za-z0-9._\- ()\u0080-\uFFFF]/g, '_')
+  const withExt = cleaned.toLowerCase().endsWith('.po') ? cleaned : `${cleaned.replace(/\.pot?$/i, '')}.po`
+  return withExt || 'messages.po'
+}
+
 export async function POST(request: NextRequest) {
   try {
     const rate = checkRequestRateLimit(request, {
@@ -28,7 +35,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { language_code, filename, po_headers, ordered_blocks } = body
+    const { language_code, filename, po_headers, ordered_blocks, download_name } = body
     if (language_code !== undefined && !isSupportedTranslationLang(language_code)) {
       return NextResponse.json(
         { error: `Unsupported language code "${String(language_code)}". Supported: my, shn, mnw, ksw.` },
@@ -44,7 +51,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const entries = partition.confirmed
+    // Export the full merged PO entry set (original + confirmed workload merges).
+    // Do not drop non-workload/original entries.
+    const entries = validation.entries
 
     // Validate placeholders and protected technical tokens before writing.
     // A translation that dropped %s, en_US or a tag is not exported as-is.
@@ -101,28 +110,19 @@ export async function POST(request: NextRequest) {
       { orderedBlocks: Array.isArray(ordered_blocks) ? ordered_blocks : undefined }
     )
 
-    // Build timestamped filename
-    const now = new Date()
-    const ts = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
-    // Strip .po/.pot extension and any existing timestamp suffixes (e.g. -2026-09-24-230125)
-    const baseName = (filename || 'messages.po')
-      .replace(/\.pot?$/, '')
-      .replace(/-\d{4}-\d{2}-\d{2}-\d{6}/g, '')
+    const safeOriginal = sanitizeDownloadFilename(typeof filename === 'string' ? filename : 'messages.po')
+    const safeDownload = sanitizeDownloadFilename(typeof download_name === 'string' ? download_name : safeOriginal)
 
-    const exportedCount = entries.filter(e =>
-      Array.isArray(e.msgstr_plural)
-        ? e.msgstr_plural.length > 0 && e.msgstr_plural.every(f => f.trim().length > 0)
-        : e.msgstr && e.msgstr.trim().length > 0
-    ).length
+    const exportedCount = partition.confirmed.length
 
     // Return as downloadable file
     return new NextResponse(poContent, {
       headers: {
         'Content-Type': 'text/x-gettext-translation; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${baseName}-${ts}.po"`,
-        'X-Export-Total': String(partition.confirmed.length + partition.reviewing.length + partition.pending.length + partition.confirmedEmpty.length + partition.unconfirmed.length),
+        'Content-Disposition': `attachment; filename="${safeDownload}"`,
+        'X-Export-Total': String(entries.length),
         'X-Export-Exported': String(exportedCount),
-        'X-Export-Excluded': String(partition.reviewing.length + partition.pending.length + partition.confirmedEmpty.length + partition.unconfirmed.length),
+        'X-Export-Excluded': String(entries.length - exportedCount),
       },
     })
   } catch (error) {

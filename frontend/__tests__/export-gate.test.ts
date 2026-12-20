@@ -103,10 +103,12 @@ describe('POST /api/export', () => {
     return POST({ json: async () => body } as never)
   }
 
-  it('exports only the 1 confirmed entry when 9 others are still reviewing', async () => {
+  it('exports the full PO but only applies confirmed translations (unconfirmed remain untranslated)', async () => {
     const entries = [confirmed(0), ...Array.from({ length: 9 }, (_, i) => reviewing(i + 1))]
+    // Client sends full merged set: confirmed has translation, reviewing entries remain untranslated.
+    const merged = entries.map(e => e.status === 'confirmed' ? e : { ...e, msgstr: '', status: 'pending' })
     const res = await call({
-      entries,
+      entries: merged,
       confirmed: true,
       language_code: 'my',
       filename: 'messages.po',
@@ -118,8 +120,12 @@ describe('POST /api/export', () => {
 
     const po = await res.text()
     expect(po).toContain('msgid "Confirmed 0"')
-    expect(po).not.toContain('Reviewing 1')
-    expect(po).not.toContain('Reviewing 9')
+    expect(po).toContain('msgstr "မင်္ဂလာပါ"')
+    // Unconfirmed entries are still present in file (no data loss) but untranslated.
+    expect(po).toContain('msgid "Reviewing 1"')
+    expect(po).toContain('msgid "Reviewing 9"')
+    // Their draft translations must not be exported.
+    expect(po).not.toContain('msgstr "ဘာသာပြန်"')
   })
 
   it('requires explicit review even when every entry is already confirmed', async () => {
