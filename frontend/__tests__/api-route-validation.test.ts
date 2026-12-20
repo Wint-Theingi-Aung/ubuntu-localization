@@ -2,7 +2,7 @@
 
 import { _resetRateLimitsForTests } from '../src/lib/api-guard'
 
-const mockGeneratePoContent = jest.fn(() => 'msgid ""\nmsgstr ""\n')
+const mockGeneratePoContent = jest.fn((..._args: unknown[]) => 'msgid ""\nmsgstr ""\n')
 jest.mock('../src/lib/po-parser', () => ({
   ...jest.requireActual('../src/lib/po-parser'),
   generatePoContent: (...args: unknown[]) => mockGeneratePoContent(...args),
