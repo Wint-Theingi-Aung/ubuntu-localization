@@ -416,6 +416,35 @@ export function findBatchToAdvance(
   return nextBatch
 }
 
+/**
+ * Bulk-confirm eligible entries in one batch.
+ * Only reviewing entries with complete translation and no format error are confirmed.
+ * Returns the same array reference when nothing changes.
+ */
+export function confirmBatchEntries(
+  entries: TranslationEntry[],
+  batchIndex: number,
+  formatErrors: Record<number, string> = {},
+  batchSize = BATCH_SIZE,
+): TranslationEntry[] {
+  const start = batchIndex * batchSize
+  const end = start + batchSize
+  let changed = false
+  const next = entries.map(e => {
+    if (
+      e.index >= start && e.index < end &&
+      e.status === 'reviewing' &&
+      entryHasCompleteTranslation(e) &&
+      !formatErrors[e.index]
+    ) {
+      changed = true
+      return { ...e, status: 'confirmed' as const }
+    }
+    return e
+  })
+  return changed ? next : entries
+}
+
 /** Indexes still waiting for an AI draft in a snapshot of the session. */
 export function pendingDraftIndexes(entries: TranslationEntry[]): number[] {
   return entries

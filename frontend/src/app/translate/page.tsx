@@ -19,7 +19,7 @@ import {
   entryHasCompleteTranslation,
   countByStatus, countUntranslated,
   confirmableCount, isBatchResolved, findBatchToAdvance, stripFilenameTimestamps,
-  buildDownloadFilename,
+  buildDownloadFilename, confirmBatchEntries,
 } from '@/lib/session'
 import { getPluralFormsCount } from '@/lib/po-parser'
 import { useAuth } from '@/lib/auth-context'
@@ -513,13 +513,31 @@ export default function TranslatePage() {
   const handleConfirmAllBatch = useCallback(() => {
     const start = currentBatch * BATCH_SIZE
     const end = start + BATCH_SIZE
-    setEntries(prev => prev.map(e =>
-      e.index >= start && e.index < end && e.status === 'reviewing' &&
-      entryHasCompleteTranslation(e) && !formatErrors[e.index]
-        ? { ...e, status: 'confirmed' as const }
-        : e
-    ))
-  }, [currentBatch, formatErrors])
+    const updated = confirmBatchEntries(entries, currentBatch, formatErrors, BATCH_SIZE)
+
+    // No-op if nothing would change (prevents double-click duplicate work).
+    if (updated === entries) return
+
+    setEntries(updated)
+
+    // Advance only when the whole batch is now confirmed.
+    const batch = updated.slice(start, end)
+    const fullyConfirmed = batch.length > 0 && batch.every(e => e.status === 'confirmed')
+    if (!fullyConfirmed) return
+
+    const nextBatch = findBatchToAdvance(updated, currentBatch, BATCH_SIZE)
+    if (nextBatch < totalBatches) {
+      setCurrentBatch(nextBatch)
+      setReviewMode(false)
+      setExpandedEntry(null)
+    } else if (reviewAcknowledged) {
+      setStep('complete')
+    } else {
+      // Every batch confirmed but explicit review acknowledgement still required.
+      setReviewMode(true)
+      setExpandedEntry(null)
+    }
+  }, [entries, currentBatch, formatErrors, reviewAcknowledged, totalBatches])
 
   const handleResetToAI = useCallback((index: number) => {
     setEntries(prev => prev.map(e =>
