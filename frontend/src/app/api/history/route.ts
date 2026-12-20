@@ -1,25 +1,41 @@
 // ═══════════════════════════════════════════════════════════════════
-// /api/history — Translation history (GET/POST)
+// /api/history — Translation history (GET/POST/DELETE)
+//
+// Every operation is scoped to the authenticated session. The user id is
+// never read from the request body or query string, so one account can
+// neither read nor delete another account's history.
 // ═══════════════════════════════════════════════════════════════════
 
 import { NextRequest, NextResponse } from 'next/server'
-import { getDbHistory, recordDbHistory, initDB } from '@/lib/db'
+import { clearDbHistory, getDbHistory, recordDbHistory, initDB } from '@/lib/db'
+import { getAuthUser } from '@/lib/auth'
 
-// ── GET: Fetch translation history ─────────────────────────────
+const DEFAULT_LIMIT = 50
+const MAX_LIMIT = 200
+
+function parseLimit(raw: string | null): number {
+  const parsed = parseInt(raw || '', 10)
+  if (!Number.isFinite(parsed) || parsed <= 0) return DEFAULT_LIMIT
+  return Math.min(parsed, MAX_LIMIT)
+}
+
+// ── GET: Fetch the signed-in user's translation history ────────
 
 export async function GET(request: NextRequest) {
   try {
     await initDB()
 
-    const url = new URL(request.url)
-    const limit = parseInt(url.searchParams.get('limit') || '50', 10)
-    const userId = parseInt(url.searchParams.get('userId') || '0', 10)
-
-    if (!userId) {
-      return NextResponse.json({ entries: [] })
+    const user = await getAuthUser(request)
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 },
+      )
     }
 
-    const entries = await getDbHistory(userId, limit)
+    const url = new URL(request.url)
+    const limit = parseLimit(url.searchParams.get('limit'))
+    const entries = await getDbHistory(user.id, limit)
 
     return NextResponse.json({
       entries: entries.map((e) => ({
@@ -44,16 +60,24 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// ── POST: Record a translation history entry ───────────────────
+// ── POST: Record a history entry for the signed-in user ────────
 
 export async function POST(request: NextRequest) {
   try {
     await initDB()
 
+    const user = await getAuthUser(request)
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 },
+      )
+    }
+
     const body = await request.json()
     const { action, description, descriptionKey, descriptionParams, language, details, detailsKey, detailsParams } = body
 
-    if (!action || !description) {
+    if (!action || typeof action !== 'string' || !description || typeof description !== 'string') {
       return NextResponse.json(
         { error: 'action and description are required' },
         { status: 400 },
@@ -61,6 +85,7 @@ export async function POST(request: NextRequest) {
     }
 
     await recordDbHistory({
+      userId: user.id,
       action,
       description,
       descriptionKey,
@@ -76,6 +101,31 @@ export async function POST(request: NextRequest) {
     console.error('History record error:', error)
     return NextResponse.json(
       { error: 'Failed to record history' },
+      { status: 500 },
+    )
+  }
+}
+
+// ── DELETE: Clear the signed-in user's server-side history ─────
+
+export async function DELETE(request: NextRequest) {
+  try {
+    await initDB()
+
+    const user = await getAuthUser(request)
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 },
+      )
+    }
+
+    const deleted = await clearDbHistory(user.id)
+    return NextResponse.json({ success: true, deleted })
+  } catch (error) {
+    console.error('History delete error:', error)
+    return NextResponse.json(
+      { error: 'Failed to clear history' },
       { status: 500 },
     )
   }

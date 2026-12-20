@@ -124,7 +124,10 @@ export default function ContributorsPage() {
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold text-[var(--tx-primary)]">{t('contributors_title', 'Contributors')}</h1>
-          <p className="text-[var(--tx-muted)] mt-1">{t('contributors_subtitle', 'Real Ubuntu translators from Launchpad — ranked by karma')}</p>
+          <p className="text-[var(--tx-muted)] mt-1">
+            {t('contributors_subtitle_team', 'Members of {team} on Launchpad — ranked by karma')
+              .replace('{team}', teamName)}
+          </p>
           {lastUpdated && (
             <p className="text-xs text-[var(--tx-dim)] mt-2">
               {t('contributors_last_updated', 'Last updated')}:{' '}

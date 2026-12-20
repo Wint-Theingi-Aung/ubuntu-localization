@@ -154,3 +154,5 @@ describe('POST /api/translate', () => {
     expect(body.error).toContain('Google API key not configured')
   })
 })
+
+export {}

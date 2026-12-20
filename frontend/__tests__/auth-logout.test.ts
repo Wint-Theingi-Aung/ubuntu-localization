@@ -160,3 +160,5 @@ describe('Logout navigation', () => {
     expect(mockRefresh).not.toHaveBeenCalled()
   })
 })
+
+export {}

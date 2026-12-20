@@ -122,6 +122,47 @@ export function recordHistory(entry: Omit<HistoryEntry, 'id' | 'timestamp'>) {
   }
 }
 
+/**
+ * Stable identity for an activity entry, independent of which store (local or
+ * database) returned it. Local timestamps are captured in the browser and
+ * server timestamps at insert time, so the same action can differ by a few
+ * seconds — bucket to the minute so the local copy and its synced row collapse
+ * into one entry.
+ */
+export function historyDedupeKey(entry: HistoryEntry): string {
+  const minute = Math.floor((entry.timestamp || 0) / 60000)
+  return [
+    entry.action,
+    entry.description,
+    entry.language || '',
+    entry.details || '',
+    String(minute),
+  ].join('|')
+}
+
+/**
+ * Merge device-local activity with server-stored history without duplicates.
+ *
+ * The server copy wins when both exist (it is the canonical record and has
+ * the durable id); local-only entries are kept so activity recorded before
+ * signing in is not lost. Newest first.
+ */
+export function mergeHistoryEntries(
+  local: HistoryEntry[],
+  remote: HistoryEntry[],
+): HistoryEntry[] {
+  const byKey = new Map<string, HistoryEntry>()
+  for (const entry of local) {
+    byKey.set(historyDedupeKey(entry), entry)
+  }
+  for (const entry of remote) {
+    byKey.set(historyDedupeKey(entry), entry)
+  }
+  return [...byKey.values()]
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .slice(0, MAX_ENTRIES)
+}
+
 /** Clear all history */
 export function clearHistory() {
   if (typeof window === 'undefined') return

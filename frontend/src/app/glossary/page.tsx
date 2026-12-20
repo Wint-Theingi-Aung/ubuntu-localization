@@ -1,21 +1,25 @@
 'use client'
 
 import { useState, useMemo, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import SearchInput from '@/components/SearchInput'
 import Pagination from '@/components/Pagination'
 import AuthModal from '@/components/AuthModal'
-import { BookOpen, AlertCircle, CheckCircle2, Clock, HelpCircle, Plus, Edit3, Trash2, X, Loader2, Send } from 'lucide-react'
+import { BookOpen, AlertCircle, CheckCircle2, Clock, HelpCircle, Plus, Edit3, Trash2, X, Loader2, Send, History } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useAuth } from '@/lib/auth-context'
+import { glossaryCountLabel } from '@/lib/glossary-view'
 
 const ITEMS_PER_PAGE = 20
 
+// Language columns are labelled with their ISO code — no country flags, which
+// would misattribute Shan, Mon and S'gaw Karen to a single country.
 const langColumns = [
-  { code: 'en', label: 'English', flag: '🇬🇧', labelKey: 'glossary_english' },
-  { code: 'my', label: 'Burmese', flag: '🇲🇲', labelKey: 'glossary_myanmar' },
-  { code: 'shn', label: 'Shan', flag: '🇲🇲', labelKey: 'glossary_shan' },
-  { code: 'mnw', label: 'Mon', flag: '🇲🇲', labelKey: 'glossary_mon' },
-  { code: 'ksw', label: "S'gaw Karen", flag: '🇲🇲', labelKey: 'glossary_karen' },
+  { code: 'en', label: 'English', labelKey: 'glossary_english' },
+  { code: 'my', label: 'Burmese', labelKey: 'glossary_myanmar' },
+  { code: 'shn', label: 'Shan', labelKey: 'glossary_shan' },
+  { code: 'mnw', label: 'Mon', labelKey: 'glossary_mon' },
+  { code: 'ksw', label: "S'gaw Karen", labelKey: 'glossary_karen' },
 ]
 
 type GlossaryEntry = { id: number; en: string; my: string; shn: string; mnw: string; ksw: string; note?: string }
@@ -100,7 +104,10 @@ function SuggestionModal({ onClose }: SuggestionModalProps) {
         <div className="space-y-3">
           {langColumns.map(col => (
             <div key={col.code}>
-              <label className="text-xs text-[var(--tx-dim)] mb-1 block">{col.flag} {t(col.labelKey, col.label)}</label>
+              <label className="text-xs text-[var(--tx-dim)] mb-1 block">
+                <span className="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-overlay)] mr-1">{col.code.toUpperCase()}</span>
+                {t(col.labelKey, col.label)}
+              </label>
               <input
                 type="text"
                 value={form[col.code as keyof typeof form]}
@@ -227,7 +234,10 @@ function EditModal({ entry, onSave, onDelete, onClose }: EditModalProps) {
         <div className="space-y-3">
           {langColumns.map(col => (
             <div key={col.code}>
-              <label className="text-xs text-[var(--tx-dim)] mb-1 block">{col.flag} {t(col.labelKey, col.label)}</label>
+              <label className="text-xs text-[var(--tx-dim)] mb-1 block">
+                <span className="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-overlay)] mr-1">{col.code.toUpperCase()}</span>
+                {t(col.labelKey, col.label)}
+              </label>
               <input
                 type="text"
                 value={form[col.code as keyof typeof form]}
@@ -274,7 +284,8 @@ export default function GlossaryPage() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null)
 
   const [dbEntries, setDbEntries] = useState<GlossaryEntry[]>([])
-  const [dbLoading, setDbLoading] = useState(false)
+  const [dbLoading, setDbLoading] = useState(true)
+  const [dbError, setDbError] = useState<string | null>(null)
   const [showSuggestionModal, setShowSuggestionModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
   const [editingEntry, setEditingEntry] = useState<GlossaryEntry | null>(null)
@@ -285,13 +296,20 @@ export default function GlossaryPage() {
 
   const loadDbGlossary = useCallback(async () => {
     setDbLoading(true)
+    setDbError(null)
     try {
       const res = await fetch('/api/glossary')
-      if (res.ok) {
-        const data = await res.json()
-        setDbEntries(data.entries || [])
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || `Failed to load glossary (${res.status})`)
       }
-    } catch {} finally {
+      const data = await res.json()
+      setDbEntries(data.entries || [])
+    } catch (err: any) {
+      // A failed request must never look like an empty glossary.
+      setDbEntries([])
+      setDbError(err?.message || 'Failed to load glossary')
+    } finally {
       setDbLoading(false)
     }
   }, [])
@@ -355,6 +373,9 @@ export default function GlossaryPage() {
           <p className="text-[var(--tx-muted)] mt-1">{t('glossary_subtitle', 'Standardized terminology for consistent translations')}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          <Link href="/glossary/history" className="btn-ghost flex items-center gap-2 text-sm text-[var(--tx-muted)] hover:text-[var(--tx-primary)]">
+            <History size={16} />{t('sidebar_glossary_history', 'Glossary History')}
+          </Link>
           {isLoggedIn ? (
             <button onClick={() => setShowSuggestionModal(true)} className="btn-primary flex items-center gap-2 text-sm">
               <Plus size={16} />{t('glossary_suggest_term', 'Suggest Term')}
@@ -364,7 +385,9 @@ export default function GlossaryPage() {
               <Plus size={16} />{t('glossary_suggest_term', 'Suggest Term')}
             </button>
           )}
-          <span className="text-sm text-[var(--tx-dim)]">{allEntries.length} {t('glossary_terms', 'terms')}</span>
+          <span className="text-sm text-[var(--tx-dim)]">
+            {glossaryCountLabel({ loading: dbLoading, error: dbError, count: allEntries.length }, t)}
+          </span>
         </div>
       </div>
 
@@ -372,12 +395,34 @@ export default function GlossaryPage() {
         <div className="flex gap-3">
           <AlertCircle className="text-amber-400 flex-shrink-0 mt-0.5" size={18} />
           <div>
-            <p className="text-sm text-[var(--tx-secondary)] font-medium">{t('glossary_personal_note', 'Personal Note')}</p>
-            <p className="text-xs text-[var(--tx-muted)] mt-0.5">{t('glossary_disclaimer', 'These are unofficial personal notes. Contributions are welcome via GitHub.')}</p>
+            <p className="text-sm text-[var(--tx-secondary)] font-medium">{t('glossary_personal_note', 'Community Glossary')}</p>
+            <p className="text-xs text-[var(--tx-muted)] mt-0.5">{t('glossary_disclaimer', 'Community-maintained terminology. Suggested edits and additions are reviewed by an administrator before they appear here.')}</p>
           </div>
         </div>
       </div>
 
+      {dbError && (
+        <div className="glass-card p-8 text-center border-l-4 border-red-500/60">
+          <AlertCircle className="mx-auto text-red-400 mb-3" size={36} />
+          <p className="text-[var(--tx-primary)] font-semibold mb-1">
+            {t('glossary_load_failed', 'Could not load the glossary')}
+          </p>
+          <p className="text-sm text-red-400 mb-4">{dbError}</p>
+          <button onClick={loadDbGlossary} className="btn-outline inline-flex items-center gap-2">
+            {t('glossary_retry', 'Retry')}
+          </button>
+        </div>
+      )}
+
+      {dbLoading && !dbError && (
+        <div className="glass-card p-8 text-center text-sm text-[var(--tx-muted)] flex items-center justify-center gap-2">
+          <Loader2 size={18} className="animate-spin text-ubuntu-orange" />
+          {t('glossary_loading', 'Loading glossary…')}
+        </div>
+      )}
+
+      {!dbError && !dbLoading && (
+      <>
       <div className="grid grid-cols-3 gap-3">
         {[{ key: 'translated', icon: CheckCircle2, color: 'text-emerald-400', ring: 'ring-emerald-500/30', bg: 'bg-emerald-500/10', count: totalTranslated, label: t('glossary_fully_translated', 'Fully Translated') },
           { key: 'partial', icon: Clock, color: 'text-amber-400', ring: 'ring-amber-500/30', bg: 'bg-amber-500/10', count: totalPartial, label: t('glossary_partial', 'Partial') },
@@ -405,7 +450,7 @@ export default function GlossaryPage() {
           {langColumns.slice(1).map(lang => (
             <button key={lang.code} onClick={() => { setSelectedLang(selectedLang === lang.code ? null : lang.code); setCurrentPage(1) }}
               className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${selectedLang === lang.code ? 'bg-ubuntu-orange text-white shadow-lg shadow-ubuntu-orange/20' : 'bg-[var(--surface-overlay)] text-[var(--tx-muted)] hover:text-[var(--tx-primary)]'}`}>
-              {lang.flag} {t(lang.labelKey, lang.label)}
+              <span className="text-[10px] font-semibold opacity-70 mr-1">{lang.code.toUpperCase()}</span>{t(lang.labelKey, lang.label)}
             </button>
           ))}
         </div>
@@ -418,7 +463,9 @@ export default function GlossaryPage() {
             <thead>
               <tr>
                 {langColumns.map(lang => (
-                  <th key={lang.code} className={selectedLang && selectedLang !== lang.code ? 'hidden' : ''}>{lang.flag} {t(lang.labelKey, lang.label)}</th>
+                  <th key={lang.code} className={selectedLang && selectedLang !== lang.code ? 'hidden' : ''}>
+                    <span className="text-[10px] font-semibold opacity-70 mr-1">{lang.code.toUpperCase()}</span>{t(lang.labelKey, lang.label)}
+                  </th>
                 ))}
                 <th className="w-24">{t('glossary_status', 'Status')}</th>
                 {isLoggedIn && <th className="w-20">{t('glossary_actions', 'Actions')}</th>}
@@ -491,12 +538,22 @@ export default function GlossaryPage() {
       {filtered.length === 0 && (
         <div className="text-center py-12">
           <BookOpen className="mx-auto text-[var(--tx-faint)] mb-4" size={48} />
-          <p className="text-[var(--tx-muted)] text-lg font-medium">{t('glossary_no_results', 'No terms match your search')}</p>
-          <p className="text-[var(--tx-dim)] text-sm mt-1">{t('glossary_no_results_hint', 'Try a different search term or clear filters')}</p>
+          <p className="text-[var(--tx-muted)] text-lg font-medium">
+            {allEntries.length === 0
+              ? t('glossary_empty', 'No glossary terms yet')
+              : t('glossary_no_results', 'No terms match your search')}
+          </p>
+          <p className="text-[var(--tx-dim)] text-sm mt-1">
+            {allEntries.length === 0
+              ? t('glossary_empty_hint', 'The glossary is empty. Signed-in users can suggest the first term.')
+              : t('glossary_no_results_hint', 'Try a different search term or clear filters')}
+          </p>
         </div>
       )}
 
       <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+      </>
+      )}
 
       {showSuggestionModal && (
         <SuggestionModal onClose={() => setShowSuggestionModal(false)} />

@@ -116,6 +116,11 @@ GOOGLE_API_KEY=your_gemini_api_key_here
 `SESSION_SECRET` is not used by the current runtime (session tokens are
 random values stored in the database).
 
+**Admin bootstrap:** open registration never grants admin rights. To promote
+an existing account once, set `ADMIN_USERNAME=<username>` in the server
+environment and restart; startup applies the promotion. Blank values are
+ignored and an unknown username is a no-op.
+
 ## Development
 
 ```bash
@@ -212,10 +217,10 @@ Set `GOOGLE_API_KEY` as an environment variable in the Vercel dashboard.
 |-------|--------|---------|
 | `/api/upload` | POST | Parse uploaded .po file |
 | `/api/translate` | POST | Batch translate with Gemini AI |
-| `/api/export` | POST | Generate downloadable .po file |
+| `/api/export` | POST | Generate downloadable .po file (confirmed entries only; requires explicit review acknowledgement) |
 | `/api/translation-progress` | GET | Translation session progress |
-| `/api/glossary` | GET/POST/PUT/DELETE | Glossary entries and suggestions |
-| `/api/history` | GET/POST | Translation activity history |
+| `/api/glossary` | GET/POST/PUT/DELETE | Glossary entries and suggestions (`?summary=1` returns the live count) |
+| `/api/history` | GET/POST/DELETE | Signed-in user's translation activity history (session-scoped) |
 | `/api/auth/{login,register,logout,me}` | POST/GET | Launchpad OAuth session auth |
 | `/api/admin/ui-translations` | — | Admin UI translation management |
 

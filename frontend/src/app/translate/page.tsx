@@ -19,6 +19,7 @@ import {
   confirmableCount, isBatchResolved, findBatchToAdvance, stripFilenameTimestamps,
 } from '@/lib/session'
 import { useAuth } from '@/lib/auth-context'
+import { buildExportPreflight } from '@/lib/export-gate'
 
 export default function TranslatePage() {
   const { t } = useI18n()
@@ -38,6 +39,12 @@ export default function TranslatePage() {
   const [originalBaseFilename, setOriginalBaseFilename] = useState<string>('')
   const [templateFilename, setTemplateFilename] = useState<string>('')
   const [initialConfirmedCount, setInitialConfirmedCount] = useState<number>(0)
+  // Explicit review acknowledgement. Never set by upload, even when every
+  // entry in the file arrives already translated.
+  const [reviewAcknowledged, setReviewAcknowledged] = useState(false)
+  const [showExportPreflight, setShowExportPreflight] = useState(false)
+  const [preflightReviewed, setPreflightReviewed] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   // Monotonic id for the active upload session. Any state transition bumps it,
   // which cancels in-flight AI drafts from a previous upload so stale responses
@@ -59,6 +66,7 @@ export default function TranslatePage() {
       fetch('/api/history', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(entry),
       }).catch(() => {})
     }
@@ -136,10 +144,26 @@ export default function TranslatePage() {
       setCurrentBatch(nextBatch)
       setReviewMode(false)
       setExpandedEntry(null)
-    } else {
+    } else if (reviewAcknowledged) {
       setStep('complete')
+    } else {
+      // Every batch is confirmed, but downloads still require an explicit
+      // human review. Stop here and show the Review & Complete action.
+      setReviewMode(true)
+      setExpandedEntry(null)
     }
-  }, [entries, currentBatch, totalBatches])
+  }, [entries, currentBatch, totalBatches, reviewAcknowledged])
+
+  // True once the current batch is settled and no later batch has work left.
+  const atFinalReview = entries.length > 0 &&
+    findBatchToAdvance(entries, currentBatch, BATCH_SIZE) >= totalBatches &&
+    (isBatchResolved(currentBatchEntries) || batchAllConfirmed)
+
+  const handleReviewComplete = useCallback(() => {
+    setReviewAcknowledged(true)
+    setReviewMode(false)
+    setStep('complete')
+  }, [])
 
   useEffect(() => {
     if (step !== 'work') return
@@ -186,6 +210,10 @@ export default function TranslatePage() {
     setTemplateFilename(initial.templateFilename)
     setPoHeaders({})
     setIsTranslating(false)
+    setReviewAcknowledged(false)
+    setShowExportPreflight(false)
+    setPreflightReviewed(false)
+    setExporting(false)
   }, [])
 
   /** Leave the work area and return to a clean upload step. */
@@ -273,6 +301,21 @@ export default function TranslatePage() {
         return { ...next, ...issues }
       })
 
+      const appliedCount = [...translationMap.values()]
+        .filter(v => typeof v === 'string' && v.trim().length > 0).length
+      if (appliedCount > 0) {
+        const langName = LANGUAGES.find(l => l.code === targetLang)?.name || targetLang
+        recordAndSyncHistory({
+          action: 'translate',
+          description: `Translated ${appliedCount} strings with AI`,
+          descriptionKey: 'activity_translated_n',
+          descriptionParams: { count: appliedCount, file: templateFilename || file?.name || 'messages.po' },
+          language: langName,
+          details: 'AI batch translation',
+          detailsKey: 'activity_ai_batch',
+        })
+      }
+
       if (failed.length > 0) {
         let message = t('translation_partial_failed', '{failed} of {total} strings were not translated. They remain pending — click Translate to retry.')
           .replace('{failed}', String(failed.length))
@@ -305,7 +348,7 @@ export default function TranslatePage() {
       clearTimeout(timeout)
       for (const i of requested) inFlightRef.current.delete(i)
     }
-  }, [targetLang, t])
+  }, [targetLang, t, recordAndSyncHistory, templateFilename, file?.name])
 
   const handleUpload = useCallback(async () => {
     if (!file) return
@@ -338,11 +381,24 @@ export default function TranslatePage() {
       setFormatErrors(session.formatErrors)
       setStep('work')
       setIsTranslating(false)
+
+      const langName = LANGUAGES.find(l => l.code === targetLang)?.name || targetLang
+      const untranslated = countUntranslated(session.entries)
+      recordAndSyncHistory({
+        action: 'upload',
+        description: `Uploaded ${session.templateFilename} for translation`,
+        descriptionKey: 'activity_uploaded_file',
+        descriptionParams: { file: session.templateFilename },
+        language: langName,
+        details: `${session.entries.length} entries, ${untranslated} untranslated`,
+        detailsKey: 'activity_entries_n',
+        detailsParams: { count: session.entries.length, untranslated },
+      })
     } catch (err: any) {
       setError(err?.message || 'Upload failed')
       setIsTranslating(false)
     }
-  }, [file, targetLang, clearSessionData])
+  }, [file, targetLang, clearSessionData, recordAndSyncHistory])
 
   /**
    * Translate every still-untranslated string of the current batch (at most
@@ -453,32 +509,52 @@ export default function TranslatePage() {
     })
   }, [])
 
-  const handleExport = useCallback(async () => {
-    if (entries.length === 0) {
+  const exportPreflight = useMemo(() => buildExportPreflight(entries), [entries])
+
+  // Opening the dialog is not exporting: the actual request only goes out
+  // after the reviewer ticks the explicit confirmation in the preflight.
+  const handleExport = useCallback(() => {
+    if (exportPreflight.confirmed === 0) {
       setError(t('translation_no_confirmed', 'No confirmed translations to export. Confirm at least one entry first.'))
       return
     }
+    setPreflightReviewed(false)
+    setShowExportPreflight(true)
+  }, [exportPreflight.confirmed, t])
+
+  const confirmExport = useCallback(async () => {
+    if (!preflightReviewed || exporting) return
+    const confirmedEntries = entries.filter(
+      e => e.status === 'confirmed' && e.msgstr.trim().length > 0
+    )
+    if (confirmedEntries.length === 0) return
     try {
+      setExporting(true)
+      setError(null)
       const r = await fetch('/api/export', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          entries: entries.map(e => ({
+          entries: confirmedEntries.map(e => ({
             index: e.index,
             msgid: e.msgid,
             msgstr: e.msgstr || '',
+            status: e.status,
             msgctxt: e.msgctxt || '',
             flags: e.flags || [],
             occurrences: e.occurrences || [],
             tcomment: e.tcomment || '',
           })),
+          confirmed: true,
           language_code: targetLang,
           filename: `${originalBaseFilename || (file?.name || 'messages.po').replace(/\.po$/, '')}.po`,
           po_headers: poHeaders,
         }),
       })
       if (!r.ok) {
-        throw new Error('Export failed')
+        const data = await r.json().catch(() => null)
+        throw new Error(data?.error || 'Export failed')
       }
       const blob = await r.blob()
       const url = URL.createObjectURL(blob)
@@ -490,7 +566,9 @@ export default function TranslatePage() {
       a.download = `${baseName}-${ts}.po`
       document.body.appendChild(a); a.click(); document.body.removeChild(a)
       URL.revokeObjectURL(url)
-      const cc = entries.filter(e => e.status === 'confirmed').length
+
+      const headerCount = Number(r.headers.get('X-Export-Exported'))
+      const cc = Number.isFinite(headerCount) && headerCount > 0 ? headerCount : confirmedEntries.length
       const pct = entries.length > 0 ? Math.round((cc / entries.length) * 100) : 0
       const langName = LANGUAGES.find(l => l.code === targetLang)?.name || targetLang
       recordAndSyncHistory({
@@ -503,8 +581,13 @@ export default function TranslatePage() {
         detailsKey: 'activity_new_translations',
         detailsParams: { count: cc, percent: pct },
       })
-    } catch (err: any) { setError(err.message) }
-  }, [entries, targetLang, file, poHeaders, formatErrors, t, recordAndSyncHistory, originalBaseFilename])
+      setShowExportPreflight(false)
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      setExporting(false)
+    }
+  }, [preflightReviewed, exporting, entries, targetLang, file, poHeaders, recordAndSyncHistory, originalBaseFilename])
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -795,7 +878,16 @@ export default function TranslatePage() {
                   {/* Only ever shown alongside a fully reviewed batch, so a
                       partially translated batch can move on without waiting
                       for strings the AI never answered for. */}
-                  {canGoNextBatch && (
+                  {atFinalReview && !reviewAcknowledged && (
+                    <button
+                      onClick={handleReviewComplete}
+                      disabled={isTranslating}
+                      className="btn-primary flex items-center gap-2 text-sm"
+                    >
+                      <CheckCircle size={16} />{t('translation_review_complete', 'Review & Complete')}
+                    </button>
+                  )}
+                  {!atFinalReview && canGoNextBatch && (
                     <button
                       onClick={advanceBatch}
                       disabled={isTranslating}
@@ -958,6 +1050,12 @@ export default function TranslatePage() {
           <p className="text-[var(--tx-muted)] mb-1">
             {t('translation_strings_ready', '{count} strings confirmed and ready to export').replace('{count}', String(confirmedCount))}
           </p>
+          {exportPreflight.excluded > 0 && (
+            <p className="text-xs text-amber-500 mb-1">
+              {t('translation_export_excluded_note', '{count} unconfirmed strings are excluded from the export')
+                .replace('{count}', String(exportPreflight.excluded))}
+            </p>
+          )}
           <p className="text-[var(--tx-dim)] text-sm mb-6">
             {t('translation_translated_to_lang', 'Translated to {lang} ({native})')
               .replace('{lang}', languages.find(l => l.code === targetLang)?.name || '')
@@ -965,7 +1063,7 @@ export default function TranslatePage() {
           </p>
 
           <div className="flex flex-col sm:flex-row justify-center gap-3">
-            <button onClick={handleExport} disabled={entries.length === 0} className="btn-primary flex items-center justify-center gap-2">
+            <button onClick={handleExport} disabled={confirmedCount === 0 || exporting} className="btn-primary flex items-center justify-center gap-2">
               <Download size={18} />{t('translation_download_po', 'Download .po File')}
             </button>
             <button onClick={handleStartNew} className="btn-secondary">
@@ -977,6 +1075,95 @@ export default function TranslatePage() {
             <div className="flex items-center justify-center gap-2 text-xs text-[var(--tx-dim)]">
               <Shield size={12} />
               <span>{t('translation_qa_verified', 'QA verified with placeholder integrity checks')}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showExportPreflight && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => { if (!exporting) setShowExportPreflight(false) }}
+        >
+          <div className="glass-card w-full max-w-md p-6 space-y-4" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-[var(--tx-primary)]">
+                {t('translation_export_preflight', 'Export Preflight')}
+              </h3>
+              <button
+                onClick={() => { if (!exporting) setShowExportPreflight(false) }}
+                className="p-1 rounded-lg hover:bg-[var(--surface-overlay)] text-[var(--tx-muted)]"
+                aria-label={t('glossary_close', 'Close')}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p className="text-sm text-[var(--tx-secondary)]">
+              {file?.name || 'messages.po'} → {LANGUAGES.find(l => l.code === targetLang)?.name || targetLang}
+            </p>
+
+            <div className="rounded-lg bg-[var(--surface-overlay)] p-3 space-y-1.5 text-xs">
+              <div className="flex justify-between">
+                <span className="text-[var(--tx-muted)]">{t('translation_export_will_export', 'Will export — confirmed')}</span>
+                <span className="text-emerald-400 font-semibold">{exportPreflight.confirmed}</span>
+              </div>
+              {exportPreflight.reviewing > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-[var(--tx-muted)]">{t('translation_export_excluded_reviewing', 'Excluded — still in Reviewing')}</span>
+                  <span className="text-amber-400">{exportPreflight.reviewing}</span>
+                </div>
+              )}
+              {exportPreflight.pending > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-[var(--tx-muted)]">{t('translation_export_excluded_pending', 'Excluded — Pending')}</span>
+                  <span className="text-[var(--tx-muted)]">{exportPreflight.pending}</span>
+                </div>
+              )}
+              {exportPreflight.otherUnconfirmed > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-[var(--tx-muted)]">{t('translation_export_excluded_other', 'Excluded — unconfirmed')}</span>
+                  <span className="text-[var(--tx-muted)]">{exportPreflight.otherUnconfirmed}</span>
+                </div>
+              )}
+            </div>
+
+            <p className="text-xs text-[var(--tx-muted)]">
+              {t('translation_export_only_confirmed', 'Only confirmed translations are written to the exported .po file. Strings still in Reviewing or Pending are left out.')}
+            </p>
+
+            {error && (
+              <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-400">
+                {error}
+              </div>
+            )}
+
+            <label className="flex items-start gap-2 text-xs text-[var(--tx-secondary)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={preflightReviewed}
+                onChange={e => setPreflightReviewed(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>{t('translation_export_confirm_review', 'I have reviewed these confirmed translations and want to export them.')}</span>
+            </label>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                onClick={() => setShowExportPreflight(false)}
+                disabled={exporting}
+                className="btn-ghost text-sm"
+              >
+                {t('glossary_cancel', 'Cancel')}
+              </button>
+              <button
+                onClick={confirmExport}
+                disabled={!preflightReviewed || exporting || !exportPreflight.canExport}
+                className="btn-primary text-sm flex items-center gap-2"
+              >
+                {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                {t('translation_export_n', 'Export {count} confirmed strings').replace('{count}', String(exportPreflight.confirmed))}
+              </button>
             </div>
           </div>
         </div>

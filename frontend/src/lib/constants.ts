@@ -75,13 +75,18 @@ export const API = {
 } as const
 
 // ── Dashboard Stats ───────────────────────────────────────────────────
-// Fallbacks are replaced by live Launchpad values when the API responds.
+// Only values this tool can actually verify belong here. Glossary counts
+// come from the database and contributor counts from the Launchpad API;
+// when either is unavailable the UI must say so instead of showing a
+// hardcoded fallback.
 
 export const DASHBOARD_STATS = {
-  languages:    4,
-  glossaryTerms: 153,
-  contributors: 116,
-}
+  /** Languages this tool supports (see LANGUAGES). */
+  languages: 4,
+} as const
+
+/** Label shown wherever a live statistic could not be loaded. */
+export const STAT_UNAVAILABLE = 'Unavailable'
 
 // ── AI Translation Config ─────────────────────────────────────────────
 

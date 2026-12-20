@@ -4,6 +4,10 @@
 -- ═══════════════════════════════════════════════════════════════════
 
 -- Users table — identity for contributors
+-- is_admin is never granted by open registration. To promote an existing
+-- account once, set ADMIN_USERNAME=<username> in the server environment and
+-- restart: initDB() applies the promotion on startup (blank values are
+-- ignored and unknown usernames are a no-op).
 CREATE TABLE IF NOT EXISTS users (
   id              SERIAL PRIMARY KEY,
   launchpad_id    VARCHAR(255) NOT NULL UNIQUE,
@@ -67,3 +71,9 @@ CREATE INDEX IF NOT EXISTS idx_user_sessions_expires ON user_sessions(expires_at
 CREATE INDEX IF NOT EXISTS idx_glossary_created_by ON glossary(created_by);
 CREATE INDEX IF NOT EXISTS idx_translation_history_user ON translation_history(user_id);
 CREATE INDEX IF NOT EXISTS idx_translation_history_action ON translation_history(action);
+
+-- Migrations for existing databases (auth columns added in place)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(512);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS note TEXT DEFAULT '';

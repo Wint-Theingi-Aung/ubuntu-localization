@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react'
 import { History, Download, Languages, FileText, Clock, BookOpen, Trash2, Plus, Edit3, Trash } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useAuth } from '@/lib/auth-context'
-import { getHistory, clearHistory, formatTimestamp, type HistoryEntry } from '@/lib/history'
+import { getHistory, clearHistory, mergeHistoryEntries, formatTimestamp, type HistoryEntry } from '@/lib/history'
 
 const actionIcons: Record<string, typeof Languages> = { translate: Languages, export: Download, upload: FileText, glossary: BookOpen, glossary_add: Plus, glossary_update: Edit3, glossary_delete: Trash }
 const actionColors: Record<string, string> = { translate: 'text-ubuntu-orange bg-ubuntu-orange/20', export: 'text-emerald-400 bg-emerald-400/20', upload: 'text-blue-400 bg-blue-400/20', glossary: 'text-purple-400 bg-purple-400/20', glossary_add: 'text-emerald-400 bg-emerald-400/20', glossary_update: 'text-amber-400 bg-amber-400/20', glossary_delete: 'text-red-400 bg-red-400/20' }
@@ -53,19 +53,21 @@ export default function HistoryPage() {
   const [allHistory, setAllHistory] = useState<HistoryEntry[]>([])
   const [filter, setFilter] = useState<string | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [syncError, setSyncError] = useState(false)
 
   const loadHistory = useCallback(async () => {
+    const localEntries = getHistory()
     if (user) {
       try {
         const [historyRes, glossaryRes] = await Promise.all([
-          fetch('/api/history'),
-          fetch('/api/glossary/history?limit=100'),
+          fetch('/api/history', { credentials: 'include' }),
+          fetch('/api/glossary/history?limit=100', { credentials: 'include' }),
         ])
 
-        const generalEntries: HistoryEntry[] = []
+        const remoteEntries: HistoryEntry[] = []
         if (historyRes.ok) {
           const data = await historyRes.json()
-          generalEntries.push(...(data.entries || []))
+          remoteEntries.push(...(data.entries || []))
         }
 
         const glossaryEntries: HistoryEntry[] = []
@@ -77,13 +79,17 @@ export default function HistoryPage() {
           }
         }
 
-        const merged = [...generalEntries, ...glossaryEntries].sort((a, b) => b.timestamp - a.timestamp)
+        // Keep local activity and account history together, one entry each.
+        const merged = mergeHistoryEntries(localEntries, [...remoteEntries, ...glossaryEntries])
         setAllHistory(merged)
+        setSyncError(!historyRes.ok)
       } catch {
-        setAllHistory(getHistory())
+        setAllHistory(localEntries)
+        setSyncError(true)
       }
     } else {
-      setAllHistory(getHistory())
+      setAllHistory(localEntries)
+      setSyncError(false)
     }
   }, [user])
 
@@ -101,11 +107,21 @@ export default function HistoryPage() {
     return allHistory.filter(h => h.action === filter)
   }, [filter, allHistory])
 
-  const handleClear = () => {
-    if (window.confirm(t('history_clear_confirm', 'Are you sure you want to clear all translation history? This cannot be undone.'))) {
-      clearHistory()
-      setRefreshKey(k => k + 1)
+  const handleClear = async () => {
+    if (!window.confirm(t('history_clear_confirm', 'Are you sure you want to clear all translation history? This cannot be undone.'))) {
+      return
     }
+    if (user) {
+      try {
+        const res = await fetch('/api/history', { method: 'DELETE', credentials: 'include' })
+        if (!res.ok) throw new Error('Failed to clear history')
+      } catch {
+        setSyncError(true)
+        return
+      }
+    }
+    clearHistory()
+    setRefreshKey(k => k + 1)
   }
 
   return (
@@ -135,9 +151,15 @@ export default function HistoryPage() {
             </div>
             <div>
               <p className="text-sm text-[var(--tx-secondary)] font-medium">{t('history_signed_in_as', 'Signed in as')} @{user.username}</p>
-              <p className="text-xs text-[var(--tx-muted)] mt-0.5">{t('history_synced_note', 'History is saved to your account and synced across devices')}</p>
+              <p className="text-xs text-[var(--tx-muted)] mt-0.5">{t('history_synced_note', 'History is saved to your account')}</p>
             </div>
           </div>
+        </div>
+      )}
+
+      {user && syncError && (
+        <div className="glass-card p-3 border-l-4 border-amber-500/60 text-xs text-amber-500">
+          {t('history_sync_failed', 'Could not load saved history right now — showing this device’s activity only.')}
         </div>
       )}
 

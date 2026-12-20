@@ -138,3 +138,5 @@ describe('Suggestion status display', () => {
     expect(cls).toContain('amber')
   })
 })
+
+export {}

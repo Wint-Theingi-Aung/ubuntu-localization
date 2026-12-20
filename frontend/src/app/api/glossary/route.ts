@@ -9,6 +9,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
   getDbGlossary,
+  getDbGlossaryCount,
   createGlossarySuggestion,
   queryOne,
   initDB,
@@ -19,10 +20,23 @@ import { getAuthUser } from '@/lib/auth'
 
 // ── GET: List approved glossary entries (public) ────────────────
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     await initDB()
     await seedGlossaryIfEmpty()
+
+    const url = new URL(request.url)
+    if (url.searchParams.get('summary') === '1') {
+      const count = await getDbGlossaryCount()
+      return NextResponse.json({
+        count,
+        provenance: {
+          source: 'Database',
+          fetchedAt: new Date().toISOString(),
+        },
+      })
+    }
+
     const entries = await getDbGlossary()
     return NextResponse.json({ entries })
   } catch (error) {

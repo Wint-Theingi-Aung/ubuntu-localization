@@ -281,3 +281,5 @@ describe('Public glossary GET', () => {
     expect(pendingEntries[0].en).toBe('pending')
   })
 })
+
+export {}

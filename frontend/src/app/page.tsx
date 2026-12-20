@@ -5,6 +5,7 @@ import { Languages, FileCode, FileText, BookOpen, Users, ArrowRight, Sparkles, E
 import Link from 'next/link'
 import { useI18n } from '@/lib/i18n'
 import { LANGUAGES, DASHBOARD_STATS, lpLanguageUrl, lpUbuntuUrl, UBUNTU_RELEASE } from '@/lib/constants'
+import { formatStatValue, provenanceLabel, type StatProvenance } from '@/lib/stats-display'
 import { getHistory, formatTimestamp, type HistoryEntry } from '@/lib/history'
 
 const actionIconMap: Record<string, typeof Languages> = { translate: Languages, export: FileCode, upload: FileText, glossary: BookOpen }
@@ -36,6 +37,9 @@ export default function Dashboard() {
   const [langSource, setLangSource] = useState<Record<string, LanguageSource>>({})
   const [liveTemplateCount, setLiveTemplateCount] = useState<number | null>(null)
   const [liveContributorCount, setLiveContributorCount] = useState<number | null>(null)
+  const [contributorSource, setContributorSource] = useState<StatProvenance>('unavailable')
+  const [glossaryCount, setGlossaryCount] = useState<number | null>(null)
+  const [glossarySource, setGlossarySource] = useState<StatProvenance>('unavailable')
   const [statsLoading, setStatsLoading] = useState(false)
 
   // Fetch translation progress for all languages. Each language is an
@@ -73,15 +77,38 @@ export default function Dashboard() {
       })
 
       const contributorPromise = fetch('/api/contributors?summary=1')
-        .then(res => res.json())
-        .then(data => {
-          if (data.meta?.total > 0) setLiveContributorCount(data.meta.total)
+        .then(async res => {
+          const data = await res.json()
+          if (res.ok && typeof data.meta?.total === 'number' && data.meta.total > 0) {
+            setLiveContributorCount(data.meta.total)
+            setContributorSource(data.error || data.stale ? 'cached' : 'live')
+          } else {
+            setLiveContributorCount(null)
+            setContributorSource('unavailable')
+          }
         })
         .catch(() => {
-          // Use static fallback
+          setLiveContributorCount(null)
+          setContributorSource('unavailable')
         })
 
-      await Promise.all([...promises, contributorPromise])
+      const glossaryPromise = fetch('/api/glossary?summary=1')
+        .then(async res => {
+          const data = await res.json()
+          if (res.ok && typeof data.count === 'number' && Number.isFinite(data.count)) {
+            setGlossaryCount(data.count)
+            setGlossarySource('database')
+          } else {
+            setGlossaryCount(null)
+            setGlossarySource('unavailable')
+          }
+        })
+        .catch(() => {
+          setGlossaryCount(null)
+          setGlossarySource('unavailable')
+        })
+
+      await Promise.all([...promises, contributorPromise, glossaryPromise])
 
       // A language whose refresh failed keeps whatever was last shown for it;
       // only languages with no verified data at all are 'unavailable'.
@@ -130,10 +157,10 @@ export default function Dashboard() {
   const statsWarning = !statsLoading && (cachedLanguages.length > 0 || missingLanguages.length > 0)
 
   const stats = [
-    { label: t('dashboard_languages', 'Languages'), value: String(DASHBOARD_STATS.languages), icon: Languages, color: 'text-ubuntu-orange', bg: 'bg-ubuntu-orange/10', href: '/translate' },
-    { label: t('dashboard_templates', 'Templates'), value: liveTemplateCount === null ? '—' : String(liveTemplateCount), icon: FileCode, color: 'text-purple-400', bg: 'bg-purple-500/10', href: '/templates' },
-    { label: t('dashboard_glossary_terms', 'Glossary Terms'), value: String(DASHBOARD_STATS.glossaryTerms), icon: BookOpen, color: 'text-emerald-400', bg: 'bg-emerald-500/10', href: '/glossary' },
-    { label: t('dashboard_contributors', 'Contributors'), value: String(liveContributorCount ?? DASHBOARD_STATS.contributors), icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10', href: '/contributors' },
+    { label: t('dashboard_languages', 'Languages'), value: formatStatValue(DASHBOARD_STATS.languages), provenance: provenanceLabel('supported', t), icon: Languages, color: 'text-ubuntu-orange', bg: 'bg-ubuntu-orange/10', href: '/translate' },
+    { label: t('dashboard_templates', 'Templates'), value: formatStatValue(liveTemplateCount), provenance: provenanceLabel(liveTemplateCount === null ? 'unavailable' : 'live', t), icon: FileCode, color: 'text-purple-400', bg: 'bg-purple-500/10', href: '/templates' },
+    { label: t('dashboard_glossary_terms', 'Glossary Terms'), value: formatStatValue(glossaryCount), provenance: provenanceLabel(glossarySource, t), icon: BookOpen, color: 'text-emerald-400', bg: 'bg-emerald-500/10', href: '/glossary' },
+    { label: t('dashboard_contributors', 'Contributors'), value: formatStatValue(liveContributorCount), provenance: provenanceLabel(contributorSource, t), icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10', href: '/contributors' },
   ]
 
   const quickActions = [
@@ -166,8 +193,9 @@ export default function Dashboard() {
                 <stat.icon className={stat.color} size={24} />
               </div>
               <div>
-                <p className="text-2xl font-bold text-[var(--tx-primary)]">{stat.value}</p>
+                <p className={`font-bold text-[var(--tx-primary)] ${stat.value === 'Unavailable' ? 'text-sm' : 'text-2xl'}`}>{stat.value}</p>
                 <p className="text-sm text-[var(--tx-secondary)]">{stat.label}</p>
+                <p className="text-[10px] text-[var(--tx-dim)] mt-0.5">{stat.provenance}</p>
               </div>
             </div>
           </Link>
