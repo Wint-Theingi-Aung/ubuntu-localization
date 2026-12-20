@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
+import { cookies } from 'next/headers'
 import './globals.css'
 import { I18nProvider } from '@/lib/i18n'
+import { normalizeUiLang } from '@/lib/ui-locale'
 import { AuthProvider } from '@/lib/auth-context'
 import { ClientLayout } from '@/components/ClientLayout'
 
@@ -40,10 +42,13 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const cookieLang = cookies().get('ubuntu-locale')?.value
+  const initialLang = normalizeUiLang(cookieLang)
+
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang={initialLang} className="dark" suppressHydrationWarning>
       <body className="min-h-screen transition-colors duration-300" suppressHydrationWarning>
-        <I18nProvider>
+        <I18nProvider initialLang={initialLang}>
           <AuthProvider>
             <ClientLayout>
               {children}

@@ -6,8 +6,9 @@ import my from '@/data/i18n/my.json'
 import shn from '@/data/i18n/shn.json'
 import mnw from '@/data/i18n/mnw.json'
 import ksw from '@/data/i18n/ksw.json'
+import { normalizeUiLang, type UiLanguageCode } from './ui-locale'
 
-type LanguageCode = 'en' | 'my' | 'shn' | 'mnw' | 'ksw'
+type LanguageCode = UiLanguageCode
 
 interface I18nContextType {
   lang: LanguageCode
@@ -28,21 +29,25 @@ const langNames: Record<string, string> = {
   ksw: 'စှီၤကရိ',
 }
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<LanguageCode>('en')
+
+export function I18nProvider({ children, initialLang = 'en' }: { children: ReactNode; initialLang?: LanguageCode }) {
+  const [lang, setLangState] = useState<LanguageCode>(normalizeUiLang(initialLang))
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem('ubuntu-locale')
-      if (stored && ['en', 'my', 'shn', 'mnw', 'ksw'].includes(stored)) {
-        setLangState(stored as LanguageCode)
-      }
+      const resolved = normalizeUiLang(stored || initialLang)
+      setLangState(resolved)
+      // Keep cookie in sync for SSR on next request.
+      document.cookie = `ubuntu-locale=${resolved}; path=/; max-age=31536000; samesite=lax`
     } catch {}
-  }, [])
+  }, [initialLang])
 
   const setLang = useCallback((newLang: LanguageCode) => {
-    setLangState(newLang)
-    localStorage.setItem('ubuntu-locale', newLang)
+    const resolved = normalizeUiLang(newLang)
+    setLangState(resolved)
+    try { localStorage.setItem('ubuntu-locale', resolved) } catch {}
+    try { document.cookie = `ubuntu-locale=${resolved}; path=/; max-age=31536000; samesite=lax` } catch {}
   }, [])
 
   const t = useCallback(
