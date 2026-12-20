@@ -28,7 +28,13 @@ export interface PoEntry {
   translatorComments?: string[]
   /** Previous-message comments (`#| ...`) preserved for round-tripping. */
   previousComments?: string[]
+  /** Original comment line order for semantic round-trip preservation. */
+  commentOrder?: Array<{ kind: 'translator' | 'extracted' | 'reference' | 'flag' | 'previous'; value: string }>
 }
+
+export type PoOrderedBlock =
+  | { kind: 'entry'; entryIndex: number }
+  | { kind: 'obsolete'; raw: string }
 
 export interface ParsedPo {
   filename: string
@@ -42,11 +48,14 @@ export interface ParsedPo {
   all_entries: PoEntry[]
   untranslated: PoEntry[]
   po_headers: Record<string, string>
+  /** Original block order, including preserved obsolete #~ blocks. */
+  ordered_blocks?: PoOrderedBlock[]
 }
 
 export function parsePoFile(content: string, filename: string): ParsedPo {
   const entries: PoEntry[] = []
   const headers: Record<string, string> = {}
+  const orderedBlocks: PoOrderedBlock[] = []
 
   const normalized = content.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 
@@ -69,6 +78,7 @@ export function parsePoFile(content: string, filename: string): ParsedPo {
     const extractedComments: string[] = []
     const translatorComments: string[] = []
     const previousComments: string[] = []
+    const commentOrder: NonNullable<PoEntry['commentOrder']> = []
     let obsolete = false
 
     type ActiveField =
@@ -90,16 +100,25 @@ export function parsePoFile(content: string, filename: string): ParsedPo {
             const clean = flag.trim()
             if (clean && !flags.includes(clean)) flags.push(clean)
           }
+          commentOrder.push({ kind: 'flag', value: line.slice(2).trim() })
         } else if (line.startsWith('#:')) {
           const occ = line.slice(2).trim()
           if (occ) occurrences.push(occ)
+          commentOrder.push({ kind: 'reference', value: occ })
         } else if (line.startsWith('#.')) {
-          extractedComments.push(line.slice(2).trim())
+          const value = line.slice(2).trim()
+          extractedComments.push(value)
+          commentOrder.push({ kind: 'extracted', value })
         } else if (line.startsWith('#|')) {
-          previousComments.push(line.slice(2).trim())
+          const value = line.slice(2).trim()
+          previousComments.push(value)
+          commentOrder.push({ kind: 'previous', value })
         } else {
           const comment = line.slice(1).trim()
-          if (comment) translatorComments.push(comment)
+          if (comment) {
+            translatorComments.push(comment)
+            commentOrder.push({ kind: 'translator', value: comment })
+          }
         }
         continue
       }
@@ -159,7 +178,12 @@ export function parsePoFile(content: string, filename: string): ParsedPo {
       }
     }
 
-    if (obsolete) continue
+    if (obsolete) {
+      // Preserve obsolete #~ blocks for round-trip, but keep them out of the
+      // active translation workflow.
+      orderedBlocks.push({ kind: 'obsolete', raw: block.replace(/\r\n?/g, '\n').trimEnd() })
+      continue
+    }
 
     // Skip empty msgid (header entry)
     if (!msgid) {
@@ -199,9 +223,11 @@ export function parsePoFile(content: string, filename: string): ParsedPo {
       tcomment: extractedComments.length ? extractedComments.join('\n') : undefined,
       translatorComments: translatorComments.length ? translatorComments : undefined,
       previousComments: previousComments.length ? previousComments : undefined,
+      commentOrder: commentOrder.length ? commentOrder : undefined,
     }
 
     entries.push(entry)
+    orderedBlocks.push({ kind: 'entry', entryIndex: index })
     index++
   }
 
@@ -222,6 +248,7 @@ export function parsePoFile(content: string, filename: string): ParsedPo {
     all_entries: entries,
     untranslated: untranslated,
     po_headers: headers,
+    ordered_blocks: orderedBlocks,
   }
 }
 
@@ -268,9 +295,15 @@ export function getPluralFormsCount(headers: Record<string, string> | undefined,
   return 1
 }
 
+export interface GeneratePoOptions {
+  orderedBlocks?: PoOrderedBlock[]
+  obsoleteRawBlocks?: string[]
+}
+
 export function generatePoContent(
   entries: PoEntry[],
-  headers: Record<string, string>
+  headers: Record<string, string>,
+  options: GeneratePoOptions = {},
 ): string {
   let output = ''
 
@@ -283,27 +316,41 @@ export function generatePoContent(
   }
   output += '\n'
 
-  // Entries
-  for (const entry of entries) {
-    if (entry.translatorComments?.length) {
-      for (const comment of entry.translatorComments) {
-        for (const part of comment.split('\n')) output += `# ${part}\n`
+  const emitEntry = (entry: PoEntry) => {
+    if (entry.commentOrder && entry.commentOrder.length > 0) {
+      for (const c of entry.commentOrder) {
+        const prefix = c.kind === 'translator' ? '#'
+          : c.kind === 'extracted' ? '#.'
+          : c.kind === 'reference' ? '#:'
+          : c.kind === 'flag' ? '#,'
+          : '#|'
+        for (const part of String(c.value ?? '').split('\n')) {
+          if (prefix === '#') output += part ? `# ${part}\n` : '#\n'
+          else output += `${prefix} ${part}\n`
+        }
+      }
+    } else {
+      if (entry.translatorComments?.length) {
+        for (const comment of entry.translatorComments) {
+          for (const part of comment.split('\n')) output += `# ${part}\n`
+        }
+      }
+      if (entry.tcomment) {
+        for (const part of entry.tcomment.split('\n')) output += `#. ${part}\n`
+      }
+      for (const occ of entry.occurrences) {
+        for (const part of occ.split('\n')) output += `#: ${part}\n`
+      }
+      if (entry.flags.length) {
+        output += `#, ${entry.flags.join(', ')}\n`
+      }
+      if (entry.previousComments?.length) {
+        for (const comment of entry.previousComments) {
+          for (const part of comment.split('\n')) output += `#| ${part}\n`
+        }
       }
     }
-    if (entry.tcomment) {
-      for (const part of entry.tcomment.split('\n')) output += `#. ${part}\n`
-    }
-    for (const occ of entry.occurrences) {
-      for (const part of occ.split('\n')) output += `#: ${part}\n`
-    }
-    if (entry.flags.length) {
-      output += `#, ${entry.flags.join(', ')}\n`
-    }
-    if (entry.previousComments?.length) {
-      for (const comment of entry.previousComments) {
-        for (const part of comment.split('\n')) output += `#| ${part}\n`
-      }
-    }
+
     if (entry.msgctxt) {
       output += `msgctxt "${escapePo(entry.msgctxt)}"\n`
     }
@@ -323,6 +370,34 @@ export function generatePoContent(
       output += `msgstr "${escapePo(entry.msgstr)}"\n`
     }
     output += '\n'
+  }
+
+  const byIndex = new Map<number, PoEntry>()
+  for (const entry of entries) byIndex.set(entry.index, entry)
+
+  const orderedBlocks = options.orderedBlocks
+  if (orderedBlocks && orderedBlocks.length > 0) {
+    for (const block of orderedBlocks) {
+      if (block.kind === 'obsolete') {
+        if (block.raw && block.raw.trim().length > 0) {
+          output += block.raw.replace(/\r\n?/g, '\n').trimEnd() + '\n\n'
+        }
+        continue
+      }
+      const entry = byIndex.get(block.entryIndex)
+      if (entry) emitEntry(entry)
+    }
+    // Emit any entries not referenced by orderedBlocks (defensive).
+    for (const entry of entries) {
+      if (!orderedBlocks.some(b => b.kind === 'entry' && b.entryIndex === entry.index)) {
+        emitEntry(entry)
+      }
+    }
+  } else {
+    for (const entry of entries) emitEntry(entry)
+    for (const raw of options.obsoleteRawBlocks || []) {
+      if (raw && raw.trim().length > 0) output += raw.replace(/\r\n?/g, '\n').trimEnd() + '\n\n'
+    }
   }
 
   return output

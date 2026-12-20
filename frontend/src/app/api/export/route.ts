@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { language_code, filename, po_headers } = body
+    const { language_code, filename, po_headers, ordered_blocks } = body
     if (language_code !== undefined && !isSupportedTranslationLang(language_code)) {
       return NextResponse.json(
         { error: `Unsupported language code "${String(language_code)}". Supported: my, shn, mnw, ksw.` },
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     }
     const headers: Record<string, string> = { ...defaultHeaders, ...(po_headers || {}) }
 
-    // Generate .po content — preserve entry metadata from upload
+    // Generate .po content — preserve entry metadata and obsolete blocks from upload.
     const poContent = generatePoContent(
       entries.map((e) => ({
         index: e.index,
@@ -95,8 +95,10 @@ export async function POST(request: NextRequest) {
         tcomment: e.tcomment || undefined,
         translatorComments: e.translatorComments,
         previousComments: e.previousComments,
+        commentOrder: e.commentOrder,
       })),
-      headers
+      headers,
+      { orderedBlocks: Array.isArray(ordered_blocks) ? ordered_blocks : undefined }
     )
 
     // Build timestamped filename

@@ -23,6 +23,7 @@ export interface ExportableEntry {
   tcomment?: string
   translatorComments?: string[]
   previousComments?: string[]
+  commentOrder?: Array<{ kind: 'translator' | 'extracted' | 'reference' | 'flag' | 'previous'; value: string }>
 }
 
 export interface ExportPartition<T extends ExportableEntry> {

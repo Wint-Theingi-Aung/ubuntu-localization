@@ -27,6 +27,7 @@ export interface TranslationEntry {
   msgstr_plural?: string[]
   translatorComments?: string[]
   previousComments?: string[]
+  commentOrder?: Array<{ kind: 'translator' | 'extracted' | 'reference' | 'flag' | 'previous'; value: string }>
 }
 
 /** Shape returned by POST /api/upload in `all_entries`. */
@@ -42,6 +43,7 @@ export interface UploadedPoEntry {
   msgstr_plural?: string[]
   translatorComments?: string[]
   previousComments?: string[]
+  commentOrder?: Array<{ kind: 'translator' | 'extracted' | 'reference' | 'flag' | 'previous'; value: string }>
 }
 
 /**

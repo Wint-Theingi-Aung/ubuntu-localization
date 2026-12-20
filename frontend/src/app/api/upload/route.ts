@@ -91,6 +91,7 @@ export async function POST(request: NextRequest) {
         previousComments: e.previousComments,
       })),
       po_headers: parsed.po_headers,
+      ordered_blocks: parsed.ordered_blocks || [],
     })
   } catch (error) {
     console.error('Upload error:', error)

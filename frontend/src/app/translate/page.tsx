@@ -36,6 +36,7 @@ export default function TranslatePage() {
   const [error, setError] = useState<string | null>(null)
   const [expandedEntry, setExpandedEntry] = useState<number | null>(null)
   const [poHeaders, setPoHeaders] = useState<Record<string, string>>({})
+  const [orderedBlocks, setOrderedBlocks] = useState<any[]>([])
   const [reviewMode, setReviewMode] = useState(false)
   const [formatErrors, setFormatErrors] = useState<Record<number, string>>({})
   const [initialUploadTimestamp, setInitialUploadTimestamp] = useState<string>('')
@@ -212,6 +213,7 @@ export default function TranslatePage() {
     setOriginalBaseFilename(initial.originalBaseFilename)
     setTemplateFilename(initial.templateFilename)
     setPoHeaders({})
+    setOrderedBlocks([])
     setIsTranslating(false)
     setReviewAcknowledged(false)
     setShowExportPreflight(false)
@@ -381,6 +383,7 @@ export default function TranslatePage() {
       const session = buildFreshSession(d.all_entries, d.filename || 'messages.po')
       setEntries(session.entries)
       setPoHeaders(d.po_headers || {})
+      setOrderedBlocks(Array.isArray(d.ordered_blocks) ? d.ordered_blocks : [])
       setInitialConfirmedCount(session.initialConfirmedCount)
       setOriginalBaseFilename(session.originalBaseFilename)
       setTemplateFilename(session.templateFilename)
@@ -581,11 +584,13 @@ export default function TranslatePage() {
             tcomment: e.tcomment || '',
             translatorComments: e.translatorComments,
             previousComments: e.previousComments,
+            commentOrder: (e as any).commentOrder,
           })),
           confirmed: true,
           language_code: targetLang,
           filename: `${originalBaseFilename || (file?.name || 'messages.po').replace(/\.po$/, '')}.po`,
           po_headers: poHeaders,
+          ordered_blocks: orderedBlocks,
         }),
       })
       if (!r.ok) {
