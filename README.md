@@ -224,6 +224,15 @@ Set `GOOGLE_API_KEY` as an environment variable in the Vercel dashboard.
 | `/api/auth/{login,register,logout,me}` | POST/GET | Launchpad OAuth session auth |
 | `/api/admin/ui-translations` | — | Admin UI translation management |
 
+## Security Notes and Known Limitations
+
+- **Export review state is client-reported.** `/api/export` rejects requests without an explicit acknowledgement and refuses to export any entry that is not marked `confirmed`, so the normal UI workflow cannot leak unreviewed strings. However, confirmation status travels in the request body from the browser, so it is **not tamper-proof**: a crafted client can label entries `confirmed`. Closing this gap requires server-persisted translation/review state (see below).
+- **History is session-scoped.** `/api/history` derives the user id from the session cookie only; `userId` query/body values are ignored.
+
+### Future architecture recommendations
+
+- **Server-persisted translation/review state:** store each upload session's entries and per-entry review status (`pending` / `reviewing` / `confirmed`) on the server, tied to the authenticated user. Export would then read confirmed entries from that server-side record instead of trusting a client-supplied `status` field, making the review gate tamper-proof.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, translation guidelines, and the pull request workflow.

@@ -1,5 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════
 // EXPORT GATE — only explicitly confirmed entries may leave the tool
+//
+// SECURITY LIMITATION: the status field is reported by the client, so this
+// gate protects the normal workflow but is not tamper-proof. A future
+// architecture should persist translation/review state on the server and
+// read confirmed entries from there. See README "Security Notes and Known
+// Limitations".
 // ═══════════════════════════════════════════════════════════════════
 
 export type ExportEntryStatus = 'pending' | 'reviewing' | 'confirmed'
