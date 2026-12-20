@@ -9,7 +9,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "jest",
+    "test:manual": "jest --testMatch '**/__tests__/manual/**/*.integration.ts'"
   },
   "dependencies": {
     "clsx": "^2.1.0",

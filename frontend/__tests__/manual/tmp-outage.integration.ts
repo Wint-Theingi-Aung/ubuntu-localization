@@ -1,13 +1,21 @@
 /**
- * TEMPORARY manual integration check (not part of the suite).
+ * MANUAL INTEGRATION TEST — excluded from the default jest suite.
  *
  * Uses the real Postgres snapshot store against a real Launchpad outage
- * simulated by failing only the template fetch.
+ * simulated by failing only the template fetch. Requires a reachable
+ * database and a populated snapshot (see frontend/.env), so it is
+ * classified as a manual integration test instead of a unit test.
+ *
+ * Run explicitly with:
+ *   npm run test:manual
+ *
+ * Failures here are genuine environment/integration regressions — never
+ * suppress them; fix the store or the outage fallback instead.
  */
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 
-const envFile = path.join(__dirname, '..', '.env')
+const envFile = path.join(__dirname, '..', '..', '.env')
 if (fs.existsSync(envFile)) {
   for (const line of fs.readFileSync(envFile, 'utf8').split('\n')) {
     const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*"?([^"\n]*)"?\s*$/)
@@ -19,7 +27,7 @@ jest.setTimeout(120_000)
 
 const mockFetchLanguageTemplates = jest.fn()
 
-jest.mock('../src/lib/launchpad-templates', () => ({
+jest.mock('../../src/lib/launchpad-templates', () => ({
   fetchLanguageTemplates: (...args: unknown[]) => mockFetchLanguageTemplates(...args),
 }))
 
@@ -27,7 +35,7 @@ const EXPECTED: Record<string, number> = { my: 76730, shn: 1633, mnw: 6792, ksw:
 
 async function call(lang: string, mode = 'aggregate') {
   jest.resetModules()
-  const route = await import('../src/app/api/translation-progress/route')
+  const route = await import('../../src/app/api/translation-progress/route')
   const request = { url: `http://localhost/api/translation-progress?lang=${lang}&mode=${mode}` }
   const response = await route.GET(request as never)
   return { status: response.status, body: await response.json() }

@@ -16,17 +16,29 @@ describe('formatTime — safe date formatter', () => {
     return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   }
 
+  // Locale note: toLocaleDateString() renders digits per the runtime locale
+  // (e.g. Burmese numerals under my-MM), so assertions compare against the
+  // same locale-formatted values instead of hardcoded ASCII digits.
   it('formats a valid ISO 8601 string', () => {
-    const result = formatTime('2025-01-15T10:30:00.000Z')
+    const iso = '2025-01-15T10:30:00.000Z'
+    const result = formatTime(iso)
+    const d = new Date(iso)
     expect(result).not.toBe('Unknown date')
-    expect(result).toContain('2025')
+    expect(result).toBe(
+      d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    )
+    expect(result).not.toContain('NaN')
   })
 
   it('formats a valid numeric timestamp', () => {
     const ts = new Date('2025-06-01T12:00:00Z').getTime()
     const result = formatTime(ts)
+    const d = new Date(ts)
     expect(result).not.toBe('Unknown date')
-    expect(result).toContain('2025')
+    expect(result).toBe(
+      d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    )
+    expect(result).not.toContain('NaN')
   })
 
   it('returns "Unknown date" for null', () => {
