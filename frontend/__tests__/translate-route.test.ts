@@ -10,6 +10,15 @@
 const mockInitDB = jest.fn()
 const mockGetGlossary = jest.fn()
 const mockTranslateBatch = jest.fn()
+const mockResetRateLimits = jest.fn()
+
+jest.mock('../src/lib/api-guard', () => {
+  const actual = jest.requireActual('../src/lib/api-guard')
+  return {
+    ...actual,
+    _resetRateLimitsForTests: (...args: unknown[]) => mockResetRateLimits(...args),
+  }
+})
 
 jest.mock('../src/lib/db', () => ({
   initDB: (...args: unknown[]) => mockInitDB(...args),
@@ -45,6 +54,10 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockInitDB.mockResolvedValue(undefined)
   mockGetGlossary.mockResolvedValue([])
+  // Keep the real rate-limit state clean between tests.
+  const actual = jest.requireActual('../src/lib/api-guard')
+  actual._resetRateLimitsForTests()
+  mockResetRateLimits.mockImplementation(() => actual._resetRateLimitsForTests())
 })
 
 describe('POST /api/translate', () => {
@@ -141,6 +154,26 @@ describe('POST /api/translate', () => {
 
     expect(status).toBe(502)
     expect(body.failures).toHaveLength(3)
+  })
+
+  it('rate limits excessive translate requests', async () => {
+    mockTranslateBatch.mockResolvedValue({ slots: ['ok', 'ok', 'ok'], failures: [] })
+
+    let lastStatus = 200
+    for (let i = 0; i < 31; i++) {
+      const res = await call({ entries: ENTRIES, target_lang: 'my' })
+      lastStatus = res.status
+    }
+
+    expect(lastStatus).toBe(429)
+  })
+
+  it('rejects unsupported target languages', async () => {
+    const { status, body } = await call({ entries: ENTRIES, target_lang: 'en' })
+
+    expect(status).toBe(400)
+    expect(body.error).toContain('Unsupported language code')
+    expect(mockTranslateBatch).not.toHaveBeenCalled()
   })
 
   it('surfaces a missing API key instead of reporting a silent failure', async () => {

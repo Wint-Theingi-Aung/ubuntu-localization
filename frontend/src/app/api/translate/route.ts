@@ -1,16 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { translateBatch, verifyTranslation } from '@/lib/translate'
 import { getGlossaryForTranslation, initDB } from '@/lib/db'
+import { checkRateLimit, getClientIp, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
 
 const LANGUAGES: Record<string, string> = {
   my: 'Burmese',
   shn: 'Shan',
   mnw: 'Mon',
-  ksw: 'S\'gaw Karen',
+  ksw: "S'gaw Karen",
 }
+
+const MAX_BATCH_ENTRIES = 50
 
 export async function POST(request: NextRequest) {
   try {
+    const rate = checkRateLimit({
+      key: `translate:${getClientIp(request)}`,
+      limit: 30,
+      windowMs: 60_000,
+    })
+    if (!rate.ok) {
+      const limited = rateLimitResponse(rate.resetAt)
+      return NextResponse.json(limited.body, { status: limited.status, headers: limited.headers })
+    }
+
     const body = await request.json()
     const { entries, target_lang } = body
 
@@ -21,7 +34,20 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    if (entries.length > MAX_BATCH_ENTRIES) {
+      return NextResponse.json(
+        { error: `Too many entries. Maximum batch size is ${MAX_BATCH_ENTRIES}.` },
+        { status: 400 }
+      )
+    }
+
     const langCode = target_lang || 'my'
+    if (!isSupportedTranslationLang(langCode)) {
+      return NextResponse.json(
+        { error: `Unsupported language code "${String(langCode)}". Supported: my, shn, mnw, ksw.` },
+        { status: 400 }
+      )
+    }
     const langName = LANGUAGES[langCode] || 'Burmese'
 
     // Fetch glossary terms for the target language

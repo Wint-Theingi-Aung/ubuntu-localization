@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generatePoContent } from '@/lib/po-parser'
-import { describeTranslationIssues } from '@/lib/translate'
+import { describeEntryTranslationIssues } from '@/lib/translate'
 import { partitionExportEntries, validateExportRequest } from '@/lib/export-gate'
+import { checkRateLimit, getClientIp, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
 
 export async function POST(request: NextRequest) {
   try {
+    const rate = checkRateLimit({
+      key: `export:${getClientIp(request)}`,
+      limit: 30,
+      windowMs: 60_000,
+    })
+    if (!rate.ok) {
+      const limited = rateLimitResponse(rate.resetAt)
+      return NextResponse.json(limited.body, { status: limited.status, headers: limited.headers })
+    }
+
     const body = await request.json()
 
     // Server-side gate: the request must carry an explicit review
@@ -18,6 +29,12 @@ export async function POST(request: NextRequest) {
     }
 
     const { language_code, filename, po_headers } = body
+    if (language_code !== undefined && !isSupportedTranslationLang(language_code)) {
+      return NextResponse.json(
+        { error: `Unsupported language code "${String(language_code)}". Supported: my, shn, mnw, ksw.` },
+        { status: 400 }
+      )
+    }
     const partition = partitionExportEntries(validation.entries)
 
     if (partition.confirmed.length === 0) {
@@ -33,10 +50,8 @@ export async function POST(request: NextRequest) {
     // A translation that dropped %s, en_US or a tag is not exported as-is.
     const mismatchIndices = new Set<number>()
     for (const entry of entries) {
-      if (entry.msgstr && entry.msgid) {
-        if (describeTranslationIssues(entry.msgid, entry.msgstr, language_code)) {
-          mismatchIndices.add(entry.index)
-        }
+      if (entry.msgid && describeEntryTranslationIssues(entry, language_code)) {
+        mismatchIndices.add(entry.index)
       }
     }
 
@@ -45,6 +60,9 @@ export async function POST(request: NextRequest) {
       for (const entry of entries) {
         if (mismatchIndices.has(entry.index)) {
           entry.msgstr = ''
+          if (Array.isArray(entry.msgstr_plural)) {
+            entry.msgstr_plural = entry.msgstr_plural.map(() => '')
+          }
         }
       }
     }
@@ -68,11 +86,15 @@ export async function POST(request: NextRequest) {
       entries.map((e) => ({
         index: e.index,
         msgid: e.msgid,
+        msgid_plural: e.msgid_plural,
         msgstr: e.msgstr,
+        msgstr_plural: e.msgstr_plural,
         msgctxt: e.msgctxt || undefined,
         flags: e.flags || [],
         occurrences: e.occurrences || [],
         tcomment: e.tcomment || undefined,
+        translatorComments: e.translatorComments,
+        previousComments: e.previousComments,
       })),
       headers
     )
@@ -85,7 +107,11 @@ export async function POST(request: NextRequest) {
       .replace(/\.pot?$/, '')
       .replace(/-\d{4}-\d{2}-\d{2}-\d{6}/g, '')
 
-    const exportedCount = entries.filter(e => e.msgstr && e.msgstr.trim().length > 0).length
+    const exportedCount = entries.filter(e =>
+      Array.isArray(e.msgstr_plural)
+        ? e.msgstr_plural.length > 0 && e.msgstr_plural.every(f => f.trim().length > 0)
+        : e.msgstr && e.msgstr.trim().length > 0
+    ).length
 
     // Return as downloadable file
     return new NextResponse(poContent, {

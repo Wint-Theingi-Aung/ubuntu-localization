@@ -1,13 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { parsePoFile } from '@/lib/po-parser'
+import { checkRateLimit, getClientIp, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024 // 50MB
 
 export async function POST(request: NextRequest) {
   try {
+    const rate = checkRateLimit({
+      key: `upload:${getClientIp(request)}`,
+      limit: 20,
+      windowMs: 60_000,
+    })
+    if (!rate.ok) {
+      const limited = rateLimitResponse(rate.resetAt)
+      return NextResponse.json(limited.body, { status: limited.status, headers: limited.headers })
+    }
+
     const formData = await request.formData()
     const file = formData.get('file') as File | null
     const targetLang = formData.get('target_lang') as string || 'my'
+
+    if (!isSupportedTranslationLang(targetLang)) {
+      return NextResponse.json(
+        { error: `Unsupported language code "${String(targetLang)}". Supported: my, shn, mnw, ksw.` },
+        { status: 400 }
+      )
+    }
 
     // Validate file presence
     if (!file || !file.name) {
@@ -48,21 +66,29 @@ export async function POST(request: NextRequest) {
       entries: parsed.untranslated.map(e => ({
         index: e.index,
         msgid: e.msgid,
+        msgid_plural: e.msgid_plural,
         msgstr: '',
+        msgstr_plural: e.msgstr_plural?.map(() => ''),
         msgctxt: e.msgctxt,
         flags: e.flags,
         occurrences: e.occurrences,
         tcomment: e.tcomment,
+        translatorComments: e.translatorComments,
+        previousComments: e.previousComments,
         status: 'pending',
       })),
       all_entries: parsed.all_entries.map(e => ({
         index: e.index,
         msgid: e.msgid,
+        msgid_plural: e.msgid_plural,
         msgstr: e.msgstr,
+        msgstr_plural: e.msgstr_plural,
         msgctxt: e.msgctxt,
         flags: e.flags,
         occurrences: e.occurrences,
         tcomment: e.tcomment,
+        translatorComments: e.translatorComments,
+        previousComments: e.previousComments,
       })),
       po_headers: parsed.po_headers,
     })
