@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { translateBatch, verifyTranslation } from '@/lib/translate'
+import { translateBatch, translatePluralEntry, verifyTranslation, verifyPluralTranslation } from '@/lib/translate'
 import { getGlossaryForTranslation, initDB } from '@/lib/db'
 import { checkRateLimit, getClientIp, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
 
@@ -59,31 +59,80 @@ export async function POST(request: NextRequest) {
       // Glossary fetch failed — continue without glossary context
     }
 
-    // Extract msgids
-    const msgids = entries.map((e: { msgid: string }) => e.msgid)
+    type ReqEntry = { index: number; msgid: string; msgid_plural?: string; nplurals?: number }
 
-    // Translate the batch (with glossary context). The call is chunked and
-    // retried internally, so one unanswered string never stops the others:
-    // `slots` lines up with `entries` (a null slot means that string has no
-    // usable translation) and `failures` explains every null.
-    const { slots, failures } = await translateBatch(msgids, langName, langCode, glossaryTerms)
-    const failureByPosition = new Map(failures.map(f => [f.index, f]))
+    const isPluralEntry = (e: ReqEntry) =>
+      typeof e.msgid_plural === 'string' && e.msgid_plural.length > 0
+
+    const singularPositions: number[] = []
+    const pluralPositions: number[] = []
+    ;(entries as ReqEntry[]).forEach((e, i) => {
+      if (isPluralEntry(e)) pluralPositions.push(i)
+      else singularPositions.push(i)
+    })
+
+    // Translate singular entries via the existing batch path (behavior preserved).
+    const singularTexts = singularPositions.map(i => (entries[i] as ReqEntry).msgid)
+    const singularResult = singularPositions.length > 0
+      ? await translateBatch(singularTexts, langName, langCode, glossaryTerms)
+      : { slots: [] as (string | null)[], failures: [] as Array<{ index: number; reason: string; kind: 'rate_limit' | 'untranslated' | 'error' }> }
+    const singularFailureByPosition = new Map(singularResult.failures.map(f => [f.index, f]))
+
+    // Translate plural entries individually so each required form is produced.
+    const pluralResults = new Map<number, Awaited<ReturnType<typeof translatePluralEntry>>>()
+    for (const pos of pluralPositions) {
+      const e = entries[pos] as ReqEntry
+      const npluralsRaw = typeof e.nplurals === 'number' && e.nplurals > 0 ? e.nplurals : 1
+      const nplurals = Math.max(1, Math.min(10, Math.floor(npluralsRaw)))
+      const result = await translatePluralEntry(
+        { index: pos, msgid: e.msgid, msgid_plural: e.msgid_plural || '', nplurals },
+        langName,
+        langCode,
+        glossaryTerms,
+      )
+      pluralResults.set(pos, result)
+    }
 
     const results: Array<{
       index: number
       msgid: string
       translated: string
+      translated_plural?: string[]
       qa_passed: boolean
       qa_checks: ReturnType<typeof verifyTranslation>['checks']
     }> = []
     const failed: number[] = []
     const failureReasons: Array<{ index: number; reason: string; kind: string }> = []
 
-    entries.forEach((entry: { index: number; msgid: string }, i: number) => {
-      const translated = slots[i]
+    entries.forEach((entry: ReqEntry, i: number) => {
+      if (isPluralEntry(entry)) {
+        const pr = pluralResults.get(i)
+        if (!pr || !pr.forms || pr.forms.length === 0) {
+          failed.push(entry.index)
+          failureReasons.push({
+            index: entry.index,
+            reason: pr?.reason || 'no usable plural translation was returned',
+            kind: pr?.kind || 'untranslated',
+          })
+          return
+        }
+        const qa = verifyPluralTranslation(entry.msgid, entry.msgid_plural, pr.forms, entry.index, langCode)
+        results.push({
+          index: entry.index,
+          msgid: entry.msgid,
+          translated: pr.forms[0] || '',
+          translated_plural: pr.forms,
+          qa_passed: qa.passed,
+          qa_checks: qa.checks,
+        })
+        return
+      }
+
+      const singularPos = singularPositions.indexOf(i)
+      const translated = singularPos >= 0 ? singularResult.slots[singularPos] : null
       if (typeof translated !== 'string' || translated.trim().length === 0) {
         failed.push(entry.index)
-        const failure = failureByPosition.get(i)
+        const failure = singularPos >= 0 ? singularFailureByPosition.get(singularPos) : undefined
         failureReasons.push({
           index: entry.index,
           reason: failure?.reason || 'no usable translation was returned',

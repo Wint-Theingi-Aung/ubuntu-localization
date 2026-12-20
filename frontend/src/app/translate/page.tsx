@@ -20,6 +20,7 @@ import {
   countByStatus, countUntranslated,
   confirmableCount, isBatchResolved, findBatchToAdvance, stripFilenameTimestamps,
 } from '@/lib/session'
+import { getPluralFormsCount } from '@/lib/po-parser'
 import { useAuth } from '@/lib/auth-context'
 import { buildExportPreflight } from '@/lib/export-gate'
 
@@ -262,7 +263,14 @@ export default function TranslatePage() {
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          entries: batch.map(e => ({ index: e.index, msgid: e.msgid })),
+          entries: batch.map(e => ({
+            index: e.index,
+            msgid: e.msgid,
+            ...(e.msgid_plural ? {
+              msgid_plural: e.msgid_plural,
+              nplurals: getPluralFormsCount(poHeaders, e),
+            } : {}),
+          })),
           target_lang: targetLang,
         }),
       })
@@ -304,7 +312,7 @@ export default function TranslatePage() {
       })
 
       const appliedCount = [...translationMap.values()]
-        .filter(v => typeof v === 'string' && v.trim().length > 0).length
+        .filter(v => typeof v === 'string' ? v.trim().length > 0 : Array.isArray(v?.msgstr_plural) && v.msgstr_plural.every(f => f.trim().length > 0)).length
       if (appliedCount > 0) {
         const langName = LANGUAGES.find(l => l.code === targetLang)?.name || targetLang
         recordAndSyncHistory({

@@ -151,6 +151,8 @@ export function buildFreshSession(
   }
 }
 
+export type DraftTranslationValue = string | { msgstr: string; msgstr_plural?: string[] }
+
 /**
  * Apply AI draft translations onto the live entry list.
  *
@@ -159,21 +161,29 @@ export function buildFreshSession(
  */
 export function applyDraftTranslations(
   prev: TranslationEntry[],
-  translationMap: Map<number, string>,
+  translationMap: Map<number, DraftTranslationValue>,
 ): TranslationEntry[] {
   if (translationMap.size === 0) return prev
 
   return prev.map(entry => {
-    const translated = translationMap.get(entry.index)
-    if (translated === undefined || entry.status !== 'pending') return entry
+    const draft = translationMap.get(entry.index)
+    if (draft === undefined || entry.status !== 'pending') return entry
+
+    const translated = typeof draft === 'string' ? draft : draft.msgstr
+    const translatedPlural = typeof draft === 'string' ? undefined : draft.msgstr_plural
+
     if (Array.isArray(entry.msgstr_plural)) {
+      const nextForms = Array.isArray(translatedPlural) && translatedPlural.length > 0
+        ? entry.msgstr_plural.map((_, i) => translatedPlural[i] ?? '')
+        : entry.msgstr_plural.map((form, i) => (i === 0 ? translated : form))
       return {
         ...entry,
-        msgstr: translated,
-        msgstr_plural: entry.msgstr_plural.map((form, i) => (i === 0 ? translated : form)),
+        msgstr: nextForms[0] || translated,
+        msgstr_plural: nextForms,
         status: 'reviewing' as const,
       }
     }
+
     return { ...entry, msgstr: translated, status: 'reviewing' as const }
   })
 }

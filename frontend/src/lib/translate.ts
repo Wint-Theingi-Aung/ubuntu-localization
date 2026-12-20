@@ -29,10 +29,12 @@ export interface GlossaryTerm {
   note: string
 }
 
+export type ValidatedTranslationValue = string | { msgstr: string; msgstr_plural: string[] }
+
 export interface BatchValidationResult {
   ok: boolean
   error?: string
-  translationMap?: Map<number, string>
+  translationMap?: Map<number, ValidatedTranslationValue>
   /**
    * Requested indexes whose result could not be used (partial mode only):
    * the model returned an empty translation for them, or did not return them
@@ -112,8 +114,14 @@ export function validateBatchResponse(
   }
 
   for (const t of response) {
-    if (!t || typeof t !== 'object' || typeof t.index !== 'number' || typeof t.translated !== 'string') {
+    if (!t || typeof t !== 'object' || typeof (t as { index?: unknown }).index !== 'number' || typeof (t as { translated?: unknown }).translated !== 'string') {
       return { ok: false, error: 'Invalid translation result object: each result must have numeric index and string translated' }
+    }
+    const plural = (t as { translated_plural?: unknown }).translated_plural
+    if (plural !== undefined) {
+      if (!Array.isArray(plural) || plural.some(v => typeof v !== 'string')) {
+        return { ok: false, error: `Invalid translation result object: translated_plural for index ${(t as { index: number }).index} must be a string array` }
+      }
     }
   }
 
@@ -158,10 +166,27 @@ export function validateBatchResponse(
     }
   }
 
-  const translationMap = new Map<number, string>()
+  const translationMap = new Map<number, ValidatedTranslationValue>()
   const failedIndexes: number[] = []
 
-  for (const t of response) {
+  for (const t of response as Array<{ index: number; translated: string; translated_plural?: string[] }>) {
+    const hasPlural = Array.isArray(t.translated_plural)
+    if (hasPlural) {
+      const forms = t.translated_plural as string[]
+      if (forms.length === 0 || forms.some(f => typeof f !== 'string' || f.trim().length === 0)) {
+        if (!allowPartial) {
+          return {
+            ok: false,
+            error: `Empty plural translation for index ${t.index}. No translations applied.`,
+          }
+        }
+        failedIndexes.push(t.index)
+        continue
+      }
+      translationMap.set(t.index, { msgstr: t.translated || forms[0], msgstr_plural: forms })
+      continue
+    }
+
     if (!t.translated || t.translated.trim().length === 0) {
       if (!allowPartial) {
         return {
@@ -1233,6 +1258,21 @@ export interface BatchTranslateResult {
   failures: BatchFailure[]
 }
 
+export interface PluralBatchEntry {
+  index: number
+  msgid: string
+  msgid_plural: string
+  nplurals: number
+}
+
+export interface PluralBatchResult {
+  index: number
+  msgid: string
+  forms: string[] | null
+  reason?: string
+  kind?: BatchFailureKind
+}
+
 export interface TranslateBatchOptions {
   /** Strings per Gemini request. Smaller chunks stop one failure taking the batch with it. */
   chunkSize?: number
@@ -1628,6 +1668,147 @@ export async function translateBatch(
   return { slots, failures }
 }
 
+export async function translatePluralEntry(
+  entry: PluralBatchEntry,
+  targetLang: string,
+  langCode: string,
+  glossaryTerms?: GlossaryTerm[],
+  options: Pick<TranslateBatchOptions, 'attemptTimeoutMs' | 'fetchImpl' | 'maxAttempts' | 'sleep'> = {},
+): Promise<PluralBatchResult> {
+  const apiKey = process.env.GOOGLE_API_KEY
+  if (!apiKey) {
+    throw new Error('Google API key not configured. Set GOOGLE_API_KEY in environment.')
+  }
+
+  const nplurals = Math.max(1, entry.nplurals || 1)
+  const maxAttempts = Math.max(1, options.maxAttempts ?? 2)
+  const attemptTimeoutMs = options.attemptTimeoutMs ?? 45_000
+  const fetchImpl: typeof fetch = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init))
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)))
+
+  const systemPrompt = buildSystemPrompt(targetLang, langCode, glossaryTerms)
+  const langInfo = LANGUAGES[langCode] || LANGUAGES.my
+  const scriptName = langInfo.script
+
+  let lastReason = 'the model did not return plural forms'
+  let lastKind: BatchFailureKind = 'untranslated'
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    if (attempt > 1) await sleep(400 * 2 ** (attempt - 2))
+
+    const userText = [
+      `Translate this plural message into ${targetLang}.`,
+      `Return ONLY a JSON object: {"forms":["...", ...]} with exactly ${nplurals} translated form(s) in order msgstr[0]..msgstr[${nplurals - 1}].`,
+      `Every form must be written in ${targetLang} (${scriptName}) and preserve placeholders/markup/newlines exactly.`,
+      `Singular msgid: ${JSON.stringify(entry.msgid)}`,
+      `Plural msgid_plural: ${JSON.stringify(entry.msgid_plural)}`,
+      `nplurals: ${nplurals}`,
+    ].join('\n')
+
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), attemptTimeoutMs)
+    let response: Response
+    try {
+      response = await fetchImpl(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ parts: [{ text: userText }] }],
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 8192,
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  forms: { type: 'ARRAY', items: { type: 'STRING' } },
+                },
+                required: ['forms'],
+              },
+            },
+          }),
+        },
+      )
+    } catch (err) {
+      clearTimeout(timeout)
+      if (controller.signal.aborted) {
+        lastReason = `Gemini API timed out after ${Math.round(attemptTimeoutMs / 1000)}s. Please try again.`
+        lastKind = 'error'
+        continue
+      }
+      lastReason = err instanceof Error ? err.message : 'Gemini API request failed'
+      lastKind = 'error'
+      continue
+    } finally {
+      clearTimeout(timeout)
+    }
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}) as { error?: { message?: string } })
+      const te = httpError(response.status, error?.error?.message || response.statusText)
+      lastReason = te.message
+      lastKind = te.kind
+      if (!te.transient) break
+      continue
+    }
+
+    const data = await response.json().catch(() => null)
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text
+    if (typeof raw !== 'string' || raw.length === 0) {
+      lastReason = 'Gemini returned an empty response. Please try again.'
+      lastKind = 'error'
+      continue
+    }
+
+    let parsed: unknown
+    try { parsed = JSON.parse(raw) } catch {
+      lastReason = 'Gemini returned invalid plural JSON'
+      lastKind = 'untranslated'
+      continue
+    }
+    const formsRaw = (parsed && typeof parsed === 'object' && Array.isArray((parsed as { forms?: unknown }).forms))
+      ? (parsed as { forms: unknown[] }).forms
+      : null
+    if (!formsRaw) {
+      lastReason = 'Gemini returned plural data without forms[]'
+      lastKind = 'untranslated'
+      continue
+    }
+
+    const forms = formsRaw.map(v => (typeof v === 'string' ? v : ''))
+    if (forms.length !== nplurals || forms.some(f => f.trim().length === 0)) {
+      lastReason = `Gemini returned ${forms.length} plural form(s); expected ${nplurals}`
+      lastKind = 'untranslated'
+      continue
+    }
+
+    const issues: string[] = []
+    for (let i = 0; i < forms.length; i++) {
+      const source = i === 0 ? entry.msgid : (entry.msgid_plural || entry.msgid)
+      const verdict = judgeSlot(source, forms[i], langCode, { glossaryTerms })
+      if (!verdict.usable) {
+        issues.push(`form ${i}: ${verdict.reason}`)
+        continue
+      }
+      const formatIssue = describeTranslationIssues(source, forms[i], langCode)
+      if (formatIssue) issues.push(`form ${i}: ${formatIssue}`)
+    }
+    if (issues.length > 0) {
+      lastReason = issues[0]
+      lastKind = 'untranslated'
+      continue
+    }
+
+    return { index: entry.index, msgid: entry.msgid, forms }
+  }
+
+  return { index: entry.index, msgid: entry.msgid, forms: null, reason: lastReason, kind: lastKind }
+}
+
 export interface QACheck {
   name: string
   passed: boolean
@@ -1965,15 +2146,20 @@ export function describeTranslationIssues(
 
 /** Format errors for a whole applied batch, keyed by entry index. */
 export function collectTranslationIssues(
-  batch: Array<{ index: number; msgid: string }>,
-  translationMap: Map<number, string>,
+  batch: Array<{ index: number; msgid: string; msgid_plural?: string }>,
+  translationMap: Map<number, ValidatedTranslationValue | string>,
   langCode?: string,
 ): Record<number, string> {
   const errors: Record<number, string> = {}
   for (const entry of batch) {
     const translated = translationMap.get(entry.index)
     if (translated === undefined) continue
-    const issue = describeTranslationIssues(entry.msgid, translated, langCode)
+    if (typeof translated === 'string') {
+      const issue = describeTranslationIssues(entry.msgid, translated, langCode)
+      if (issue) errors[entry.index] = issue
+      continue
+    }
+    const issue = describePluralTranslationIssues(entry.msgid, entry.msgid_plural, translated.msgstr_plural, langCode)
     if (issue) errors[entry.index] = issue
   }
   return errors

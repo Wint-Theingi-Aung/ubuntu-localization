@@ -254,6 +254,20 @@ function unquote(s: string): string {
   })
 }
 
+export function getPluralFormsCount(headers: Record<string, string> | undefined, entry?: { msgid_plural?: string; msgstr_plural?: string[] }): number {
+  const raw = headers?.['Plural-Forms'] ?? headers?.['Plural-forms'] ?? ''
+  const match = raw.match(/nplurals\s*=\s*(\d+)/i)
+  if (match) {
+    const n = parseInt(match[1], 10)
+    if (Number.isFinite(n) && n > 0) return n
+  }
+  if (Array.isArray(entry?.msgstr_plural) && entry.msgstr_plural.length > 0) {
+    return entry.msgstr_plural.length
+  }
+  // No metadata available. Do not invent a plural rule; default to one form.
+  return 1
+}
+
 export function generatePoContent(
   entries: PoEntry[],
   headers: Record<string, string>
