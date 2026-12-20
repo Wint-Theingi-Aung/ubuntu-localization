@@ -419,6 +419,8 @@ export function findBatchToAdvance(
 /**
  * Bulk-confirm eligible entries in one batch.
  * Only reviewing entries with complete translation and no format error are confirmed.
+ * Uses array-position batch slicing (not original PO index ranges), because
+ * workload entries may have sparse/non-contiguous original indices.
  * Returns the same array reference when nothing changes.
  */
 export function confirmBatchEntries(
@@ -429,11 +431,14 @@ export function confirmBatchEntries(
 ): TranslationEntry[] {
   const start = batchIndex * batchSize
   const end = start + batchSize
+  const batchIndexes = new Set(entries.slice(start, end).map(e => e.index))
+  if (batchIndexes.size === 0) return entries
+
   let changed = false
   const next = entries.map(e => {
     if (
-      e.index >= start && e.index < end &&
-      e.status === 'reviewing' &&
+      batchIndexes.has(e.index) &&
+      e.status !== 'confirmed' &&
       entryHasCompleteTranslation(e) &&
       !formatErrors[e.index]
     ) {

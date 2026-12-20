@@ -7,15 +7,25 @@ function e(index: number, status: 'pending'|'reviewing'|'confirmed', msgstr: str
 describe('confirmBatchEntries (bulk confirm current batch)', () => {
   it('confirms all eligible reviewing entries in current batch and leaves others unchanged', () => {
     const entries = [
-      e(0,'reviewing','A'), e(1,'reviewing','B'), e(2,'reviewing','C'), // batch 0
-      e(10,'reviewing','X'), // batch 1 (by index position in array is irrelevant; logic uses index range)
+      ...Array.from({ length: 10 }, (_, i) => e(i, 'reviewing', `A${i}`)), // batch 0
+      e(100,'reviewing','X'), // batch 1
     ] as any
     const next = confirmBatchEntries(entries, 0, {}, BATCH_SIZE)
-    expect(next[0].status).toBe('confirmed')
-    expect(next[1].status).toBe('confirmed')
-    expect(next[2].status).toBe('confirmed')
-    // index 10 is outside batch 0 (0-9)
-    expect(next[3].status).toBe('reviewing')
+    for (let i = 0; i < 10; i++) expect(next[i].status).toBe('confirmed')
+    expect(next[10].status).toBe('reviewing')
+  })
+
+  it('confirms sparse/non-contiguous original indices (real workload case)', () => {
+    // Workload entries keep original PO indices; batch is by array position.
+    const entries = [
+      e(3,'reviewing','A'), e(7,'reviewing','B'), e(12,'reviewing','C'), e(15,'reviewing','D'),
+      e(20,'reviewing','E'), e(21,'reviewing','F'), e(22,'reviewing','G'), e(30,'reviewing','H'),
+      e(31,'reviewing','I'), e(40,'reviewing','J'),
+      e(99,'reviewing','NEXT'),
+    ] as any
+    const next = confirmBatchEntries(entries, 0, {}, BATCH_SIZE)
+    for (let i = 0; i < 10; i++) expect(next[i].status).toBe('confirmed')
+    expect(next[10].status).toBe('reviewing') // next batch
   })
 
   it('does not confirm empty or invalid (format error) translations', () => {

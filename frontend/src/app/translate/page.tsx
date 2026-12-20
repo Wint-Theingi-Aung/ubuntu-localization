@@ -982,7 +982,7 @@ export default function TranslatePage() {
                       className="btn-primary flex items-center gap-2 text-sm"
                     >
                       <Check size={16} />{batchWillBeFullyConfirmed
-                        ? t('translation_confirm_all_next', 'Confirm All & Next Batch ({count})').replace('{count}', String(batchConfirmableCount))
+                        ? t('translation_confirm_all_next', 'Confirm All & Next Batch')
                         : t('translation_confirm_all_fix', 'Confirm Valid ({count})').replace('{count}', String(batchConfirmableCount))}
                     </button>
                   )}
