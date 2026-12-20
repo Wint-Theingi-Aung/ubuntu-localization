@@ -14,12 +14,12 @@ import {
   describeTranslationIssues, describeEntryTranslationIssues, collectTranslationIssues,
 } from '@/lib/translate'
 import {
-  BATCH_SIZE, type TranslationEntry, type UploadedPoEntry, buildFreshSession, createInitialSessionState,
+  BATCH_SIZE, type TranslationEntry, type UploadedPoEntry, buildFreshSession, createInitialSessionState, createSessionId,
   applyDraftTranslations, applyManualTranslation, applyManualPluralTranslation,
   entryHasCompleteTranslation,
   countByStatus, countUntranslated,
   confirmableCount, isBatchResolved, findBatchToAdvance, stripFilenameTimestamps,
-  isEligibleUntranslatedEntry,
+  buildDownloadFilename,
 } from '@/lib/session'
 import { getPluralFormsCount } from '@/lib/po-parser'
 import { useAuth } from '@/lib/auth-context'
@@ -45,6 +45,7 @@ export default function TranslatePage() {
   const [originalBaseFilename, setOriginalBaseFilename] = useState<string>('')
   const [templateFilename, setTemplateFilename] = useState<string>('')
   const [initialConfirmedCount, setInitialConfirmedCount] = useState<number>(0)
+  const [sessionId, setSessionId] = useState<string>('')
   // Explicit review acknowledgement. Never set by upload, even when every
   // entry in the file arrives already translated.
   const [reviewAcknowledged, setReviewAcknowledged] = useState(false)
@@ -78,18 +79,8 @@ export default function TranslatePage() {
     }
   }, [user])
 
-  const storageKey = useMemo(() => {
-    if (!file || !initialUploadTimestamp) return null
-    return `ubuntu-translate-${initialUploadTimestamp}-${file.name}-${targetLang}`
-  }, [file, initialUploadTimestamp, targetLang])
-
-  useEffect(() => {
-    if (!storageKey || entries.length === 0) return
-    const timeout = setTimeout(() => {
-      localStorage.setItem(storageKey, JSON.stringify(entries))
-    }, 500)
-    return () => clearTimeout(timeout)
-  }, [entries, storageKey])
+  // No localStorage session persistence: the uploaded/exported PO file is the
+  // single source of truth. Every upload creates a fresh independent session.
 
   const totalBatches = Math.ceil(entries.length / BATCH_SIZE)
   const currentBatchEntries = useMemo(
@@ -204,7 +195,8 @@ export default function TranslatePage() {
     sessionRunRef.current += 1
     inFlightRef.current = new Set()
     translateInFlightRef.current = null
-    const initial = createInitialSessionState()
+    const initial = createInitialSessionState(createSessionId())
+    setSessionId(initial.sessionId)
     setEntries(initial.entries)
     setCurrentBatch(initial.currentBatch)
     setReviewMode(initial.reviewMode)
@@ -227,11 +219,10 @@ export default function TranslatePage() {
   /** Leave the work area and return to a clean upload step. */
   const handleStartNew = useCallback(() => {
     clearSessionData()
-    if (storageKey) localStorage.removeItem(storageKey)
     setError(null)
     setFile(null)
     setStep('upload')
-  }, [clearSessionData, storageKey])
+  }, [clearSessionData])
 
   /**
    * Ask the AI for drafts for `indexes` and apply whatever comes back.
@@ -385,6 +376,7 @@ export default function TranslatePage() {
 
       const sourceAllEntries = Array.isArray(d.all_entries) ? d.all_entries : []
       const session = buildFreshSession(sourceAllEntries, d.filename || 'messages.po')
+      setSessionId(session.sessionId)
       setAllEntries(sourceAllEntries)
       setEntries(session.entries)
       setPoHeaders(d.po_headers || {})
@@ -573,7 +565,7 @@ export default function TranslatePage() {
       setError(null)
 
       // Merge only confirmed workload translations into the full original PO.
-      // Unconfirmed workload entries and pre-translated originals remain unchanged.
+      // Unconfirmed entries remain exactly as in the original PO (including fuzzy msgstr/flags).
       const confirmedByIndex = new Map(confirmedWorkload.map(e => [e.index, e]))
       const sourceEntries = allEntries.length > 0 ? allEntries : entries
       const mergedEntries = sourceEntries.map((original: any) => {
@@ -586,26 +578,13 @@ export default function TranslatePage() {
             status: 'confirmed',
           }
         }
-        // Unconfirmed workload entries must remain in original untranslated form
-        // (do not leak drafts, do not keep stale fuzzy msgstr).
-        if (isEligibleUntranslatedEntry(original)) {
-          return {
-            ...original,
-            msgstr: '',
-            ...(Array.isArray(original.msgstr_plural)
-              ? { msgstr_plural: original.msgstr_plural.map(() => '') }
-              : {}),
-            status: 'pending',
-          }
-        }
+        // Unconfirmed entries retain original content/metadata unchanged.
         return { ...original }
       })
 
       const now = new Date()
-      const ts = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}-${String(now.getUTCHours()).padStart(2, '0')}${String(now.getUTCMinutes()).padStart(2, '0')}${String(now.getUTCSeconds()).padStart(2, '0')}`
       const originalName = (file?.name || templateFilename || 'messages.po').replace(/[\\/]/g, '_')
-      const baseName = stripFilenameTimestamps(originalName.replace(/\.pot?$/i, '').replace(/\.po$/i, '')) || 'messages'
-      const downloadName = `${baseName}-${ts}.po`
+      const downloadName = buildDownloadFilename(originalName, now, targetLang)
 
       const r = await fetch('/api/export', {
         method: 'POST',
@@ -843,7 +822,15 @@ export default function TranslatePage() {
             </div>
           </div>
 
-          {workPhase === 'translate' && (
+          {entries.length === 0 && (
+            <div className="glass-card p-8 text-center">
+              <CheckCircle size={24} className="text-emerald-500 mx-auto mb-3" />
+              <h3 className="text-lg font-semibold text-[var(--tx-primary)] mb-2">{t('translation_all_translated', 'No untranslated strings found')}</h3>
+              <p className="text-sm text-[var(--tx-muted)]">{t('translation_all_translated_desc', 'This PO file has no eligible untranslated entries. Upload a file with untranslated strings to begin.')}</p>
+            </div>
+          )}
+
+          {entries.length > 0 && workPhase === 'translate' && (
             <>
               <div className="flex flex-wrap gap-3">
                 <button
@@ -961,7 +948,7 @@ export default function TranslatePage() {
             </>
           )}
 
-          {workPhase === 'review' && (
+          {entries.length > 0 && workPhase === 'review' && (
             <>
               <div className="glass-card p-4">
                 <div className="flex flex-wrap items-center justify-end gap-2">

@@ -115,6 +115,8 @@ describe('buildFreshSession — a new upload never reuses the previous session',
     expect(b.currentBatch).toBe(0)
     expect(b.reviewMode).toBe(false)
     expect(b.initialUploadTimestamp).toBe('2026-10-25-110000')
+    expect(b.sessionId).toBeTruthy()
+    expect(b.sessionId).not.toBe(a.sessionId)
 
     // Workload contains only eligible untranslated entries (5 already translated excluded).
     expect(a.entries).toHaveLength(7)
@@ -155,8 +157,9 @@ describe('buildFreshSession — a new upload never reuses the previous session',
   })
 
   it('resetting to the upload step returns an empty session', () => {
-    const initial = createInitialSessionState()
+    const initial = createInitialSessionState('test-session-id')
     expect(initial).toEqual({
+      sessionId: 'test-session-id',
       entries: [],
       currentBatch: 0,
       reviewMode: false,

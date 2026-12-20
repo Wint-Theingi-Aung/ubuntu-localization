@@ -3,13 +3,7 @@ import { generatePoContent } from '@/lib/po-parser'
 import { describeEntryTranslationIssues } from '@/lib/translate'
 import { partitionExportEntries, validateExportRequest } from '@/lib/export-gate'
 import { checkRequestRateLimit, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
-
-function sanitizeDownloadFilename(name: string): string {
-  const base = (name || 'messages.po').replace(/[\\/\x00-\x1f\x7f]/g, '_').trim()
-  const cleaned = base.replace(/[^A-Za-z0-9._\- ()\u0080-\uFFFF]/g, '_')
-  const withExt = cleaned.toLowerCase().endsWith('.po') ? cleaned : `${cleaned.replace(/\.pot?$/i, '')}.po`
-  return withExt || 'messages.po'
-}
+import { sanitizePoFilename } from '@/lib/session'
 
 export async function POST(request: NextRequest) {
   try {
@@ -110,8 +104,8 @@ export async function POST(request: NextRequest) {
       { orderedBlocks: Array.isArray(ordered_blocks) ? ordered_blocks : undefined }
     )
 
-    const safeOriginal = sanitizeDownloadFilename(typeof filename === 'string' ? filename : 'messages.po')
-    const safeDownload = sanitizeDownloadFilename(typeof download_name === 'string' ? download_name : safeOriginal)
+    const safeOriginal = sanitizePoFilename(typeof filename === 'string' ? filename : 'messages.po')
+    const safeDownload = sanitizePoFilename(typeof download_name === 'string' ? download_name : safeOriginal)
 
     const exportedCount = partition.confirmed.length
 

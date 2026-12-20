@@ -74,7 +74,9 @@ describe('PO workload scope, batching and export preservation', () => {
     expect(out).toContain('msgid "Already"')
     expect(out).toContain('msgstr "Already translated"') // preserved
     expect(out).toContain('msgid "Needs fix"')
-    expect(out).toContain('msgstr ""') // unconfirmed fuzzy remains untranslated
+    // Unconfirmed eligible entry remains in original form (fuzzy msgstr preserved).
+    expect(out).toContain('#, fuzzy')
+    expect(out).toContain('msgstr "Old"')
     expect(out).toContain('msgid "Empty"')
     expect(out).toContain('msgstr "ဘာသာပြန်"')
     expect(out).toContain('#~ msgid "Obsolete"') // obsolete preserved

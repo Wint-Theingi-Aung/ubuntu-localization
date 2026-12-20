@@ -78,6 +78,8 @@ export function isEligibleUntranslatedEntry(entry: {
 
 /** Everything that belongs to one upload session and must reset on re-upload. */
 export interface SessionState {
+  /** Unique per-upload session identifier. Every upload creates a new one. */
+  sessionId: string
   entries: TranslationEntry[]
   currentBatch: number
   reviewMode: boolean
@@ -91,13 +93,54 @@ export interface SessionState {
 }
 
 export function stripFilenameTimestamps(name: string): string {
-  return name.replace(/-\d{4}-\d{2}-\d{2}-\d{6}/g, '')
+  // Remove known download timestamp suffixes (old and approved UTC format).
+  // Applied repeatedly to avoid accumulation.
+  let out = name
+  const patterns = [
+    /-\d{8}-\d{6}(?=\.|$)/g,          // approved: -YYYYMMDD-HHmmss
+    /-\d{4}-\d{2}-\d{2}-\d{6}(?=\.|$)/g, // legacy: -YYYY-MM-DD-HHMMSS
+  ]
+  for (const p of patterns) out = out.replace(p, '')
+  return out
 }
 
 export function formatSessionTimestamp(now: Date): string {
   const p = (n: number) => String(n).padStart(2, '0')
   return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}` +
     `-${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}`
+}
+
+/** Approved UTC download timestamp: YYYYMMDD-HHmmss */
+export function formatDownloadTimestamp(now: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${now.getUTCFullYear()}${p(now.getUTCMonth() + 1)}${p(now.getUTCDate())}-${p(now.getUTCHours())}${p(now.getUTCMinutes())}${p(now.getUTCSeconds())}`
+}
+
+/** Stable base filename (no extension, no known timestamp suffixes). */
+export function getOriginalBaseFilename(filename: string): string {
+  const name = (filename || 'messages.po').replace(/[\\/]/g, '_')
+  const noExt = name.replace(/\.pot?$/i, '').replace(/\.po$/i, '')
+  return stripFilenameTimestamps(noExt) || 'messages'
+}
+
+export function sanitizePoFilename(name: string): string {
+  const cleaned = (name || 'messages.po')
+    .replace(/[\\/\x00-\x1f\x7f]/g, '_')
+    .replace(/[^A-Za-z0-9._\- ()\u0080-\uFFFF]/g, '_')
+    .trim()
+  const withExt = cleaned.toLowerCase().endsWith('.po') ? cleaned : `${cleaned.replace(/\.pot?$/i, '').replace(/\.po$/i, '')}.po`
+  return withExt || 'messages.po'
+}
+
+export function buildDownloadFilename(originalFilename: string, now: Date = new Date(), targetLang?: string): string {
+  const base = getOriginalBaseFilename(originalFilename)
+  const safeLang = targetLang ? String(targetLang).replace(/[^A-Za-z0-9_-]/g, '') : ''
+  const langSuffix = safeLang ? `-${safeLang}` : ''
+  // Avoid accumulating language suffix when re-exporting an already-exported file.
+  const baseWithoutLang = langSuffix && base.toLowerCase().endsWith(langSuffix.toLowerCase())
+    ? base.slice(0, -langSuffix.length)
+    : base
+  return sanitizePoFilename(`${baseWithoutLang}${langSuffix}-${formatDownloadTimestamp(now)}.po`)
 }
 
 /**
@@ -142,8 +185,16 @@ export function buildWorkloadEntries(uploaded: UploadedPoEntry[]): TranslationEn
 }
 
 /** Empty state — the baseline every new session starts from. */
-export function createInitialSessionState(): SessionState {
+export function createSessionId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `session-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+export function createInitialSessionState(sessionId: string = createSessionId()): SessionState {
   return {
+    sessionId,
     entries: [],
     currentBatch: 0,
     reviewMode: false,
@@ -166,15 +217,16 @@ export function buildFreshSession(
   uploaded: UploadedPoEntry[],
   filename: string,
   now: Date = new Date(),
+  sessionId: string = createSessionId(),
 ): SessionState {
   const entries = buildWorkloadEntries(uploaded)
   const uploadedFilename = filename || 'messages.po'
   return {
-    ...createInitialSessionState(),
+    ...createInitialSessionState(sessionId),
     entries,
     // Workload-only: newly confirmed during this session starts at 0.
     initialConfirmedCount: 0,
-    originalBaseFilename: stripFilenameTimestamps(uploadedFilename.replace(/\.po$/, '')),
+    originalBaseFilename: stripFilenameTimestamps(uploadedFilename.replace(/\.po$/i, '').replace(/\.pot$/i, '')),
     initialUploadTimestamp: formatSessionTimestamp(now),
     templateFilename: uploadedFilename,
   }
