@@ -6,6 +6,7 @@ import { Pool } from 'pg'
 import crypto from 'crypto'
 import { promisify } from 'util'
 import glossaryData from '../data/glossary.json'
+import { getAdminBootstrapUsername } from './admin-bootstrap'
 
 const scryptAsync = promisify(crypto.scrypt)
 
@@ -154,6 +155,17 @@ async function initDBOnce(): Promise<void> {
   await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE`).catch(() => {})
   await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE`).catch(() => {})
 
+  // One-time admin bootstrap: promote an existing account named by the
+  // ADMIN_USERNAME environment variable. Open registration never grants admin.
+  const bootstrapAdmin = getAdminBootstrapUsername()
+  if (bootstrapAdmin) {
+    await query(
+      `UPDATE users SET is_admin = TRUE, updated_at = NOW()
+       WHERE username = $1 AND is_admin IS DISTINCT FROM TRUE`,
+      [bootstrapAdmin],
+    ).catch(() => {})
+  }
+
   // Glossary history table
   await query(`
     CREATE TABLE IF NOT EXISTS glossary_history (
@@ -293,6 +305,18 @@ export async function getDbHistory(userId: number, limit = 50): Promise<DbHistor
   )
 }
 
+/**
+ * Delete all translation history rows owned by a user.
+ * Returns the number of deleted rows.
+ */
+export async function clearDbHistory(userId: number): Promise<number> {
+  const rows = await query<{ id: number }>(
+    'DELETE FROM translation_history WHERE user_id = $1 RETURNING id',
+    [userId],
+  )
+  return rows.length
+}
+
 // ── Database Glossary Operations ───────────────────────────────
 
 export interface DbGlossaryEntry {
@@ -313,6 +337,14 @@ export interface DbGlossaryEntry {
  */
 export async function getDbGlossary(): Promise<DbGlossaryEntry[]> {
   return query<DbGlossaryEntry>('SELECT * FROM glossary ORDER BY id ASC')
+}
+
+/**
+ * Count approved glossary entries without transferring the full table.
+ */
+export async function getDbGlossaryCount(): Promise<number> {
+  const row = await queryOne<{ count: string }>('SELECT COUNT(*)::text AS count FROM glossary')
+  return parseInt(row?.count || '0', 10)
 }
 
 /**
