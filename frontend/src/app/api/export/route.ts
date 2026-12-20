@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { generatePoContent } from '@/lib/po-parser'
 import { describeEntryTranslationIssues } from '@/lib/translate'
 import { partitionExportEntries, validateExportRequest } from '@/lib/export-gate'
-import { checkRateLimit, getClientIp, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
+import { checkRequestRateLimit, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
 
 export async function POST(request: NextRequest) {
   try {
-    const rate = checkRateLimit({
-      key: `export:${getClientIp(request)}`,
+    const rate = checkRequestRateLimit(request, {
+      scope: 'export',
       limit: 30,
       windowMs: 60_000,
     })

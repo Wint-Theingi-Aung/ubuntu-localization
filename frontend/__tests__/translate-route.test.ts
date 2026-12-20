@@ -161,8 +161,12 @@ describe('POST /api/translate', () => {
 
     let lastStatus = 200
     for (let i = 0; i < 31; i++) {
-      const res = await call({ entries: ENTRIES, target_lang: 'my' })
-      lastStatus = res.status
+      const request = {
+        json: async () => ({ entries: ENTRIES, target_lang: 'my' }),
+        headers: { get: (name: string) => (name === 'x-real-ip' ? '203.0.113.77' : null) },
+      } as never
+      const response = await POST(request)
+      lastStatus = response.status
     }
 
     expect(lastStatus).toBe(429)

@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { parsePoFile } from '@/lib/po-parser'
-import { checkRateLimit, getClientIp, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
+import { checkRequestRateLimit, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024 // 50MB
 
 export async function POST(request: NextRequest) {
   try {
-    const rate = checkRateLimit({
-      key: `upload:${getClientIp(request)}`,
+    const rate = checkRequestRateLimit(request, {
+      scope: 'upload',
       limit: 20,
       windowMs: 60_000,
     })

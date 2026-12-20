@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { translateBatch, translatePluralEntry, verifyTranslation, verifyPluralTranslation } from '@/lib/translate'
 import { getGlossaryForTranslation, initDB } from '@/lib/db'
-import { checkRateLimit, getClientIp, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
+import { checkRequestRateLimit, isSupportedTranslationLang, rateLimitResponse } from '@/lib/api-guard'
 
 const LANGUAGES: Record<string, string> = {
   my: 'Burmese',
@@ -14,8 +14,8 @@ const MAX_BATCH_ENTRIES = 50
 
 export async function POST(request: NextRequest) {
   try {
-    const rate = checkRateLimit({
-      key: `translate:${getClientIp(request)}`,
+    const rate = checkRequestRateLimit(request, {
+      scope: 'translate',
       limit: 30,
       windowMs: 60_000,
     })
