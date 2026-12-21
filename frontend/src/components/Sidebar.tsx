@@ -104,25 +104,25 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* Backdrop */}
       {isOpen && (
         <div
-          className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
           onClick={onClose}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Mobile navigation drawer */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 sidebar-glass z-40 transform transition-transform duration-300 ease-out overflow-y-auto ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`fixed top-0 left-0 h-full w-72 max-w-[85vw] sidebar-glass z-50 transform transition-transform duration-300 ease-out overflow-y-auto lg:hidden ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
+        aria-label={t('header_navigation', 'Main navigation')}
       >
         <div className="flex flex-col h-full sidebar-logo-bg">
           {/* Logo + Close */}
           <div className="relative p-5 pr-12 border-b border-[var(--border-theme)]">
-            {/* Mobile close button — top-right of header */}
             <button
               onClick={onClose}
-              className="lg:hidden absolute top-3 right-3 p-2 rounded-lg text-[var(--tx-muted)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-card-hover)] transition-colors"
-              aria-label="Close menu"
+              className="absolute top-3 right-3 p-2 rounded-lg text-[var(--tx-muted)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-card-hover)] transition-colors"
+              aria-label={t('header_close_menu', 'Close menu')}
             >
               <X size={20} />
             </button>
@@ -178,30 +178,32 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             )}
           </nav>
 
-          {/* Theme Toggle — icon only */}
-          <div className="p-3 border-t border-[var(--border-theme)] flex justify-center">
-            <ThemeToggle />
-          </div>
-
-          {/* Language Toggle */}
-          <div className="p-3 border-t border-[var(--border-theme)]">
-            <div className="flex items-center gap-2 px-4 py-2">
-              <Globe size={14} className="text-[var(--tx-dim)]" />
+          {/* Mobile utility controls (desktop uses header controls) */}
+          <div className="lg:hidden p-3 border-t border-[var(--border-theme)] space-y-3">
+            <div className="flex items-center justify-between gap-3 px-1">
               <p className="text-[10px] text-[var(--tx-faint)] font-semibold uppercase tracking-wider">
-                {t('sidebar_interface_language', 'Interface Language')}
+                {t('header_appearance', 'Appearance')}
               </p>
+              <ThemeToggle />
             </div>
-            <div className="px-3 flex flex-wrap gap-1.5">
-              {uiLanguages.map((language) => (
-                <button
-                  key={language.code}
-                  onClick={() => setLang(language.code)}
-                  className={`lang-toggle-btn ${lang === language.code ? 'active' : ''}`}
-                  title={`${language.name} (${language.native})`}
-                >
-                  {language.label}
-                </button>
-              ))}
+            <div className="space-y-2 px-1">
+              <label htmlFor="sidebar-ui-language-select" className="flex items-center gap-2 text-[10px] text-[var(--tx-faint)] font-semibold uppercase tracking-wider">
+                <Globe size={12} className="text-[var(--tx-dim)]" />
+                {t('sidebar_interface_language', 'Interface Language')}
+              </label>
+              <select
+                id="sidebar-ui-language-select"
+                value={lang}
+                onChange={(e) => setLang(e.target.value as typeof lang)}
+                className="w-full h-9 px-3 rounded-lg border border-[var(--border-theme)] bg-[var(--surface-input)] text-[var(--tx-primary)] text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ubuntu-orange/60 focus-visible:border-ubuntu-orange"
+                aria-label={t('sidebar_interface_language', 'Interface Language')}
+              >
+                {uiLanguages.map((language) => (
+                  <option key={language.code} value={language.code}>
+                    {language.name} ({language.native})
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
