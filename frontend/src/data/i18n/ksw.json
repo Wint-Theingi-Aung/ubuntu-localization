@@ -354,5 +354,6 @@
   "workflow_step2_title": "ကျိာ်ထံ & ကွၢ်ကဒါ",
   "workflow_step2_desc": "သူ AI တုၤ ကွၢ်ကဒါက့ၤ ကယၢ လၢတချုးဟးထီၣ်။",
   "workflow_step3_title": "ဟးထီၣ် .po",
-  "workflow_step3_desc": "ဒိးန့ၢ် .po လၢကွၢ်ကဒါက့ၤပြီး လၢအဆင်သင့်လၢ Launchpad။"
+  "workflow_step3_desc": "ဒိးန့ၢ် .po လၢကွၢ်ကဒါက့ၤပြီး လၢအဆင်သင့်လၢ Launchpad။",
+  "dashboard_changed": "ဆီတလဲ"
 }

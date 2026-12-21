@@ -354,5 +354,6 @@
   "workflow_step2_title": "Translate & review",
   "workflow_step2_desc": "Use AI suggestions, then confirm every string before export.",
   "workflow_step3_title": "Export .po",
-  "workflow_step3_desc": "Download a clean, reviewed .po file ready for Launchpad."
+  "workflow_step3_desc": "Download a clean, reviewed .po file ready for Launchpad.",
+  "dashboard_changed": "Changed"
 }
