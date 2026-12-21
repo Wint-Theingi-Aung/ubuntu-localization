@@ -354,5 +354,6 @@
   "workflow_step2_title": "ပိၼ်ႇၽႃႇသႃႇ & ၵူတ်ႇတူၺ်း",
   "workflow_step2_desc": "ၸႂ်ႉ AI ၸွမ်းသေ ၵူတ်ႇတူၺ်း ၵူႈတူဝ် မိူဝ်ႈပႆႇလႆႈသူင်ႇဢွၵ်ႇ။",
   "workflow_step3_title": "သူင်ႇဢွၵ်ႇ .po",
-  "workflow_step3_desc": "လူတ်ႇလူင်း .po ဢၼ်ၵူတ်ႇတူၺ်းယဝ်ႉ တွၼ်ႈတႃႇ Launchpad။"
+  "workflow_step3_desc": "လူတ်ႇလူင်း .po ဢၼ်ၵူတ်ႇတူၺ်းယဝ်ႉ တွၼ်ႈတႃႇ Launchpad။",
+  "dashboard_changed": "လႅၵ်ႈလၢႆႈ"
 }
