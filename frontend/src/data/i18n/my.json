@@ -338,5 +338,21 @@
   "dashboard_terminal_status": "localization status --ubuntu",
   "dashboard_ubuntu_translations": "Ubuntu ဘာသာပြန်များ",
   "header_open_menu": "မီနူးဖွင့်ရန်",
-  "header_appearance": "အသွင်အပြင်"
+  "header_appearance": "အသွင်အပြင်",
+  "header_navigation": "အဓိက လမ်းညွှန်",
+  "header_close_menu": "မီနူးပိတ်ရန်",
+  "hero_eyebrow": "ကွန်မြူနတီ · Launchpad ဖြင့်",
+  "hero_title_prefix": "Ubuntu ကို သင့်",
+  "hero_title_accent": "ကိုယ်ပိုင်ဘာသာစကားဖြင့်။",
+  "hero_body": "Ubuntu ကို ဗမာနှင့် တိုင်းရင်းသားဘာသာစကားများသို့ .po ဖိုင်တင်ခြင်း၊ ဘာသာပြန်များကို ဂရုတစိုက် စစ်ဆေးခြင်း၊ Launchpad အတွက် အဆင်သင့် ထုတ်ယူခြင်း စသည့် ရှင်းလင်းသော လုပ်ငန်းစဉ်ဖြင့် ဘာသာပြန်ပါ။",
+  "hero_start_translating": "ဘာသာပြန် စတင်ရန်",
+  "hero_get_started": "စတင်အသုံးပြုရန်",
+  "workflow_title": "လုပ်ငန်းစဉ်",
+  "workflow_subtitle": "မူရင်းဖိုင်မှ Launchpad အဆင်သင့် ထုတ်ယူမှုအထိ ရှင်းလင်းသော လမ်းကြောင်း။",
+  "workflow_step1_title": ".po ဖိုင် တင်ရန်",
+  "workflow_step1_desc": "Launchpad .po template ကို workspace ထဲသို့ ယူလာပါ။",
+  "workflow_step2_title": "ဘာသာပြန်ပြီး စစ်ဆေးရန်",
+  "workflow_step2_desc": "AI အကြံပြုချက်များကို အသုံးပြုပြီး ထုတ်ယူခြင်းမပြုမီ စာကြောင်းတိုင်းကို အတည်ပြုပါ။",
+  "workflow_step3_title": ".po ထုတ်ယူရန်",
+  "workflow_step3_desc": "Launchpad အတွက် အဆင်သင့် စစ်ဆေးပြီးသား .po ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ။"
 }

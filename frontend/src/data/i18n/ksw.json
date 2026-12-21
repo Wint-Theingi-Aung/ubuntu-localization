@@ -338,5 +338,21 @@
   "dashboard_terminal_status": "localization status --ubuntu",
   "dashboard_ubuntu_translations": "Ubuntu Translations",
   "header_open_menu": "အိးထီၣ် မီနူး",
-  "header_appearance": "တၢ်အမဲၤ"
+  "header_appearance": "တၢ်အမဲၤ",
+  "header_navigation": "တၢ်နီၤပံာ်ဦးခိၢ်",
+  "header_close_menu": "ပီၣ်ဃာ် မီနူး",
+  "hero_eyebrow": "Community · Launchpad-powered",
+  "hero_title_prefix": "Ubuntu လၢန",
+  "hero_title_accent": "ကျိာ်ဒၣ်နဲ။",
+  "hero_body": "ကျိာ်ထံ Ubuntu ဆူ ဗမာ လၢ အရ့လိာ်ကျိာ်: တင်ထီၣ် .po, ကွၢ်ကဒါက့ၤ လၢ ဟးထီၣ် ဆူ Launchpad။",
+  "hero_start_translating": "စကျိာ်ထံ",
+  "hero_get_started": "စတီခီၣ်",
+  "workflow_title": "တၢ်ဖံးတၢ်မၤ",
+  "workflow_subtitle": "ကျဲလၢဖိုင် ပၢၢ်ဆူ Launchpad။",
+  "workflow_step1_title": "တင်ထီၣ် .po",
+  "workflow_step1_desc": "ဟဲစိာ် Launchpad .po template ဆူ workspace။",
+  "workflow_step2_title": "ကျိာ်ထံ & ကွၢ်ကဒါ",
+  "workflow_step2_desc": "သူ AI တုၤ ကွၢ်ကဒါက့ၤ ကယၢ လၢတချုးဟးထီၣ်။",
+  "workflow_step3_title": "ဟးထီၣ် .po",
+  "workflow_step3_desc": "ဒိးန့ၢ် .po လၢကွၢ်ကဒါက့ၤပြီး လၢအဆင်သင့်လၢ Launchpad။"
 }

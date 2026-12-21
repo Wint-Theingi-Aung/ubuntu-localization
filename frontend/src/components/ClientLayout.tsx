@@ -18,10 +18,10 @@ export function ClientLayout({ children }: { children: ReactNode }) {
   }, [lang])
 
   return (
-    <div className="flex min-h-screen">
-      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
+    <div className="min-h-screen bg-[var(--surface-page)]">
       <Header onMenuToggle={toggleSidebar} />
-      <main className="flex-1 lg:ml-64 pt-14 px-4 lg:px-8 pb-4 lg:pb-8">
+      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
+      <main className="pt-16">
         {children}
       </main>
     </div>

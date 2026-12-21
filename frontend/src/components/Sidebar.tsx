@@ -104,25 +104,25 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* Backdrop */}
       {isOpen && (
         <div
-          className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
           onClick={onClose}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Mobile navigation drawer */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 sidebar-glass z-40 transform transition-transform duration-300 ease-out overflow-y-auto ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`fixed top-0 left-0 h-full w-72 max-w-[85vw] sidebar-glass z-50 transform transition-transform duration-300 ease-out overflow-y-auto lg:hidden ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
+        aria-label={t('header_navigation', 'Main navigation')}
       >
         <div className="flex flex-col h-full sidebar-logo-bg">
           {/* Logo + Close */}
           <div className="relative p-5 pr-12 border-b border-[var(--border-theme)]">
-            {/* Mobile close button — top-right of header */}
             <button
               onClick={onClose}
-              className="lg:hidden absolute top-3 right-3 p-2 rounded-lg text-[var(--tx-muted)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-card-hover)] transition-colors"
-              aria-label="Close menu"
+              className="absolute top-3 right-3 p-2 rounded-lg text-[var(--tx-muted)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-card-hover)] transition-colors"
+              aria-label={t('header_close_menu', 'Close menu')}
             >
               <X size={20} />
             </button>

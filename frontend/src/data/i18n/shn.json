@@ -338,5 +338,21 @@
   "dashboard_terminal_status": "localization status --ubuntu",
   "dashboard_ubuntu_translations": "Ubuntu Translations",
   "header_open_menu": "ပိုတ်ႇ မီၼူး",
-  "header_appearance": "သၽႃႇဝၸႌ်း"
+  "header_appearance": "သၽႃႇဝၸႌ်း",
+  "header_navigation": "လမ်းၼႂ်းမႂ်ႇ",
+  "header_close_menu": "ပိၵ်ႉ မီၼူး",
+  "hero_eyebrow": "Community · Launchpad-powered",
+  "hero_title_prefix": "Ubuntu ၼႂ်း",
+  "hero_title_accent": "ၽႃႇသႃႇၶေႃႈၸဝ်ႈၵဝ်ႇ။",
+  "hero_body": "ပိၼ်ႇၽႃႇသႃႇ Ubuntu သေ ၶဝ်ႈတႃႇ ၽႃႇသႃႇမၢၼ်ႇ လႄႈ ၽႃႇသႃႇတိုင်းရင်းသား: လူတ်ႇၶိုၼ်ႈ .po, ၵူတ်ႇတူၺ်း လႄႈ သူင်ႇဢွၵ်ႇ တွၼ်ႈတႃႇ Launchpad။",
+  "hero_start_translating": "တႄႇပိၼ်ႇၽႃႇသႃႇ",
+  "hero_get_started": "တႄႇလွင်ႈ",
+  "workflow_title": "လွင်ႈႁဵၼ်းသၢင်ႈ",
+  "workflow_subtitle": "တၢင်းပိုတ် လၢဖိုင် ဢီးငဝ်း တေႃႇထိုင် Launchpad။",
+  "workflow_step1_title": "လူတ်ႇၶိုၼ်ႈ .po",
+  "workflow_step1_desc": "ဢဝ် Launchpad .po template ၶဝ်ႈတႃႇ workspace။",
+  "workflow_step2_title": "ပိၼ်ႇၽႃႇသႃႇ & ၵူတ်ႇတူၺ်း",
+  "workflow_step2_desc": "ၸႂ်ႉ AI ၸွမ်းသေ ၵူတ်ႇတူၺ်း ၵူႈတူဝ် မိူဝ်ႈပႆႇလႆႈသူင်ႇဢွၵ်ႇ။",
+  "workflow_step3_title": "သူင်ႇဢွၵ်ႇ .po",
+  "workflow_step3_desc": "လူတ်ႇလူင်း .po ဢၼ်ၵူတ်ႇတူၺ်းယဝ်ႉ တွၼ်ႈတႃႇ Launchpad။"
 }
