@@ -334,5 +334,9 @@
   "dashboard_provenance_launchpad_cached": "Launchpad (နောက်ဆုံးအတည်ပြုထား)",
   "dashboard_provenance_database": "ဒေတာဘေ့စ်",
   "dashboard_provenance_supported": "ဤကိရိယာက ပံ့ပိုးသည်",
-  "contributors_subtitle_team": "Launchpad ရှိ {team} အဖွဲ့ဝင်များ — karma အလိုက် စီထားသည်"
+  "contributors_subtitle_team": "Launchpad ရှိ {team} အဖွဲ့ဝင်များ — karma အလိုက် စီထားသည်",
+  "dashboard_terminal_status": "localization status --ubuntu",
+  "dashboard_ubuntu_translations": "Ubuntu ဘာသာပြန်များ",
+  "header_open_menu": "မီနူးဖွင့်ရန်",
+  "header_appearance": "အသွင်အပြင်"
 }

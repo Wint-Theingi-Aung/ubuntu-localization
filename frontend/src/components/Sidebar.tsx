@@ -178,30 +178,32 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             )}
           </nav>
 
-          {/* Theme Toggle — icon only */}
-          <div className="p-3 border-t border-[var(--border-theme)] flex justify-center">
-            <ThemeToggle />
-          </div>
-
-          {/* Language Toggle */}
-          <div className="p-3 border-t border-[var(--border-theme)]">
-            <div className="flex items-center gap-2 px-4 py-2">
-              <Globe size={14} className="text-[var(--tx-dim)]" />
+          {/* Mobile utility controls (desktop uses header controls) */}
+          <div className="lg:hidden p-3 border-t border-[var(--border-theme)] space-y-3">
+            <div className="flex items-center justify-between gap-3 px-1">
               <p className="text-[10px] text-[var(--tx-faint)] font-semibold uppercase tracking-wider">
-                {t('sidebar_interface_language', 'Interface Language')}
+                {t('header_appearance', 'Appearance')}
               </p>
+              <ThemeToggle />
             </div>
-            <div className="px-3 flex flex-wrap gap-1.5">
-              {uiLanguages.map((language) => (
-                <button
-                  key={language.code}
-                  onClick={() => setLang(language.code)}
-                  className={`lang-toggle-btn ${lang === language.code ? 'active' : ''}`}
-                  title={`${language.name} (${language.native})`}
-                >
-                  {language.label}
-                </button>
-              ))}
+            <div className="space-y-2 px-1">
+              <label htmlFor="sidebar-ui-language-select" className="flex items-center gap-2 text-[10px] text-[var(--tx-faint)] font-semibold uppercase tracking-wider">
+                <Globe size={12} className="text-[var(--tx-dim)]" />
+                {t('sidebar_interface_language', 'Interface Language')}
+              </label>
+              <select
+                id="sidebar-ui-language-select"
+                value={lang}
+                onChange={(e) => setLang(e.target.value as typeof lang)}
+                className="w-full h-9 px-3 rounded-lg border border-[var(--border-theme)] bg-[var(--surface-input)] text-[var(--tx-primary)] text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ubuntu-orange/60 focus-visible:border-ubuntu-orange"
+                aria-label={t('sidebar_interface_language', 'Interface Language')}
+              >
+                {uiLanguages.map((language) => (
+                  <option key={language.code} value={language.code}>
+                    {language.name} ({language.native})
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

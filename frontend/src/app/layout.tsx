@@ -47,6 +47,13 @@ export default function RootLayout({
 
   return (
     <html lang={initialLang} className="dark" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('ubuntu-theme');if(t==='light'){document.documentElement.classList.remove('dark');}else{document.documentElement.classList.add('dark');}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-screen transition-colors duration-300" suppressHydrationWarning>
         <I18nProvider initialLang={initialLang}>
           <AuthProvider>

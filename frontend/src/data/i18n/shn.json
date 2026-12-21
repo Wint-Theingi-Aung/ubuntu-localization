@@ -334,5 +334,9 @@
   "dashboard_provenance_launchpad_cached": "Launchpad (last verified)",
   "dashboard_provenance_database": "Database",
   "dashboard_provenance_supported": "Supported by this tool",
-  "contributors_subtitle_team": "Members of {team} on Launchpad — ranked by karma"
+  "contributors_subtitle_team": "Members of {team} on Launchpad — ranked by karma",
+  "dashboard_terminal_status": "localization status --ubuntu",
+  "dashboard_ubuntu_translations": "Ubuntu Translations",
+  "header_open_menu": "ပိုတ်ႇ မီၼူး",
+  "header_appearance": "သၽႃႇဝၸႌ်း"
 }

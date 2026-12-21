@@ -158,31 +158,43 @@ export default function Dashboard() {
 
   const stats = [
     { label: t('dashboard_languages', 'Languages'), value: formatStatValue(DASHBOARD_STATS.languages), provenance: provenanceLabel('supported', t), icon: Languages, color: 'text-ubuntu-orange', bg: 'bg-ubuntu-orange/10', href: '/translate' },
-    { label: t('dashboard_templates', 'Templates'), value: formatStatValue(liveTemplateCount), provenance: provenanceLabel(liveTemplateCount === null ? 'unavailable' : 'live', t), icon: FileCode, color: 'text-purple-400', bg: 'bg-purple-500/10', href: '/templates' },
+    { label: t('dashboard_templates', 'Templates'), value: formatStatValue(liveTemplateCount), provenance: provenanceLabel(liveTemplateCount === null ? 'unavailable' : 'live', t), icon: FileCode, color: 'text-amber-500', bg: 'bg-amber-500/10', href: '/templates' },
     { label: t('dashboard_glossary_terms', 'Glossary Terms'), value: formatStatValue(glossaryCount), provenance: provenanceLabel(glossarySource, t), icon: BookOpen, color: 'text-emerald-400', bg: 'bg-emerald-500/10', href: '/glossary' },
-    { label: t('dashboard_contributors', 'Contributors'), value: formatStatValue(liveContributorCount), provenance: provenanceLabel(contributorSource, t), icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10', href: '/contributors' },
+    { label: t('dashboard_contributors', 'Contributors'), value: formatStatValue(liveContributorCount), provenance: provenanceLabel(contributorSource, t), icon: Users, color: 'text-sky-400', bg: 'bg-sky-500/10', href: '/contributors' },
   ]
 
   const quickActions = [
     { href: '/translate', icon: Languages, iconColor: 'text-ubuntu-orange', hoverColor: 'group-hover:text-ubuntu-orange', title: t('dashboard_ai_translation', 'AI Translation'), desc: t('dashboard_ai_desc', 'Upload .po files and translate with Gemini AI') },
-    { href: '/guide', icon: BookOpen, iconColor: 'text-blue-400', hoverColor: 'group-hover:text-blue-400', title: t('dashboard_guide_action', 'Translation Guide'), desc: t('dashboard_guide_desc', 'Best practices for Ubuntu localization') },
-    { href: 'https://launchpad.net/', icon: Users, iconColor: 'text-purple-400', hoverColor: 'group-hover:text-purple-400', title: t('dashboard_join_contributors', 'Join Contributors'), desc: t('dashboard_join_contributors_desc', 'Connect with the translation community'), external: true },
+    { href: '/guide', icon: BookOpen, iconColor: 'text-sky-400', hoverColor: 'group-hover:text-sky-400', title: t('dashboard_guide_action', 'Translation Guide'), desc: t('dashboard_guide_desc', 'Best practices for Ubuntu localization') },
+    { href: 'https://launchpad.net/', icon: Users, iconColor: 'text-amber-500', hoverColor: 'group-hover:text-amber-500', title: t('dashboard_join_contributors', 'Join Contributors'), desc: t('dashboard_join_contributors_desc', 'Connect with the translation community'), external: true },
     { href: '/get-started', icon: Rocket, iconColor: 'text-emerald-400', hoverColor: 'group-hover:text-emerald-400', title: t('dashboard_get_started', 'Get Started'), desc: t('dashboard_get_started_desc', 'Create account, join team, make your first translation') },
   ]
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold text-[var(--tx-primary)]">{t('dashboard_title', 'Dashboard')}</h1>
-            <Sparkles className="text-ubuntu-orange animate-pulse-slow" size={24} />
-          </div>
-          <p className="text-[var(--tx-secondary)] mt-1">{t('dashboard_subtitle', 'AI-powered Ubuntu localization for indigenous Burmese languages')}</p>
+      {/* Terminal-inspired hero */}
+      <div className="glass-card overflow-hidden">
+        <div className="border-b border-[var(--border-theme)] px-4 py-2.5 flex items-center gap-2 bg-[var(--surface-overlay)]">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#E95420]/80" aria-hidden="true" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[var(--tx-dim)]/40" aria-hidden="true" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[var(--tx-dim)]/40" aria-hidden="true" />
+          <span className="ml-3 text-xs font-mono text-[var(--tx-muted)]">ubuntu-localization — dashboard</span>
         </div>
-        <a href={lpUbuntuUrl()} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex items-center gap-2 text-sm">
-          Ubuntu Translations <ExternalLink size={14} />
-        </a>
+        <div className="p-6 md:p-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div className="space-y-3">
+            <p className="font-mono text-sm text-ubuntu-orange">
+              <span className="text-[var(--tx-dim)]">$</span> {t('dashboard_terminal_status', 'localization status --ubuntu')}
+            </p>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl md:text-4xl font-bold text-[var(--tx-primary)] tracking-tight">{t('dashboard_title', 'Dashboard')}</h1>
+              <Sparkles className="text-ubuntu-orange animate-pulse-slow shrink-0" size={22} />
+            </div>
+            <p className="text-[var(--tx-secondary)] max-w-2xl">{t('dashboard_subtitle', 'AI-powered Ubuntu localization for indigenous Burmese languages')}</p>
+          </div>
+          <a href={lpUbuntuUrl()} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex items-center gap-2 text-sm self-start md:self-auto shrink-0">
+            {t('dashboard_ubuntu_translations', 'Ubuntu Translations')} <ExternalLink size={14} />
+          </a>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -254,23 +266,25 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {quickActions.map((action) => (
             action.external ? (
-              <div key={action.href} className="glass-card glass-card-hover p-6 group cursor-pointer" onClick={() => window.open(action.href, '_blank', 'noopener,noreferrer')}>
-                <action.icon className={`${action.iconColor} mb-3`} size={32} />
-                <h3 className={`font-semibold text-[var(--tx-primary)] ${action.hoverColor} transition-colors`}>
-                  {action.title}
-                </h3>
-                <p className="text-sm text-[var(--tx-secondary)] mt-1">{action.desc}</p>
+              <div key={action.href} className="glass-card glass-card-hover p-6 group">
+                <a href={action.href} target="_blank" rel="noopener noreferrer" className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ubuntu-orange/60">
+                  <action.icon className={`${action.iconColor} mb-3`} size={32} />
+                  <h3 className={`font-semibold text-[var(--tx-primary)] ${action.hoverColor} transition-colors`}>
+                    {action.title}
+                  </h3>
+                  <p className="text-sm text-[var(--tx-secondary)] mt-1">{action.desc}</p>
+                </a>
                 {mounted && lang === 'en' && action.href === 'https://launchpad.net/' && (
                   <div className="mt-3 space-y-2 border-t border-[var(--border-light)] pt-3">
-                    <a href="https://launchpad.net/~ubuntu-mm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~ubuntu-mm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Ubuntu Myanmar LoCo Team
                     </a>
-                    <a href="https://launchpad.net/~ubuntu-shn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~ubuntu-shn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Ubuntu Shan LoCo Team
                     </a>
-                    <a href="https://launchpad.net/~lp-l10n-mnw" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~lp-l10n-mnw" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Launchpad Mon Translation
                     </a>
@@ -278,15 +292,15 @@ export default function Dashboard() {
                 )}
                 {mounted && lang === 'my' && action.href === 'https://launchpad.net/' && (
                   <div className="mt-3 space-y-2 border-t border-[var(--border-light)] pt-3">
-                    <a href="https://launchpad.net/~ubuntu-mm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~ubuntu-mm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Ubuntu Myanmar LoCo Team
                     </a>
-                    <a href="https://launchpad.net/~lp-l10n-my" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~lp-l10n-my" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Launchpad Burmese Translators
                     </a>
-                    <a href="https://launchpad.net/~ubuntu-l10n-my" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~ubuntu-l10n-my" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Burmese Localization Team
                     </a>
@@ -294,15 +308,15 @@ export default function Dashboard() {
                 )}
                 {mounted && lang === 'shn' && action.href === 'https://launchpad.net/' && (
                   <div className="mt-3 space-y-2 border-t border-[var(--border-light)] pt-3">
-                    <a href="https://launchpad.net/~ubuntu-shn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~ubuntu-shn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Ubuntu Shan LoCo Team
                     </a>
-                    <a href="https://launchpad.net/~lp-l10n-shn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~lp-l10n-shn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Launchpad Shan Translators
                     </a>
-                    <a href="https://launchpad.net/~ubuntu-l10n-shn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~ubuntu-l10n-shn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Ubuntu Shan Localization
                     </a>
@@ -310,11 +324,11 @@ export default function Dashboard() {
                 )}
                 {mounted && lang === 'mnw' && action.href === 'https://launchpad.net/' && (
                   <div className="mt-3 space-y-2 border-t border-[var(--border-light)] pt-3">
-                    <a href="https://launchpad.net/~lp-l10n-mnw" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~lp-l10n-mnw" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Launchpad Mon Translation
                     </a>
-                    <a href="https://launchpad.net/~ubuntu-l10n-mnw" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <a href="https://launchpad.net/~ubuntu-l10n-mnw" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-ubuntu-orange hover:underline">
                       <ExternalLink size={12} />
                       Ubuntu Mon Translation
                     </a>
