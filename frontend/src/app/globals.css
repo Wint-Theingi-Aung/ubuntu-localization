@@ -832,12 +832,13 @@
 /* Terminal cursor (homepage hero terminal only) */
 .terminal-cursor {
   display: inline-block;
-  width: 0.58em;
-  height: 1.1em;
-  background: #f3f3f3;
-  vertical-align: text-bottom;
-  margin-left: 2px;
+  width: 0.62em;
+  height: 1.05em;
+  background: #f2ecef;
+  vertical-align: -0.18em;
+  margin-left: 0.05em;
   animation: terminal-blink 1.1s steps(1, end) infinite;
+  flex-shrink: 0;
 }
 
 @keyframes terminal-blink {

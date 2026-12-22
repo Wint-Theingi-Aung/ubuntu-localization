@@ -271,26 +271,6 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Workflow strip */}
-      <section className="py-1" aria-label={t('workflow_title', 'Workflow')}>
-        <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
-          <h2 className="text-sm font-semibold tracking-[0.16em] uppercase text-ubuntu-orange">{t('workflow_title', 'Workflow')}</h2>
-          <p className="text-sm text-[var(--tx-muted)]">{t('workflow_subtitle', 'From .po file to Launchpad-ready export.')}</p>
-        </div>
-        <ol className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-0">
-          {workflowSteps.map((step, idx) => (
-            <li key={step.title} className={`min-w-0 ${idx > 0 ? 'md:border-l md:border-[var(--border-theme)] md:pl-5' : ''} ${idx < workflowSteps.length - 1 ? 'md:pr-5' : ''}`}>
-              <Link href={step.href} className="group flex items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ubuntu-orange/60">
-                <span className="w-7 h-7 rounded-full border border-ubuntu-orange/35 text-ubuntu-orange flex items-center justify-center text-xs font-semibold bg-ubuntu-orange/5 shrink-0">
-                  {idx + 1}
-                </span>
-                <step.icon size={15} className="text-[var(--tx-dim)] group-hover:text-ubuntu-orange transition-colors shrink-0" aria-hidden="true" />
-                <span className="text-sm font-medium text-[var(--tx-primary)] group-hover:text-ubuntu-orange transition-colors truncate">{step.title}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>
 
       {/* Translation progress */}
       <section>
@@ -386,6 +366,26 @@ export default function Dashboard() {
         </div>
       </section>
 
+      {/* Workflow strip */}
+      <section className="py-1" aria-label={t('workflow_title', 'Workflow')}>
+        <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
+          <h2 className="text-sm font-semibold tracking-[0.16em] uppercase text-ubuntu-orange">{t('workflow_title', 'Workflow')}</h2>
+          <p className="text-sm text-[var(--tx-muted)]">{t('workflow_subtitle', 'From .po file to Launchpad-ready export.')}</p>
+        </div>
+        <ol className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-0">
+          {workflowSteps.map((step, idx) => (
+            <li key={step.title} className={`min-w-0 ${idx > 0 ? 'md:border-l md:border-[var(--border-theme)] md:pl-5' : ''} ${idx < workflowSteps.length - 1 ? 'md:pr-5' : ''}`}>
+              <Link href={step.href} className="group flex items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ubuntu-orange/60">
+                <span className="w-7 h-7 rounded-full border border-ubuntu-orange/35 text-ubuntu-orange flex items-center justify-center text-xs font-semibold bg-ubuntu-orange/5 shrink-0">
+                  {idx + 1}
+                </span>
+                <step.icon size={15} className="text-[var(--tx-dim)] group-hover:text-ubuntu-orange transition-colors shrink-0" aria-hidden="true" />
+                <span className="text-sm font-medium text-[var(--tx-primary)] group-hover:text-ubuntu-orange transition-colors truncate">{step.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       {/* Footer CTA */}
       <section className="border-t border-[var(--border-theme)] pt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
