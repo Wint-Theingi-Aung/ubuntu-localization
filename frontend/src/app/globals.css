@@ -828,3 +828,27 @@
   background: rgba(233,84,32,0.3);
   color: #ffffff;
 }
+
+/* Terminal cursor (homepage hero terminal only) */
+.terminal-cursor {
+  display: inline-block;
+  width: 0.58em;
+  height: 1.1em;
+  background: #f3f3f3;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+  animation: terminal-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes terminal-blink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-cursor {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+

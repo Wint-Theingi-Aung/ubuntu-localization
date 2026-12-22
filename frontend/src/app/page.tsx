@@ -1,14 +1,10 @@
 'use client'
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Languages, FileCode, FileText, BookOpen, Users, ArrowRight, ExternalLink, Github, Rocket, Clock, Loader2, Upload, CheckCircle2, Download } from 'lucide-react'
+import { Languages, FileCode, BookOpen, Users, ArrowRight, ExternalLink, Github, Loader2, Upload, CheckCircle2, Download, SearchCheck } from 'lucide-react'
 import Link from 'next/link'
 import { useI18n } from '@/lib/i18n'
-import { LANGUAGES, DASHBOARD_STATS, lpLanguageUrl, lpUbuntuUrl, UBUNTU_RELEASE } from '@/lib/constants'
+import { LANGUAGES, DASHBOARD_STATS, lpLanguageUrl, UBUNTU_RELEASE } from '@/lib/constants'
 import { formatStatValue, provenanceLabel, type StatProvenance } from '@/lib/stats-display'
-import { getHistory, formatTimestamp, type HistoryEntry } from '@/lib/history'
-
-const actionIconMap: Record<string, typeof Languages> = { translate: Languages, export: FileCode, upload: FileText, glossary: BookOpen }
-const actionColorMap: Record<string, string> = { translate: 'text-ubuntu-orange', export: 'text-emerald-400', upload: 'text-amber-500', glossary: 'text-sky-400' }
 
 /** Where a language's displayed numbers came from on this page load. */
 type LanguageSource = 'live' | 'cached' | 'unavailable'
@@ -26,11 +22,10 @@ interface LanguageStats {
 }
 
 type LiveStatsMap = Record<string, LanguageStats>
+type TerminalExample = 'a' | 'b'
 
 export default function Dashboard() {
   const { t, ti, lang } = useI18n()
-  const [mounted, setMounted] = useState(false)
-  const [recentActivity, setRecentActivity] = useState<HistoryEntry[]>([])
   const [liveStats, setLiveStats] = useState<LiveStatsMap>({})
   const liveStatsRef = useRef<LiveStatsMap>({})
   const [langSource, setLangSource] = useState<Record<string, LanguageSource>>({})
@@ -40,6 +35,7 @@ export default function Dashboard() {
   const [glossaryCount, setGlossaryCount] = useState<number | null>(null)
   const [glossarySource, setGlossarySource] = useState<StatProvenance>('unavailable')
   const [statsLoading, setStatsLoading] = useState(false)
+  const [terminalExample, setTerminalExample] = useState<TerminalExample>('a')
 
   // Fetch translation progress for all languages. Each language is an
   // independent request, so one failing never blocks the other three.
@@ -136,8 +132,6 @@ export default function Dashboard() {
   }, [])
 
   useEffect(() => {
-    setMounted(true)
-    setRecentActivity(getHistory().slice(0, 5))
     fetchLiveStats()
   }, [fetchLiveStats])
 
@@ -162,18 +156,13 @@ export default function Dashboard() {
     { label: t('dashboard_contributors', 'Contributors'), value: formatStatValue(liveContributorCount), provenance: provenanceLabel(contributorSource, t), icon: Users, color: 'text-sky-400', bg: 'bg-sky-500/10', href: '/contributors' },
   ]
 
-  const quickActions = [
-    { href: '/translate', icon: Languages, iconColor: 'text-ubuntu-orange', hoverColor: 'group-hover:text-ubuntu-orange', title: t('dashboard_ai_translation', 'AI Translation'), desc: t('dashboard_ai_desc', 'Upload .po files and translate with Gemini AI') },
-    { href: '/guide', icon: BookOpen, iconColor: 'text-sky-400', hoverColor: 'group-hover:text-sky-400', title: t('dashboard_guide_action', 'Translation Guide'), desc: t('dashboard_guide_desc', 'Best practices for Ubuntu localization') },
-    { href: 'https://launchpad.net/', icon: Users, iconColor: 'text-amber-500', hoverColor: 'group-hover:text-amber-500', title: t('dashboard_join_contributors', 'Join Contributors'), desc: t('dashboard_join_contributors_desc', 'Connect with the translation community'), external: true },
-    { href: '/get-started', icon: Rocket, iconColor: 'text-emerald-400', hoverColor: 'group-hover:text-emerald-400', title: t('dashboard_get_started', 'Get Started'), desc: t('dashboard_get_started_desc', 'Create account, join team, make your first translation') },
+  const workflowSteps = [
+    { icon: Upload, title: t('workflow_step1_title', 'Upload'), href: '/translate' },
+    { icon: Languages, title: t('workflow_step2_title', 'Translate'), href: '/translate' },
+    { icon: SearchCheck, title: t('workflow_step3_title', 'Review'), href: '/translate' },
+    { icon: Download, title: t('workflow_step4_title', 'Export'), href: '/translate' },
   ]
 
-  const workflowSteps = [
-    { icon: Upload, title: t('workflow_step1_title', 'Upload .po'), desc: t('workflow_step1_desc', 'Bring a Launchpad .po template into the workspace.'), href: '/translate' },
-    { icon: CheckCircle2, title: t('workflow_step2_title', 'Translate & review'), desc: t('workflow_step2_desc', 'Use AI suggestions, then confirm every string before export.'), href: '/translate' },
-    { icon: Download, title: t('workflow_step3_title', 'Export .po'), desc: t('workflow_step3_desc', 'Download a clean, reviewed .po file ready for Launchpad.'), href: '/translate' },
-  ]
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-10">
@@ -202,24 +191,62 @@ export default function Dashboard() {
         </div>
 
         {/* Terminal panel */}
-        <div className="glass-card overflow-hidden bg-[#1a1412] border-[#3a2a26] dark:bg-[#1a1412]">
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-[#3a2a26] bg-[#221918]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E95420]" aria-hidden="true" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#7a6a66]" aria-hidden="true" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#7a6a66]" aria-hidden="true" />
-            <span className="ml-3 text-xs font-mono text-[#c9b8b2]">ubuntu-localization — workflow</span>
+        <div className="rounded-2xl overflow-hidden border border-[#5c3566] bg-[#300a24] shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[#5c3566]/70 bg-[#2a0a20]">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#E95420]" aria-hidden="true" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#AEA79F]" aria-hidden="true" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#AEA79F]" aria-hidden="true" />
+              <span className="ml-3 text-xs font-mono text-[#d7c9d4] truncate">wint@wint: ~</span>
+            </div>
+            <div className="flex items-center gap-1 shrink-0" role="tablist" aria-label={t('dashboard_terminal_examples', 'Terminal examples')}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={terminalExample === 'a'}
+                aria-controls="terminal-example-a"
+                id="terminal-tab-a"
+                onClick={() => setTerminalExample('a')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E95420]/70 ${terminalExample === 'a' ? 'bg-[#E95420]/20 text-[#f6e9f4]' : 'text-[#cdbfca] hover:text-[#f6e9f4] hover:bg-white/5'}`}
+              >
+                {t('dashboard_terminal_tab_a', 'Release check')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={terminalExample === 'b'}
+                aria-controls="terminal-example-b"
+                id="terminal-tab-b"
+                onClick={() => setTerminalExample('b')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E95420]/70 ${terminalExample === 'b' ? 'bg-[#E95420]/20 text-[#f6e9f4]' : 'text-[#cdbfca] hover:text-[#f6e9f4] hover:bg-white/5'}`}
+              >
+                {t('dashboard_terminal_tab_b', 'Restart notice')}
+              </button>
+            </div>
           </div>
-          <div className="p-5 sm:p-6 font-mono text-sm leading-7 text-[#e8ddda] min-h-[280px]">
-            <p><span className="text-[#E95420]">$</span> <span className="text-[#f2e9e6]">upload</span> <span className="text-[#c9b8b2]">templates/my.po</span></p>
-            <p className="text-[#9fd39f]">✓ strings loaded · ready for review</p>
-            <p className="mt-3"><span className="text-[#E95420]">$</span> <span className="text-[#f2e9e6]">translate</span> <span className="text-[#c9b8b2]">--lang=my --review</span></p>
-            <p className="text-[#c9b8b2]">msgid  &quot;Settings&quot;</p>
-            <p className="text-[#f0c36a]">msgstr &quot;ဆက်တင်များ&quot;</p>
-            <p className="text-[#c9b8b2] mt-2">msgid  &quot;Restart required&quot;</p>
-            <p className="text-[#f0c36a]">msgstr &quot;ပြန်လည်စတင်ရန် လိုအပ်သည်&quot;</p>
-            <p className="mt-3"><span className="text-[#E95420]">$</span> <span className="text-[#f2e9e6]">export</span> <span className="text-[#c9b8b2]">--format=po --ready</span></p>
-            <p className="text-[#9fd39f]">✓ reviewed translations exported for Launchpad</p>
-            <p className="mt-3 text-[#8f807c]"># community workflow · real data lives below</p>
+
+          <div className="p-5 sm:p-6 font-mono text-[13px] sm:text-sm leading-7 text-[#f2ecef] min-h-[240px] overflow-x-hidden">
+            <p className="text-[11px] text-[#c9b8c7] mb-3 font-sans tracking-wide uppercase">
+              {terminalExample === 'a'
+                ? t('dashboard_terminal_state_a', 'Example state: release check')
+                : t('dashboard_terminal_state_b', 'Example state: after-upgrade restart notice')}
+            </p>
+
+            {terminalExample === 'a' ? (
+              <div id="terminal-example-a" role="tabpanel" aria-labelledby="terminal-tab-a" className="space-y-1 break-words [overflow-wrap:anywhere]">
+                <p className="break-words [overflow-wrap:anywhere]"><span className="text-[#87d441]">wint@wint</span><span className="text-[#f2ecef]">:</span><span className="text-[#729fcf]">~</span><span className="text-[#f2ecef]">$ </span><span className="text-[#f2ecef]">do-release-upgrade</span></p>
+                <p className="text-[#e6dce4] break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_a_checking', 'Ubuntu အသစ်ထွက်ရှိမှုကို စစ်ဆေးနေခြင်း။')}</p>
+                <p className="text-[#f2ecef] break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_a_none', 'ထုတ်ဝေမှုအသစ် မတွေ့ရှိပါ။')}</p>
+                <p className="break-words [overflow-wrap:anywhere]"><span className="text-[#87d441]">wint@wint</span><span className="text-[#f2ecef]">:</span><span className="text-[#729fcf]">~</span><span className="text-[#f2ecef]">$ </span><span className="terminal-cursor" aria-hidden="true"></span></p>
+              </div>
+            ) : (
+              <div id="terminal-example-b" role="tabpanel" aria-labelledby="terminal-tab-b" className="space-y-1 break-words [overflow-wrap:anywhere]">
+                <p className="text-[#e6dce4] break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_b_complete', 'စနစ်အဆင့်မြှင့်တင် ပြီးပါပြီ။')}</p>
+                <p className="text-[#f6c56a] mt-3 break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_b_restart_required', 'ပြန်လည်စတင်ရန် လိုအပ်ပါသည်။')}</p>
+                <p className="text-[#e6dce4] mt-3 break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_b_restart_body', "အဆင့်မြှင့်တင် အပြီးသတ်ရန်အတွက် ပြန်လည်စတင်ရန် လိုအပ်ပါသည်။ 'y' ကို ရွေးချယ်ပါက စနစ် ပြန်လည်စတင်မည်ဖြစ်ပါသည်။")}</p>
+                <p className="text-[#f2ecef] mt-3 break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_b_continue', 'ဆက်ရန် [yN]')}</p>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -244,36 +271,25 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Workflow overview */}
-      <section className="py-1">
-        <div className="mb-5">
-          <p className="text-xs font-semibold tracking-[0.16em] uppercase text-ubuntu-orange mb-2">{t('workflow_title', 'Workflow')}</p>
-          <h2 className="text-xl sm:text-2xl font-bold text-[var(--tx-primary)]">{t('workflow_subtitle', 'A clear path from source file to Launchpad-ready export.')}</h2>
+      {/* Workflow strip */}
+      <section className="py-1" aria-label={t('workflow_title', 'Workflow')}>
+        <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
+          <h2 className="text-sm font-semibold tracking-[0.16em] uppercase text-ubuntu-orange">{t('workflow_title', 'Workflow')}</h2>
+          <p className="text-sm text-[var(--tx-muted)]">{t('workflow_subtitle', 'From .po file to Launchpad-ready export.')}</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
+        <ol className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-0">
           {workflowSteps.map((step, idx) => (
-            <Link
-              key={step.title}
-              href={step.href}
-              className={`group py-4 md:py-2 ${idx < workflowSteps.length - 1 ? 'border-b md:border-b-0 md:border-r border-[var(--border-theme)]' : ''} ${idx > 0 ? 'md:pl-6' : ''} ${idx < workflowSteps.length - 1 ? 'md:pr-6' : ''}`}
-            >
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center shrink-0">
-                  <div className="w-8 h-8 rounded-full border border-ubuntu-orange/40 text-ubuntu-orange flex items-center justify-center text-sm font-semibold bg-ubuntu-orange/5">
-                    {idx + 1}
-                  </div>
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <step.icon size={15} className="text-[var(--tx-muted)] group-hover:text-ubuntu-orange transition-colors shrink-0" />
-                    <h3 className="font-semibold text-[var(--tx-primary)] group-hover:text-ubuntu-orange transition-colors">{step.title}</h3>
-                  </div>
-                  <p className="text-sm text-[var(--tx-secondary)] mt-1.5 leading-relaxed">{step.desc}</p>
-                </div>
-              </div>
-            </Link>
+            <li key={step.title} className={`min-w-0 ${idx > 0 ? 'md:border-l md:border-[var(--border-theme)] md:pl-5' : ''} ${idx < workflowSteps.length - 1 ? 'md:pr-5' : ''}`}>
+              <Link href={step.href} className="group flex items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ubuntu-orange/60">
+                <span className="w-7 h-7 rounded-full border border-ubuntu-orange/35 text-ubuntu-orange flex items-center justify-center text-xs font-semibold bg-ubuntu-orange/5 shrink-0">
+                  {idx + 1}
+                </span>
+                <step.icon size={15} className="text-[var(--tx-dim)] group-hover:text-ubuntu-orange transition-colors shrink-0" aria-hidden="true" />
+                <span className="text-sm font-medium text-[var(--tx-primary)] group-hover:text-ubuntu-orange transition-colors truncate">{step.title}</span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       {/* Translation progress */}
@@ -370,122 +386,6 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Quick actions + recent activity */}
-      <section className="grid grid-cols-1 xl:grid-cols-[1.05fr_0.95fr] gap-8 xl:gap-10">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[var(--tx-primary)] mb-2">{t('dashboard_quick_actions', 'Quick Actions')}</h2>
-          <p className="text-sm text-[var(--tx-muted)] mb-4">{t('dashboard_new_contributor_note', 'New contributor? We recommend reading Get Started and the Translation Guide before translating.')}</p>
-          <div className="border-t border-[var(--border-theme)]">
-            {quickActions.map((action) => {
-              const isPrimary = action.href === '/translate'
-              const content = (
-                <div className={`flex items-start gap-4 py-4 ${isPrimary ? '' : ''}`}>
-                  <div className={`mt-0.5 w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${isPrimary ? 'bg-ubuntu-orange/12 text-ubuntu-orange' : 'bg-[var(--surface-overlay)] text-[var(--tx-muted)] group-hover:text-ubuntu-orange'}`}>
-                    <action.icon size={18} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className={`font-semibold ${isPrimary ? 'text-[var(--tx-primary)]' : 'text-[var(--tx-primary)]'} group-hover:text-ubuntu-orange transition-colors`}>{action.title}</h3>
-                      {isPrimary && <span className="text-[10px] font-semibold uppercase tracking-wider text-ubuntu-orange bg-ubuntu-orange/10 px-2 py-0.5 rounded-full">Start</span>}
-                    </div>
-                    <p className="text-sm text-[var(--tx-secondary)] mt-1">{action.desc}</p>
-                  </div>
-                  <ArrowRight size={16} className="mt-1 text-[var(--tx-dim)] group-hover:text-ubuntu-orange transition-colors shrink-0" />
-                </div>
-              )
-
-              if (action.external) {
-                return (
-                  <div key={action.href} className="border-b border-[var(--border-light)]">
-                    <a href={action.href} target="_blank" rel="noopener noreferrer" className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-ubuntu-orange/60 rounded-lg">
-                      {content}
-                    </a>
-                    {mounted && lang === 'en' && action.href === 'https://launchpad.net/' && (
-                      <div className="pb-4 -mt-1 pl-[52px] flex flex-wrap gap-x-4 gap-y-2">
-                        <a href="https://launchpad.net/~ubuntu-mm" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Ubuntu Myanmar LoCo Team</a>
-                        <a href="https://launchpad.net/~ubuntu-shn" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Ubuntu Shan LoCo Team</a>
-                        <a href="https://launchpad.net/~lp-l10n-mnw" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Launchpad Mon Translation</a>
-                      </div>
-                    )}
-                    {mounted && lang === 'my' && action.href === 'https://launchpad.net/' && (
-                      <div className="pb-4 -mt-1 pl-[52px] flex flex-wrap gap-x-4 gap-y-2">
-                        <a href="https://launchpad.net/~ubuntu-mm" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Ubuntu Myanmar LoCo Team</a>
-                        <a href="https://launchpad.net/~lp-l10n-my" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Launchpad Burmese Translators</a>
-                        <a href="https://launchpad.net/~ubuntu-l10n-my" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Burmese Localization Team</a>
-                      </div>
-                    )}
-                    {mounted && lang === 'shn' && action.href === 'https://launchpad.net/' && (
-                      <div className="pb-4 -mt-1 pl-[52px] flex flex-wrap gap-x-4 gap-y-2">
-                        <a href="https://launchpad.net/~ubuntu-shn" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Ubuntu Shan LoCo Team</a>
-                        <a href="https://launchpad.net/~lp-l10n-shn" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Launchpad Shan Translators</a>
-                        <a href="https://launchpad.net/~ubuntu-l10n-shn" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Ubuntu Shan Localization</a>
-                      </div>
-                    )}
-                    {mounted && lang === 'mnw' && action.href === 'https://launchpad.net/' && (
-                      <div className="pb-4 -mt-1 pl-[52px] flex flex-wrap gap-x-4 gap-y-2">
-                        <a href="https://launchpad.net/~lp-l10n-mnw" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Launchpad Mon Translation</a>
-                        <a href="https://launchpad.net/~ubuntu-l10n-mnw" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ubuntu-orange hover:underline"><ExternalLink size={12} />Ubuntu Mon Translation</a>
-                      </div>
-                    )}
-                  </div>
-                )
-              }
-
-              return (
-                <Link key={action.href} href={action.href} className="group block border-b border-[var(--border-light)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ubuntu-orange/60 rounded-lg">
-                  {content}
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl sm:text-2xl font-bold text-[var(--tx-primary)]">{t('dashboard_recent_activity', 'Recent Activity')}</h2>
-            {recentActivity.length > 0 && (
-              <Link href="/history" className="text-sm text-ubuntu-orange hover:underline flex items-center gap-1">
-                {t('dashboard_view_all', 'View All')} <ArrowRight size={14} />
-              </Link>
-            )}
-          </div>
-          <div className="border-t border-[var(--border-theme)]">
-            {recentActivity.length === 0 ? (
-              <div className="py-8 px-1">
-                <div className="flex items-start gap-3 text-[var(--tx-muted)]">
-                  <Clock className="text-[var(--tx-dim)] mt-0.5 shrink-0" size={18} />
-                  <div>
-                    <p className="text-sm">{t('dashboard_no_activity', 'No recent activity')}</p>
-                    <p className="text-xs text-[var(--tx-dim)] mt-1">{t('dashboard_no_activity_hint', 'Start translating to see your history here')}</p>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              recentActivity.map((entry) => {
-                const Icon = actionIconMap[entry.action] || Languages
-                const color = actionColorMap[entry.action] || 'text-[var(--tx-muted)]'
-                return (
-                  <div key={entry.id} className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-light)] last:border-0">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${entry.action === 'translate' ? 'bg-ubuntu-orange/10' : entry.action === 'export' ? 'bg-emerald-400/10' : entry.action === 'upload' ? 'bg-amber-500/10' : 'bg-sky-500/10'}`}>
-                        <Icon className={color} size={15} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[var(--tx-primary)] text-sm truncate">{mounted && entry.descriptionKey ? ti(entry.descriptionKey, entry.descriptionParams || {}, entry.description) : entry.description}</p>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-xs text-[var(--tx-dim)]">{entry.user || t('history_user_you', 'You')}</span>
-                          {entry.language && <span className="badge-orange text-[10px]">{entry.language}</span>}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-xs text-[var(--tx-faint)] flex-shrink-0">{formatTimestamp(entry.timestamp, t)}</span>
-                  </div>
-                )
-              })
-            )}
-          </div>
-        </div>
-      </section>
 
       {/* Footer CTA */}
       <section className="border-t border-[var(--border-theme)] pt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
