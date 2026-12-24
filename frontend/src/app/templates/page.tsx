@@ -5,7 +5,7 @@ import SearchInput from '@/components/SearchInput'
 import Pagination from '@/components/Pagination'
 import { ExternalLink, Package, ArrowUpDown, Filter, Loader2 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
-import { lpTranslateUrl, lpLanguageUrl, LANGUAGES, UBUNTU_RELEASE } from '@/lib/constants'
+import { lpTranslateUrl, lpLanguageUrl, LANGUAGES, UI_LANGUAGES, UBUNTU_RELEASE } from '@/lib/constants'
 import templatesData from '@/data/templates.json'
 import type { TranslationTemplate } from '@/lib/types'
 
@@ -16,6 +16,25 @@ const categories = ['All', ...allPkgCategories] as string[]
 const priorities = ['All', 'high', 'medium', 'low']
 
 const langLinks = LANGUAGES.map(l => ({ code: l.code, label: l.code.toUpperCase(), name: l.name }))
+
+/**
+ * Template search matches template identifiers only (template name and its
+ * description), case-insensitively. Language names and language codes are
+ * deliberately excluded: language filtering belongs to the language selector
+ * above, so a query that is only a language name or code matches nothing.
+ */
+const LANGUAGE_SEARCH_TERMS = new Set(
+  [...LANGUAGES, ...UI_LANGUAGES].flatMap(l => [l.name.toLowerCase(), l.code.toLowerCase(), l.native.toLowerCase()])
+)
+
+function matchesTemplateSearch(query: string, pkg: { name?: string; description?: string }): boolean {
+  const q = query.trim().toLowerCase()
+  if (!q) return true
+  if (LANGUAGE_SEARCH_TERMS.has(q)) return false
+  return [pkg.name, pkg.description].some(
+    field => typeof field === 'string' && field.toLowerCase().includes(q)
+  )
+}
 
 const priorityColors: Record<string, string> = {
   high: 'badge-orange',
@@ -89,8 +108,7 @@ export default function TemplatesPage() {
   const filtered = useMemo(() => {
     let result = packages
     if (search) {
-      const q = search.toLowerCase()
-      result = result.filter((p: any) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q))
+      result = result.filter((p: any) => matchesTemplateSearch(search, p))
     }
     if (category !== 'All') result = result.filter((p: any) => p.category === category)
     if (priority !== 'All') result = result.filter((p: any) => p.priority === priority)

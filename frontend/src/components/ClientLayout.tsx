@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useState, useCallback } from 'react'
 import Sidebar from '@/components/Sidebar'
 import Header from '@/components/Header'
+import OpenSourceSection from '@/components/OpenSourceSection'
 import { useI18n } from '@/lib/i18n'
 
 export function ClientLayout({ children }: { children: ReactNode }) {
@@ -23,6 +24,8 @@ export function ClientLayout({ children }: { children: ReactNode }) {
       <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
       <main className="pt-16">
         {children}
+        {/* Global CTA — one instance for every user-facing page. */}
+        <OpenSourceSection />
       </main>
     </div>
   )

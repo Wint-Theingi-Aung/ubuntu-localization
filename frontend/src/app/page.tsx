@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Languages, FileCode, BookOpen, Users, ArrowRight, ExternalLink, Github, Loader2, Upload, CheckCircle2, Download, SearchCheck } from 'lucide-react'
+import { Languages, FileCode, BookOpen, Users, ArrowRight, ExternalLink, Loader2, Upload, CheckCircle2, Download, SearchCheck } from 'lucide-react'
 import Link from 'next/link'
 import { useI18n } from '@/lib/i18n'
 import { LANGUAGES, DASHBOARD_STATS, lpLanguageUrl, UBUNTU_RELEASE } from '@/lib/constants'
@@ -387,20 +387,7 @@ export default function Dashboard() {
         </ol>
       </section>
 
-      {/* Footer CTA */}
-      <section className="border-t border-[var(--border-theme)] pt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <Github className="text-[var(--tx-muted)] shrink-0" size={22} />
-          <div>
-            <h3 className="font-semibold text-[var(--tx-primary)]">{t('dashboard_open_source', 'Open Source Project')}</h3>
-            <p className="text-sm text-[var(--tx-secondary)]">{t('dashboard_contribute_cta', 'Contribute on GitHub — star, fork, and help translate Ubuntu')}</p>
-          </div>
-        </div>
-        <a href="https://github.com/Wint-Theingi-Aung/ubuntu-localization" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-ubuntu-orange hover:underline font-medium">
-          {t('dashboard_view_github', 'View on GitHub')}
-          <ExternalLink size={14} />
-        </a>
-      </section>
+      {/* The global Open Source Project CTA is rendered by ClientLayout. */}
     </div>
   )
 }
