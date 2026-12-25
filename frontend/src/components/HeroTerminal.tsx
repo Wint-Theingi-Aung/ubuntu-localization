@@ -9,8 +9,30 @@ const COMMAND = 'do-release-upgrade'
 const TYPE_MIN_MS = 55
 const TYPE_MAX_MS = 120
 const AFTER_COMMAND_MS = 350
-const RESTART_PAUSE_MS = 2800
+const SCENARIO_PAUSE_MS = 2800
+const LONG_SCENARIO_PAUSE_MS = 5000
 const LOOP_RESET_MS = 700
+
+const SCENARIOS = [
+  {
+    key: 'dashboard_terminal_a_updates_required',
+    fallback: 'အဆင့်မြှင့်တင်ခြင်းမပြုမီ သင့်ထုတ်ဝေမှုအတွက် ရနိုင်သောအပ်ဒိတ်များအားလုံးကို ထည့်သွင်းပါ။',
+    lineClass: 'text-[#f2ecef]',
+    pauseMs: SCENARIO_PAUSE_MS,
+  },
+  {
+    key: 'dashboard_terminal_a_none',
+    fallback: 'ထုတ်ဝေမှုအသစ် မတွေ့ရှိပါ။',
+    lineClass: 'text-[#f2ecef]',
+    pauseMs: SCENARIO_PAUSE_MS,
+  },
+  {
+    key: 'dashboard_terminal_a_restart_before_upgrade',
+    fallback: 'ပြန်လည်စတင်ဖို့လိုအပ်သည့် ပက်ကေ့ဂျ်တစ်ခုကို အပ်ဒိတ်လုပ်ပြီးနောက် သင်သည် ပြန်လည်စတင်ခြင်းမရှိသေးပါ။ ကျေးဇူးပြု၍ အဆင့်မြှင့်တင်ခြင်းမပြုမီ ပြန်လည်စတင်ပါ။',
+    lineClass: 'text-[#f6c56a]',
+    pauseMs: LONG_SCENARIO_PAUSE_MS,
+  },
+] as const
 
 function charDelay() {
   return TYPE_MIN_MS + Math.floor(Math.random() * (TYPE_MAX_MS - TYPE_MIN_MS + 1))
@@ -19,24 +41,26 @@ function charDelay() {
 export default function HeroTerminal() {
   const { t } = useI18n()
   const [terminalExample, setTerminalExample] = useState<TerminalExample>('a')
+  const [scenarioIndex, setScenarioIndex] = useState(0)
   const [typed, setTyped] = useState('')
   const [showOutput, setShowOutput] = useState(false)
   const [reduceMotion, setReduceMotion] = useState(false)
 
-  const timers = useRef<number[]>([])
+  const timers = useRef<Set<number>>(new Set())
   const mounted = useRef(true)
 
   const clearTimers = () => {
     for (const id of timers.current) window.clearTimeout(id)
-    timers.current = []
+    timers.current.clear()
   }
 
   const schedule = (fn: () => void, ms: number) => {
     const id = window.setTimeout(() => {
+      timers.current.delete(id)
       if (!mounted.current) return
       fn()
     }, ms)
-    timers.current.push(id)
+    timers.current.add(id)
   }
 
   useEffect(() => {
@@ -63,39 +87,48 @@ export default function HeroTerminal() {
     clearTimers()
 
     if (terminalExample !== 'a' || reduceMotion) {
+      // Readable static state: the existing "no new release" output.
+      setScenarioIndex(1)
       setTyped(COMMAND)
       setShowOutput(true)
       return
     }
 
-    setTyped('')
-    setShowOutput(false)
+    const runScenario = (index: number, startDelay = 0) => {
+      setScenarioIndex(index)
+      setTyped('')
+      setShowOutput(false)
 
-    const typeNext = (index: number) => {
-      if (index >= COMMAND.length) {
-        schedule(() => {
-          setShowOutput(true)
+      const typeNext = (charIndex: number) => {
+        if (charIndex >= COMMAND.length) {
           schedule(() => {
-            setShowOutput(false)
-            setTyped('')
-            schedule(() => typeNext(0), LOOP_RESET_MS)
-          }, RESTART_PAUSE_MS)
-        }, AFTER_COMMAND_MS)
-        return
+            setShowOutput(true)
+            schedule(() => {
+              setShowOutput(false)
+              setTyped('')
+              schedule(() => runScenario((index + 1) % SCENARIOS.length), LOOP_RESET_MS)
+            }, SCENARIOS[index].pauseMs)
+          }, AFTER_COMMAND_MS)
+          return
+        }
+
+        schedule(() => {
+          setTyped(COMMAND.slice(0, charIndex + 1))
+          typeNext(charIndex + 1)
+        }, charDelay())
       }
 
-      schedule(() => {
-        setTyped(COMMAND.slice(0, index + 1))
-        typeNext(index + 1)
-      }, charDelay())
+      schedule(() => typeNext(0), startDelay)
     }
 
-    schedule(() => typeNext(0), 400)
+    runScenario(0, 400)
 
     return () => {
       clearTimers()
     }
   }, [terminalExample, reduceMotion])
+
+  const scenario = SCENARIOS[scenarioIndex]
 
   return (
     <div className="rounded-2xl overflow-hidden border border-[#5c3566] bg-[#300a24] shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
@@ -152,7 +185,7 @@ export default function HeroTerminal() {
             {showOutput && (
               <>
                 <p className="text-[#e6dce4] break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_a_checking', 'Ubuntu အသစ်ထွက်ရှိမှုကို စစ်ဆေးနေခြင်း။')}</p>
-                <p className="text-[#f2ecef] break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_a_none', 'ထုတ်ဝေမှုအသစ် မတွေ့ရှိပါ။')}</p>
+                <p className={`${scenario.lineClass} break-words [overflow-wrap:anywhere]`}>{t(scenario.key, scenario.fallback)}</p>
                 <p className="break-words [overflow-wrap:anywhere]"><span className="text-[#87d441]">wint@wint</span><span className="text-[#f2ecef]">:</span><span className="text-[#729fcf]">~</span><span className="text-[#f2ecef]">$ </span><span className="terminal-cursor" aria-hidden="true"></span></p>
               </>
             )}
