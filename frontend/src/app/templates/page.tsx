@@ -152,7 +152,7 @@ export default function TemplatesPage() {
   }, [paginated, metricForPackage])
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6 pb-10 md:pb-12">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-[var(--tx-primary)]">{t('templates_title', 'Templates')}</h1>
@@ -170,16 +170,13 @@ export default function TemplatesPage() {
         <div className="flex-1 min-w-0">
           <SearchInput value={search} onChange={(v) => { setSearch(v); setCurrentPage(1) }} placeholder={t('templates_search', 'Search packages by name or description...')} />
         </div>
-        <div className="flex gap-2 flex-wrap shrink-0">
-          <select aria-label="Template language" value={selectedLang} onChange={e => { setSelectedLang(e.target.value); setCurrentPage(1) }} className="input-field text-sm">
-            {LANGUAGES.map(language => <option key={language.code} value={language.code}>{language.name}</option>)}
-          </select>
-          <select value={category} onChange={(e) => { setCategory(e.target.value); setCurrentPage(1) }} className="input-field text-sm">
+        <div className="flex gap-2 flex-wrap md:shrink-0">
+          <select value={category} onChange={(e) => { setCategory(e.target.value); setCurrentPage(1) }} className="input-field text-sm min-w-0 flex-1 sm:flex-none">
             {categories.map((c: string) => (
               <option key={c} value={c}>{c === 'All' ? t('templates_all_categories', 'All Categories') : c}</option>
             ))}
           </select>
-          <select value={priority} onChange={(e) => { setPriority(e.target.value); setCurrentPage(1) }} className="input-field text-sm">
+          <select value={priority} onChange={(e) => { setPriority(e.target.value); setCurrentPage(1) }} className="input-field text-sm min-w-0 flex-1 sm:flex-none">
             {priorities.map((p: string) => (
               <option key={p} value={p}>{p === 'All' ? t('templates_all_priorities', 'All Priorities') : p.charAt(0).toUpperCase() + p.slice(1)}</option>
             ))}
@@ -187,13 +184,13 @@ export default function TemplatesPage() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-[var(--tx-dim)]">
           {t('templates_showing', 'Showing')} {paginated.length} {t('templates_of', 'of')} {filtered.length} {t('templates_packages', 'packages')}
           {metricsLoading && <span className="ml-2 inline-flex items-center gap-1"><Loader2 size={12} className="animate-spin" /> {t('templates_loading_metrics', 'Loading metrics...')}</span>}
           {metricsError && <span className="ml-2 text-amber-500">{t('templates_metrics_unavailable', 'Metrics unavailable')}</span>}
         </p>
-        <div className="flex items-center gap-2 text-sm text-[var(--tx-dim)]">
+        <div className="flex items-center gap-2 text-sm text-[var(--tx-dim)] flex-wrap">
           <Filter size={12} />
           {category !== 'All' && <span className="badge-blue">{category}</span>}
           {priority !== 'All' && <span className={priorityColors[priority]}>{priority}</span>}
@@ -201,9 +198,9 @@ export default function TemplatesPage() {
       </div>
 
       {/* Desktop Table */}
-      <div className="glass-card overflow-hidden hidden md:block">
+      <div className="glass-card hidden md:block">
         <div className="overflow-x-auto">
-          <table className="data-table responsive-table">
+          <table className="data-table responsive-table min-w-full">
             <thead>
               <tr>
                 <th>
