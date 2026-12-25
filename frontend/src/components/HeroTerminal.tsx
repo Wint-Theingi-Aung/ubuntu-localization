@@ -29,7 +29,7 @@ const SCENARIOS = [
   {
     key: 'dashboard_terminal_a_restart_before_upgrade',
     fallback: 'ပြန်လည်စတင်ဖို့လိုအပ်သည့် ပက်ကေ့ဂျ်တစ်ခုကို အပ်ဒိတ်လုပ်ပြီးနောက် သင်သည် ပြန်လည်စတင်ခြင်းမရှိသေးပါ။ ကျေးဇူးပြု၍ အဆင့်မြှင့်တင်ခြင်းမပြုမီ ပြန်လည်စတင်ပါ။',
-    lineClass: 'text-[#f6c56a]',
+    lineClass: 'text-[#f2ecef]',
     pauseMs: LONG_SCENARIO_PAUSE_MS,
   },
 ] as const
@@ -193,7 +193,7 @@ export default function HeroTerminal() {
         ) : (
           <div id="terminal-example-b" role="tabpanel" aria-labelledby="terminal-tab-b" className="space-y-1 break-words [overflow-wrap:anywhere]">
             <p className="text-[#e6dce4] break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_b_complete', 'စနစ်အဆင့်မြှင့်တင် ပြီးပါပြီ။')}</p>
-            <p className="text-[#f6c56a] mt-3 break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_b_restart_required', 'ပြန်လည်စတင်ရန် လိုအပ်ပါသည်။')}</p>
+            <p className="text-[#f2ecef] mt-3 break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_b_restart_required', 'ပြန်လည်စတင်ရန် လိုအပ်ပါသည်။')}</p>
             <p className="text-[#e6dce4] mt-3 break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_b_restart_body', "အဆင့်မြှင့်တင် အပြီးသတ်ရန်အတွက် ပြန်လည်စတင်ရန် လိုအပ်ပါသည်။ 'y' ကို ရွေးချယ်ပါက စနစ် ပြန်လည်စတင်မည်ဖြစ်ပါသည်။")}</p>
             <p className="text-[#f2ecef] mt-3 break-words [overflow-wrap:anywhere]">{t('dashboard_terminal_b_continue', 'ဆက်ရန် [yN]')}</p>
           </div>
