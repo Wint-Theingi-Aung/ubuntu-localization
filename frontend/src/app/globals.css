@@ -215,6 +215,23 @@
     padding: 0.875rem 1rem;
   }
 
+  .templates-compact-table th,
+  .templates-compact-table td {
+    padding: 0.625rem 0.5rem;
+    vertical-align: top;
+    font-size: 0.8125rem;
+  }
+
+  .templates-compact-table th:first-child,
+  .templates-compact-table td:first-child {
+    padding-left: 0.75rem;
+  }
+
+  .templates-compact-table th:last-child,
+  .templates-compact-table td:last-child {
+    padding-right: 0.75rem;
+  }
+
   /* ── Buttons ── */
   .btn-primary {
     background: var(--ubuntu-orange);

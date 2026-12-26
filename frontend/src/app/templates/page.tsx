@@ -5,7 +5,7 @@ import SearchInput from '@/components/SearchInput'
 import Pagination from '@/components/Pagination'
 import { ExternalLink, Package, ArrowUpDown, Filter, Loader2 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
-import { lpTranslateUrl, lpLanguageUrl, LANGUAGES, UI_LANGUAGES, UBUNTU_RELEASE } from '@/lib/constants'
+import { lpTranslateUrl, LANGUAGES, UI_LANGUAGES } from '@/lib/constants'
 import templatesData from '@/data/templates.json'
 import type { TranslationTemplate } from '@/lib/types'
 
@@ -153,17 +153,11 @@ export default function TemplatesPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-10 md:pb-12">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-[var(--tx-primary)]">{t('templates_title', 'Templates')}</h1>
-          <p className="text-[var(--tx-muted)] mt-1">
-            {t('templates_subtitle', 'Ubuntu packages requiring translation')} — {packages.length} {t('templates_total', 'total')}
-          </p>
-        </div>
-        <a href={lpLanguageUrl(selectedLang)} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex items-center gap-2 text-sm">
-          {t('templates_view_launchpad', 'View on Launchpad')} ({UBUNTU_RELEASE})
-          <ExternalLink size={14} />
-        </a>
+      <div>
+        <h1 className="text-3xl font-bold text-[var(--tx-primary)]">{t('templates_title', 'Templates')}</h1>
+        <p className="text-[var(--tx-muted)] mt-1">
+          {t('templates_subtitle', 'Ubuntu packages requiring translation')} — {packages.length} {t('templates_total', 'total')}
+        </p>
       </div>
 
       <div className="flex flex-col md:flex-row gap-3">
@@ -198,121 +192,123 @@ export default function TemplatesPage() {
       </div>
 
       {/* Desktop Table */}
-      <div className="glass-card hidden md:block">
-        <div className="overflow-x-auto">
-          <table className="data-table responsive-table min-w-full">
-            <thead>
-              <tr>
-                <th>
-                  <button onClick={() => toggleSort('name')} className="flex items-center gap-1 hover:text-[var(--tx-secondary)] transition-colors text-sm font-semibold">
-                    {t('templates_package', 'Package')}
-                    <ArrowUpDown size={12} />
-                  </button>
-                </th>
-                <th className="text-sm font-semibold">{t('templates_category', 'Category')}</th>
-                <th>
-                  <button onClick={() => toggleSort('priority')} className="flex items-center gap-1 hover:text-[var(--tx-secondary)] transition-colors text-sm font-semibold">
-                    {t('templates_priority', 'Priority')}
-                    <ArrowUpDown size={12} />
-                  </button>
-                </th>
-                <th>
-                  <button onClick={() => toggleSort('untranslated')} className="flex items-center gap-1 hover:text-[var(--tx-secondary)] transition-colors text-sm font-semibold">
-                    {t('templates_untranslated', 'Untranslated')}
-                    <ArrowUpDown size={12} />
-                  </button>
-                </th>
-                <th className="text-sm font-semibold">{t('templates_status', 'Status')}</th>
-                <th>
-                  <button onClick={() => toggleSort('total')} className="flex items-center gap-1 hover:text-[var(--tx-secondary)] transition-colors text-sm font-semibold">
-                    {t('templates_total_strings', 'Total')}
-                    <ArrowUpDown size={12} />
-                  </button>
-                </th>
-                <th className="text-sm font-semibold">Need review</th>
-                <th className="text-sm font-semibold">Changed</th>
-                <th className="text-sm font-semibold">Last edited</th>
-                <th className="text-sm font-semibold">Last edited by</th>
-                <th className="text-sm font-semibold">{t('templates_translate', 'Translate')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedWithMetrics.map((pkg: any) => (
-                <tr key={pkg.id}>
-                  <td data-label={t('templates_package', 'Package')}>
-                    <div>
-                      <p className="font-medium text-[var(--tx-primary)] text-[15px]">{pkg.name}</p>
-                      <p className="text-xs text-[var(--tx-dim)] mt-0.5 font-mono">{pkg.description}</p>
-                    </div>
-                  </td>
-                  <td data-label={t('templates_category', 'Category')}>
-                    <span className="badge-blue text-xs">{pkg.category}</span>
-                  </td>
-                  <td data-label={t('templates_priority', 'Priority')}>
-                    <span className={`${priorityColors[pkg.priority]} text-xs`}>{pkg.priority}</span>
-                  </td>
-                  <td data-label={t('templates_untranslated', 'Untranslated')} className="font-mono text-sm">
-                    {pkg.metrics ? (
-                      <span
-                        className={pkg.metrics.untranslated > 0 ? 'text-red-400 font-semibold' : 'text-green-400'}
-                        title={`${pkg.metrics.translated.toLocaleString('en-US')} translated · ${(pkg.metrics.needReview ?? 0).toLocaleString('en-US')} need review`}
-                      >
-                        {pkg.metrics.untranslated > 0 ? pkg.metrics.untranslated.toLocaleString('en-US') : '0'}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-[var(--tx-faint)]">—</span>
-                    )}
-                  </td>
-                  <td data-label={t('templates_status', 'Status')}>
-                    {pkg.metrics ? (
-                      <div
-                        className="flex items-center gap-2"
-                        title={`${pkg.metrics.translated.toLocaleString('en-US')} translated · ${(pkg.metrics.needReview ?? 0).toLocaleString('en-US')} need review`}
-                      >
-                        <div className="w-16 h-1.5 bg-[var(--surface-progress)] rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-500"
-                            style={{
-                              width: `${pkg.metrics.status ?? `${pkg.metrics.completionPct}%`}`,
-                              backgroundColor: pkg.metrics.completionPct >= 50 ? '#22c55e' : pkg.metrics.completionPct >= 20 ? '#eab308' : '#ef4444',
-                            }}
-                          />
-                        </div>
-                        <span className={`text-xs font-mono font-semibold ${pkg.metrics.completionPct >= 50 ? 'text-green-400' : pkg.metrics.completionPct >= 20 ? 'text-yellow-400' : 'text-red-400'}`}>
-                          {pkg.metrics.status ?? `${pkg.metrics.completionPct}%`}
-                        </span>
+      <div className="glass-card hidden xl:block">
+        <table className="data-table templates-compact-table w-full table-fixed">
+          <thead>
+            <tr>
+              <th className="w-[18%]">
+                <button onClick={() => toggleSort('name')} className="flex items-center gap-1 hover:text-[var(--tx-secondary)] transition-colors text-xs font-semibold">
+                  {t('templates_package', 'Package')}
+                  <ArrowUpDown size={12} />
+                </button>
+              </th>
+              <th className="w-[8%] text-xs font-semibold">{t('templates_category', 'Category')}</th>
+              <th className="w-[7%]">
+                <button onClick={() => toggleSort('priority')} className="flex items-center gap-1 hover:text-[var(--tx-secondary)] transition-colors text-xs font-semibold">
+                  {t('templates_priority', 'Priority')}
+                  <ArrowUpDown size={12} />
+                </button>
+              </th>
+              <th className="w-[8%]">
+                <button onClick={() => toggleSort('untranslated')} className="flex items-center gap-1 hover:text-[var(--tx-secondary)] transition-colors text-xs font-semibold">
+                  {t('templates_untranslated', 'Untranslated')}
+                  <ArrowUpDown size={12} />
+                </button>
+              </th>
+              <th className="w-[10%] text-xs font-semibold">{t('templates_status', 'Status')}</th>
+              <th className="w-[6%]">
+                <button onClick={() => toggleSort('total')} className="flex items-center gap-1 hover:text-[var(--tx-secondary)] transition-colors text-xs font-semibold">
+                  {t('templates_total_strings', 'Total')}
+                  <ArrowUpDown size={12} />
+                </button>
+              </th>
+              <th className="w-[7%] text-xs font-semibold">Need review</th>
+              <th className="w-[6%] text-xs font-semibold">Changed</th>
+              <th className="w-[9%] text-xs font-semibold">Last edited</th>
+              <th className="w-[9%] text-xs font-semibold">Last edited by</th>
+              <th className="w-[12%] text-xs font-semibold">{t('templates_translate', 'Translate')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {paginatedWithMetrics.map((pkg: any) => (
+              <tr key={pkg.id}>
+                <td data-label={t('templates_package', 'Package')}>
+                  <div className="min-w-0">
+                    <p className="font-medium text-[var(--tx-primary)] text-sm break-words">{pkg.name}</p>
+                    <p className="text-[11px] text-[var(--tx-dim)] mt-0.5 font-mono break-words leading-snug">{pkg.description}</p>
+                  </div>
+                </td>
+                <td data-label={t('templates_category', 'Category')}>
+                  <span className="badge-blue text-[10px] whitespace-normal break-words leading-tight">{pkg.category}</span>
+                </td>
+                <td data-label={t('templates_priority', 'Priority')}>
+                  <span className={`${priorityColors[pkg.priority]} text-[10px]`}>{pkg.priority}</span>
+                </td>
+                <td data-label={t('templates_untranslated', 'Untranslated')} className="font-mono text-xs">
+                  {pkg.metrics ? (
+                    <span
+                      className={pkg.metrics.untranslated > 0 ? 'text-red-400 font-semibold' : 'text-green-400'}
+                      title={`${pkg.metrics.translated.toLocaleString('en-US')} translated · ${(pkg.metrics.needReview ?? 0).toLocaleString('en-US')} need review`}
+                    >
+                      {pkg.metrics.untranslated > 0 ? pkg.metrics.untranslated.toLocaleString('en-US') : '0'}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-[var(--tx-faint)]">—</span>
+                  )}
+                </td>
+                <td data-label={t('templates_status', 'Status')}>
+                  {pkg.metrics ? (
+                    <div
+                      className="flex items-center gap-1.5"
+                      title={`${pkg.metrics.translated.toLocaleString('en-US')} translated · ${(pkg.metrics.needReview ?? 0).toLocaleString('en-US')} need review`}
+                    >
+                      <div className="w-12 h-1.5 bg-[var(--surface-progress)] rounded-full overflow-hidden shrink-0">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{
+                            width: `${pkg.metrics.status ?? `${pkg.metrics.completionPct}%`}`,
+                            backgroundColor: pkg.metrics.completionPct >= 50 ? '#22c55e' : pkg.metrics.completionPct >= 20 ? '#eab308' : '#ef4444',
+                          }}
+                        />
                       </div>
-                    ) : (
-                      <span className="text-xs text-[var(--tx-faint)]">—</span>
-                    )}
-                  </td>
-                  <td data-label={t('templates_total_strings', 'Total')} className="font-mono text-sm font-semibold text-sky-400">
-                    {pkg.metrics ? pkg.metrics.total.toLocaleString('en-US') : <span className="text-xs text-[var(--tx-faint)]">—</span>}
-                  </td>
-                  <td data-label="Need review" className="font-mono text-sm">{pkg.metrics.needReview?.toLocaleString('en-US') ?? '—'}</td>
-                  <td data-label="Changed" className="font-mono text-sm">{pkg.metrics.changed?.toLocaleString('en-US') ?? '—'}</td>
-                  <td data-label="Last edited" className="text-xs whitespace-nowrap"><time dateTime={pkg.metrics.lastEditedAt ?? undefined}>{pkg.metrics.lastEdited ?? '—'}</time></td>
-                  <td data-label="Last edited by" className="text-xs">{pkg.metrics.lastEditedByUrl ? <a href={pkg.metrics.lastEditedByUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">{pkg.metrics.lastEditedBy}</a> : '—'}</td>
-                  <td data-label={t('templates_translate', 'Translate')}>
-                    <div className="flex gap-1">
-                      {langLinks.map((lang) => (
-                        <a key={lang.code} href={lpTranslateUrl(pkg.name, lang.code, pkg.sourcePackage)} target="_blank" rel="noopener noreferrer" className="lp-link"
-                          title={`${t('templates_translate', 'Translate')} ${pkg.name} → ${lang.name}`}>
-                          {lang.label}
-                          <ExternalLink size={8} />
-                        </a>
-                      ))}
+                      <span className={`text-[11px] font-mono font-semibold ${pkg.metrics.completionPct >= 50 ? 'text-green-400' : pkg.metrics.completionPct >= 20 ? 'text-yellow-400' : 'text-red-400'}`}>
+                        {pkg.metrics.status ?? `${pkg.metrics.completionPct}%`}
+                      </span>
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  ) : (
+                    <span className="text-xs text-[var(--tx-faint)]">—</span>
+                  )}
+                </td>
+                <td data-label={t('templates_total_strings', 'Total')} className="font-mono text-xs font-semibold text-sky-400">
+                  {pkg.metrics ? pkg.metrics.total.toLocaleString('en-US') : <span className="text-xs text-[var(--tx-faint)]">—</span>}
+                </td>
+                <td data-label="Need review" className="font-mono text-xs">{pkg.metrics.needReview?.toLocaleString('en-US') ?? '—'}</td>
+                <td data-label="Changed" className="font-mono text-xs">{pkg.metrics.changed?.toLocaleString('en-US') ?? '—'}</td>
+                <td data-label="Last edited" className="text-[11px] leading-snug">
+                  <time dateTime={pkg.metrics.lastEditedAt ?? undefined} className="break-words">{pkg.metrics.lastEdited ?? '—'}</time>
+                </td>
+                <td data-label="Last edited by" className="text-[11px] leading-snug">
+                  {pkg.metrics.lastEditedByUrl ? <a href={pkg.metrics.lastEditedByUrl} target="_blank" rel="noopener noreferrer" className="hover:underline break-words">{pkg.metrics.lastEditedBy}</a> : '—'}
+                </td>
+                <td data-label={t('templates_translate', 'Translate')}>
+                  <div className="grid grid-cols-2 gap-1">
+                    {langLinks.map((lang) => (
+                      <a key={lang.code} href={lpTranslateUrl(pkg.name, lang.code, pkg.sourcePackage)} target="_blank" rel="noopener noreferrer" className="lp-link justify-center whitespace-nowrap"
+                        title={`${t('templates_translate', 'Translate')} ${pkg.name} → ${lang.name}`}>
+                        {lang.label}
+                        <ExternalLink size={8} />
+                      </a>
+                    ))}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {/* Mobile Cards */}
-      <div className="md:hidden space-y-3">
+      <div className="xl:hidden space-y-3">
         {paginatedWithMetrics.map((pkg: any) => (
           <div key={pkg.id} className="glass-card p-4 space-y-3">
             <div className="flex items-start justify-between">
