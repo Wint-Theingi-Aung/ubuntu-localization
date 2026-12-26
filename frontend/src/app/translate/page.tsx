@@ -1194,11 +1194,16 @@ export default function TranslatePage() {
                 .replace('{count}', String(exportPreflight.excluded))}
             </p>
           )}
-          <p className="text-[var(--tx-dim)] text-sm mb-6">
+          <p className={`text-[var(--tx-dim)] text-sm ${(file?.name || templateFilename) ? 'mb-1' : 'mb-6'}`}>
             {t('translation_translated_to_lang', 'Translated to {lang} ({native})')
               .replace('{lang}', languages.find(l => l.code === targetLang)?.name || '')
               .replace('{native}', languages.find(l => l.code === targetLang)?.native || '')}
           </p>
+          {(file?.name || templateFilename) && (
+            <p className="text-[var(--tx-muted)] text-sm font-mono break-all mb-6" title={file?.name || templateFilename}>
+              {file?.name || templateFilename}
+            </p>
+          )}
 
           <div className="flex flex-col sm:flex-row justify-center gap-3">
             <button onClick={handleExport} disabled={confirmedCount === 0 || exporting} className="btn-primary flex items-center justify-center gap-2">
