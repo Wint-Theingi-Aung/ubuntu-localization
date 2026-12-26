@@ -89,6 +89,10 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 @layer base {
+  html {
+    font-size: 17px;
+  }
+
   body {
     background-color: var(--surface-page);
     color: var(--tx-primary);
