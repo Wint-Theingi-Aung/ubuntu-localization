@@ -236,7 +236,7 @@
   "activity_added_glossary_n": "ရမျှာၚ် {count} ထည့်သွင်းပြီး",
   "activity_ai_batch": "Gemini AI ၼူၚ် batch ပြာပ်ပြံၚ်",
   "activity_manual": "လက်ဖြင့်ပြာပ်ပြံၚ်",
-  "activity_new_translations": "ပြာပ်ပြံၚ်ပြီးသား +{count}၊ ပြီးစီးမှု: {percent}%",
+  "activity_new_translations": "ပြာပ်ပြံၚ်ပြီးသား {count}၊ ပြီးစီးမှု: {percent}%",
   "activity_entries_n": "စာကြောင်း {count}၊ ပြာပ်ပြံၚ်မတိာ် {untranslated}",
   "activity_glossary_detail": "{terms}",
   "activity_visitors": "လားပ်: {count}",

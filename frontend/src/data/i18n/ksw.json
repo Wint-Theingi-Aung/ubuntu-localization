@@ -236,7 +236,7 @@
   "activity_added_glossary_n": "တၢ်ကတိၤသီ {count} ထည့်သွင်းပြီး",
   "activity_ai_batch": "Gemini AI ၼူၚ် batch ကွဲးကျိာ်",
   "activity_manual": "လက်ဖြင့်ကွဲးကျိာ်",
-  "activity_new_translations": "ကွဲးကျိာ်ပြီးသား +{count}၊ ပြီးစီးမှု: {percent}%",
+  "activity_new_translations": "ကွဲးကျိာ်ပြီးသား {count}၊ ပြီးစီးမှု: {percent}%",
   "activity_entries_n": "စာကြောင်း {count}၊ ကွဲးကျိာ်မတိာ် {untranslated}",
   "activity_glossary_detail": "{terms}",
   "activity_visitors": "လားပ်: {count}",

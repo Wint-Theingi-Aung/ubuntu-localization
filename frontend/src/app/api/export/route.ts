@@ -70,6 +70,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Count only translatable entries (exclude empty msgid/header) for totals.
+    const isTranslatableEntry = (e: { msgid?: string }) => e.msgid !== ''
+    const totalEligible = entries.filter(isTranslatableEntry).length
+    // Count only confirmed entries that remain exportable (mismatched ones were cleared/excluded).
+    const exportedCount = partition.confirmed.filter(e => isTranslatableEntry(e) && !mismatchIndices.has(e.index)).length
+
     // Preserve original headers from uploaded file, fall back to defaults
     const defaultHeaders: Record<string, string> = {
       'Project-Id-Version': 'Ubuntu',
@@ -109,16 +115,14 @@ export async function POST(request: NextRequest) {
       ? sanitizePoFilename(download_name)
       : buildDownloadFilename(safeOriginal, new Date(), typeof language_code === 'string' ? language_code : undefined)
 
-    const exportedCount = partition.confirmed.length
-
     // Return as downloadable file
     return new NextResponse(poContent, {
       headers: {
         'Content-Type': 'text/x-gettext-translation; charset=utf-8',
         'Content-Disposition': `attachment; filename="${safeDownload}"`,
-        'X-Export-Total': String(entries.length),
+        'X-Export-Total': String(totalEligible),
         'X-Export-Exported': String(exportedCount),
-        'X-Export-Excluded': String(entries.length - exportedCount),
+        'X-Export-Excluded': String(Math.max(0, totalEligible - exportedCount)),
       },
     })
   } catch (error) {

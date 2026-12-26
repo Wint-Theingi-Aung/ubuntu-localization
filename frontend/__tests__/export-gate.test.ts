@@ -5,6 +5,7 @@
 
 import {
   buildExportPreflight,
+  computeExportCompletion,
   partitionExportEntries,
   validateExportRequest,
   type ExportableEntry,
@@ -91,6 +92,27 @@ describe('validateExportRequest', () => {
   })
 })
 
+describe('computeExportCompletion', () => {
+  it('calculates completion from full exported file totals', () => {
+    expect(computeExportCompletion(70, 111)).toBe(63)
+  })
+
+  it('returns 0 for empty files', () => {
+    expect(computeExportCompletion(0, 0)).toBe(0)
+    expect(computeExportCompletion(5, 0)).toBe(0)
+  })
+
+  it('caps at 100% by correct bounds (confirmed cannot exceed total)', () => {
+    expect(computeExportCompletion(111, 111)).toBe(100)
+    expect(computeExportCompletion(200, 111)).toBe(100)
+  })
+
+  it('handles partial/zero exports', () => {
+    expect(computeExportCompletion(0, 111)).toBe(0)
+    expect(computeExportCompletion(1, 3)).toBe(33)
+  })
+})
+
 describe('POST /api/export', () => {
   type Route = typeof import('../src/app/api/export/route')
   let POST: Route['POST']
@@ -151,6 +173,25 @@ describe('POST /api/export', () => {
     await expect(res.json()).resolves.toEqual({
       error: 'No confirmed translations to export.',
     })
+  })
+
+  it('reports full-file totals and excludes unconfirmed/mismatched from exported count', async () => {
+    const entries = [
+      { index: 0, msgid: 'Hello %s', msgstr: 'မင်္ဂလာပါ %s', status: 'confirmed' }, // exported
+      { index: 1, msgid: 'World %s', msgstr: 'ကမ္ဘာ', status: 'confirmed' }, // mismatch -> excluded
+      { index: 2, msgid: 'Bye', msgstr: '', status: 'pending' }, // unconfirmed
+    ]
+    const res = await call({
+      entries,
+      confirmed: true,
+      language_code: 'my',
+      filename: 'messages.po',
+    })
+
+    expect(res.status).toBe(200)
+    expect(res.headers.get('X-Export-Total')).toBe('3')
+    expect(res.headers.get('X-Export-Exported')).toBe('1')
+    expect(res.headers.get('X-Export-Excluded')).toBe('2')
   })
 
   it('rejects entries with no status field at all', async () => {

@@ -236,7 +236,7 @@
   "activity_added_glossary_n": "ဝေါဟာရ {count} ခု ထည့်သွင်းပြီး",
   "activity_ai_batch": "Gemini AI ဖြင့် batch ဘာသာပြန်ခြင်း",
   "activity_manual": "လက်ဖြင့်ဘာသာပြန်ခြင်း",
-  "activity_new_translations": "ဘာသာပြန်ပြီးသား +{count}၊ ပြီးစီးမှု: {percent}%",
+  "activity_new_translations": "ဘာသာပြန်ပြီးသား {count}၊ ပြီးစီးမှု: {percent}%",
   "activity_entries_n": "စာကြောင်း {count}၊ ဘာသာမပြန်ရသေး {untranslated}",
   "activity_glossary_detail": "{terms}",
   "activity_visitors": "လာရောက်သူ: {count}",

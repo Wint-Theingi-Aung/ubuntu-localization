@@ -113,6 +113,23 @@ export function buildExportPreflight<T extends ExportableEntry>(
  * review (`confirmed: true`) — an upload of an already-translated file does
  * not by itself satisfy the review gate.
  */
+/**
+ * Completion percentage for an exported PO file.
+ * Uses the full exported file's eligible string count as denominator and the
+ * confirmed translations actually included in the export as numerator.
+ * Correct calculation (not post-hoc clamping): empty files => 0, and confirmed
+ * cannot exceed total eligible strings.
+ */
+export function computeExportCompletion(exportedConfirmed: number, totalEligible: number): number {
+  if (!Number.isFinite(totalEligible) || totalEligible <= 0) return 0
+  const safeTotal = Math.floor(totalEligible)
+  const safeConfirmed = Math.min(
+    safeTotal,
+    Math.max(0, Number.isFinite(exportedConfirmed) ? Math.floor(exportedConfirmed) : 0)
+  )
+  return Math.round((safeConfirmed / safeTotal) * 100)
+}
+
 export function validateExportRequest(body: {
   entries?: unknown
   confirmed?: unknown

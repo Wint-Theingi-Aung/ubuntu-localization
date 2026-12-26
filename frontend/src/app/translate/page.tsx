@@ -23,7 +23,7 @@ import {
 } from '@/lib/session'
 import { getPluralFormsCount } from '@/lib/po-parser'
 import { useAuth } from '@/lib/auth-context'
-import { buildExportPreflight } from '@/lib/export-gate'
+import { buildExportPreflight, computeExportCompletion } from '@/lib/export-gate'
 
 export default function TranslatePage() {
   const { t } = useI18n()
@@ -63,6 +63,9 @@ export default function TranslatePage() {
    * keep the new session's button disabled nor clear its spinner.
    */
   const translateInFlightRef = useRef<number | null>(null)
+  // Prevents duplicate export requests/history entries from repeated callbacks
+  // (double-click before re-render, retry races).
+  const exportInFlightRef = useRef(false)
 
   const languages = LANGUAGES
 
@@ -307,21 +310,6 @@ export default function TranslatePage() {
         return { ...next, ...issues }
       })
 
-      const appliedCount = [...translationMap.values()]
-        .filter(v => typeof v === 'string' ? v.trim().length > 0 : Array.isArray(v?.msgstr_plural) && v.msgstr_plural.every(f => f.trim().length > 0)).length
-      if (appliedCount > 0) {
-        const langName = LANGUAGES.find(l => l.code === targetLang)?.name || targetLang
-        recordAndSyncHistory({
-          action: 'translate',
-          description: `Translated ${appliedCount} strings with AI`,
-          descriptionKey: 'activity_translated_n',
-          descriptionParams: { count: appliedCount, file: templateFilename || file?.name || 'messages.po' },
-          language: langName,
-          details: 'AI batch translation',
-          detailsKey: 'activity_ai_batch',
-        })
-      }
-
       if (failed.length > 0) {
         let message = t('translation_partial_failed', '{failed} of {total} strings were not translated. They remain pending — click Translate to retry.')
           .replace('{failed}', String(failed.length))
@@ -354,7 +342,7 @@ export default function TranslatePage() {
       clearTimeout(timeout)
       for (const i of requested) inFlightRef.current.delete(i)
     }
-  }, [targetLang, t, recordAndSyncHistory, templateFilename, file?.name])
+  }, [targetLang, t])
 
   const handleUpload = useCallback(async () => {
     if (!file) return
@@ -573,14 +561,18 @@ export default function TranslatePage() {
   }, [exportPreflight.confirmed, t])
 
   const confirmExport = useCallback(async () => {
-    if (!preflightReviewed || exporting) return
+    if (!preflightReviewed || exporting || exportInFlightRef.current) return
     const confirmedWorkload = entries.filter(
       e => e.status === 'confirmed' && entryHasCompleteTranslation(e)
     )
     if (confirmedWorkload.length === 0) return
     try {
+      exportInFlightRef.current = true
       setExporting(true)
       setError(null)
+      const exportOperationId = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `export-${crypto.randomUUID()}`
+        : `export-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 
       // Merge only confirmed workload translations into the full original PO.
       // Unconfirmed entries remain exactly as in the original PO (including fuzzy msgstr/flags).
@@ -644,25 +636,40 @@ export default function TranslatePage() {
       document.body.appendChild(a); a.click(); document.body.removeChild(a)
       URL.revokeObjectURL(url)
 
-      const headerCount = Number(r.headers.get('X-Export-Exported'))
-      const cc = Number.isFinite(headerCount) && headerCount > 0 ? headerCount : confirmedWorkload.length
-      const pct = entries.length > 0 ? Math.round((cc / entries.length) * 100) : 0
+      // Use the actual exported file totals (full merged PO), not workload/batch counts.
+      const isTranslatableEntry = (e: any) => e?.msgid !== ''
+      const totalFromHeader = Number(r.headers.get('X-Export-Total'))
+      const totalEligible = Number.isFinite(totalFromHeader) && totalFromHeader >= 0
+        ? totalFromHeader
+        : mergedEntries.filter(isTranslatableEntry).length
+      const exportedFromHeader = Number(r.headers.get('X-Export-Exported'))
+      const fallbackExported = mergedEntries.filter((e: any) => isTranslatableEntry(e) && e.status === 'confirmed' && entryHasCompleteTranslation(e)).length
+      const exportedConfirmedRaw = Number.isFinite(exportedFromHeader) && exportedFromHeader >= 0
+        ? exportedFromHeader
+        : fallbackExported
+      const exportedConfirmed = totalEligible > 0
+        ? Math.min(totalEligible, Math.max(0, Math.floor(exportedConfirmedRaw)))
+        : Math.max(0, Math.floor(exportedConfirmedRaw))
+      const pct = computeExportCompletion(exportedConfirmed, totalEligible)
       const langName = LANGUAGES.find(l => l.code === targetLang)?.name || targetLang
+      const historyFilename = file?.name || templateFilename || 'messages.po'
       recordAndSyncHistory({
+        id: exportOperationId,
         action: 'export',
-        description: `Exported translated ${file?.name || 'messages.po'}`,
+        description: `Exported translated ${historyFilename}`,
         descriptionKey: 'activity_exported_file',
-        descriptionParams: { file: file?.name || 'messages.po' },
+        descriptionParams: { file: historyFilename },
         language: langName,
-        details: `${cc} confirmed translations`,
+        details: `${exportedConfirmed} confirmed translations, completion: ${pct}%`,
         detailsKey: 'activity_new_translations',
-        detailsParams: { count: cc, percent: pct },
+        detailsParams: { count: exportedConfirmed, percent: pct },
       })
       setShowExportPreflight(false)
       setStep('complete')
     } catch (err: any) {
       setError(err.message)
     } finally {
+      exportInFlightRef.current = false
       setExporting(false)
     }
   }, [allEntries, entries, exporting, file?.name, orderedBlocks, poHeaders, preflightReviewed, recordAndSyncHistory, targetLang, templateFilename])

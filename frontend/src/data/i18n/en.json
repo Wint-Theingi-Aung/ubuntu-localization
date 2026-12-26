@@ -236,7 +236,7 @@
   "activity_added_glossary_n": "Added {count} glossary terms",
   "activity_ai_batch": "AI batch translation with Gemini",
   "activity_manual": "Manual translation",
-  "activity_new_translations": "+{count} new translations, completion: {percent}%",
+  "activity_new_translations": "{count} confirmed translations, completion: {percent}%",
   "activity_entries_n": "{count} entries, {untranslated} untranslated",
   "activity_glossary_detail": "{terms}",
   "activity_visitors": "Visitors: {count}",

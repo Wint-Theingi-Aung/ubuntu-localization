@@ -106,14 +106,18 @@ export function getHistory(): HistoryEntry[] {
 }
 
 /** Append a new activity to history */
-export function recordHistory(entry: Omit<HistoryEntry, 'id' | 'timestamp'>) {
+export function recordHistory(entry: Omit<HistoryEntry, 'id' | 'timestamp'> & { id?: string }) {
   if (typeof window === 'undefined') return
   try {
     const existing = getHistory()
+    const now = Date.now()
+    const id = entry.id || `${now}-${Math.random().toString(36).slice(2, 8)}`
+    // Idempotency: ignore an exact retry of the same recorded operation.
+    if (entry.id && existing.some(e => e.id === id)) return
     const newEntry: HistoryEntry = {
       ...entry,
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      timestamp: Date.now(),
+      id,
+      timestamp: now,
     }
     const updated = [newEntry, ...existing].slice(0, MAX_ENTRIES)
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))

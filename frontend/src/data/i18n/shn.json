@@ -236,7 +236,7 @@
   "activity_added_glossary_n": "ၸိုဝ်ႈသဵင် {count} ၵော်ႁူဝ် ႁူတ်ႁိုင်ႁဵတ်ႁႂ်ႁဵၼ်ႁႂ်ႈ",
   "activity_ai_batch": "Gemini AI ၼႂ်း batch ပိၼ်ႇၽၢသႃ",
   "activity_manual": "ႁူၶိုဝ်ႈႁူပ်း ပိၼ်ႇၽၢသႃ",
-  "activity_new_translations": "ပိၼ်ႇၽၢသႃႁဵတ်ႁႂ်ႁဵၼ်ႁႂ်ႈ +{count}၊ ၶိူင်ႁဵတ်ႁႂ်ႁဵၼ်ႁႂ်ႈ: {percent}%",
+  "activity_new_translations": "ပိၼ်ႇၽၢသႃႁဵတ်ႁႂ်ႁဵၼ်ႁႂ်ႈ {count}၊ ၶိူင်ႁဵတ်ႁႂ်ႁဵၼ်ႁႂ်ႈ: {percent}%",
   "activity_entries_n": "ႁူဝ်ႁိူၼ် {count}၊ ပိၼ်ႇၽၢသႃမတိာ် {untranslated}",
   "activity_glossary_detail": "{terms}",
   "activity_visitors": "လားပ်းႁူဝ်ႁိူၼ်: {count}",
