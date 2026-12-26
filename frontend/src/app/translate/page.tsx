@@ -342,7 +342,7 @@ export default function TranslatePage() {
       clearTimeout(timeout)
       for (const i of requested) inFlightRef.current.delete(i)
     }
-  }, [targetLang, t])
+  }, [targetLang, t, poHeaders])
 
   const handleUpload = useCallback(async () => {
     if (!file) return

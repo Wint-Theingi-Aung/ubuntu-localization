@@ -6,6 +6,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getGlossaryHistory, initDB } from '@/lib/db'
 import { getAuthUser } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 // ── GET: Fetch glossary history ────────────────────────────────
 
 export async function GET(request: NextRequest) {
