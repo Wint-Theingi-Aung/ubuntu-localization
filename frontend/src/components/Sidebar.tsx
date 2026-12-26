@@ -51,7 +51,7 @@ function HitCounter() {
   if (!mounted || totalHits === null) return null
 
   return (
-    <span className="text-[10px] text-[var(--tx-faint)]" title={t('sidebar_hit_counter', 'Hit Counter')}>
+    <span className="text-xs text-[var(--tx-muted)]" title={t('sidebar_hit_counter', 'Hit Counter')}>
       👁 {totalHits.toLocaleString('en-US')}
     </span>
   )
@@ -134,7 +134,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <h1 className="font-bold text-[var(--tx-primary)] text-base group-hover:text-ubuntu-orange transition-colors">
                   Ubuntu
                 </h1>
-                <p className="text-[10px] text-[var(--tx-dim)] font-medium tracking-wider uppercase">
+                <p className="text-xs text-[var(--tx-dim)] font-medium tracking-wider uppercase">
                   {t('app_title', 'Localization Tool')}
                 </p>
               </div>
@@ -170,7 +170,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <Shield size={18} />
                 <span>{t('sidebar_glossary_moderation', 'Glossary Moderation')}</span>
                 {pendingCount > 0 && (
-                  <span className="ml-auto inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full bg-amber-500 text-white text-[10px] font-bold leading-none">
+                  <span className="ml-auto inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full bg-amber-500 text-white text-xs font-bold leading-none">
                     {pendingCount}
                   </span>
                 )}
@@ -181,14 +181,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           {/* Mobile utility controls (desktop uses header controls) */}
           <div className="lg:hidden p-3 border-t border-[var(--border-theme)] space-y-3">
             <div className="flex items-center justify-between gap-3 px-1">
-              <p className="text-[10px] text-[var(--tx-faint)] font-semibold uppercase tracking-wider">
+              <p className="text-xs text-[var(--tx-muted)] font-semibold uppercase tracking-wider">
                 {t('header_appearance', 'Appearance')}
               </p>
               <ThemeToggle />
             </div>
             <div className="space-y-2 px-1">
-              <label htmlFor="sidebar-ui-language-select" className="flex items-center gap-2 text-[10px] text-[var(--tx-faint)] font-semibold uppercase tracking-wider">
-                <Globe size={12} className="text-[var(--tx-dim)]" />
+              <label htmlFor="sidebar-ui-language-select" className="flex items-center gap-2 text-xs text-[var(--tx-muted)] font-semibold uppercase tracking-wider">
+                <Globe size={12} className="text-[var(--tx-muted)]" />
                 {t('sidebar_interface_language', 'Interface Language')}
               </label>
               <select
@@ -217,14 +217,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             >
               <Github size={16} />
               <span>{t('sidebar_view_github', 'View on GitHub')}</span>
-              <ExternalLink size={12} className="ml-auto opacity-40" />
+              <ExternalLink size={12} className="ml-auto text-[var(--tx-muted)]" />
             </a>
             <div className="mt-3 px-4 flex items-center justify-between">
-              <p className="text-[10px] text-[var(--tx-faint)]">
+              <p className="text-xs text-[var(--tx-muted)]">
                 v3.1.0
               </p>
               <HitCounter />
-              <p className="text-[10px] text-[var(--tx-faint)]">
+              <p className="text-xs text-[var(--tx-muted)]">
                 Next.js + Tailwind
               </p>
             </div>

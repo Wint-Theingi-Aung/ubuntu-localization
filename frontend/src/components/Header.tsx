@@ -60,7 +60,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
             <div className="flex items-center gap-3 min-w-0">
               <button
                 onClick={onMenuToggle}
-                className="lg:hidden p-2 -ml-2 rounded-lg text-[var(--tx-muted)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-card-hover)] transition-colors"
+                className="lg:hidden p-2 -ml-2 rounded-lg text-[var(--tx-secondary)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-card-hover)] transition-colors"
                 aria-label={t('header_open_menu', 'Open menu')}
               >
                 <Menu size={20} />
@@ -69,7 +69,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                 <TuxLogo size={34} />
                 <div className="min-w-0">
                   <p className="font-bold text-[var(--tx-primary)] text-sm sm:text-base leading-tight group-hover:text-ubuntu-orange transition-colors">Ubuntu</p>
-                  <p className="hidden sm:block text-[10px] text-[var(--tx-dim)] font-medium tracking-wider uppercase truncate">
+                  <p className="hidden sm:block text-xs text-[var(--tx-dim)] font-medium tracking-wider uppercase truncate">
                     {t('app_title', 'Localization Tool')}
                   </p>
                 </div>
@@ -86,8 +86,8 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                     href={item.href}
                     className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       isActive
-                        ? 'text-ubuntu-orange bg-ubuntu-orange/10'
-                        : 'text-[var(--tx-muted)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-overlay)]'
+                        ? 'text-ubuntu-orange-text bg-ubuntu-orange/10'
+                        : 'text-[var(--tx-secondary)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-overlay)]'
                     }`}
                   >
                     {t(item.labelKey, item.fallback)}
@@ -99,14 +99,14 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                   href="/admin/glossary"
                   className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors inline-flex items-center gap-2 ${
                     pathname.startsWith('/admin/glossary')
-                      ? 'text-ubuntu-orange bg-ubuntu-orange/10'
-                      : 'text-[var(--tx-muted)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-overlay)]'
+                      ? 'text-ubuntu-orange-text bg-ubuntu-orange/10'
+                      : 'text-[var(--tx-secondary)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-overlay)]'
                   }`}
                 >
                   <Shield size={14} />
                   <span>{t('sidebar_glossary_moderation', 'Glossary Moderation')}</span>
                   {pendingCount > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[1.1rem] h-4 px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold leading-none">
+                    <span className="inline-flex items-center justify-center min-w-[1.1rem] h-4 px-1 rounded-full bg-amber-500 text-white text-xs font-bold leading-none">
                       {pendingCount}
                     </span>
                   )}
@@ -120,7 +120,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                 href={lpUbuntuUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden xl:inline-flex items-center gap-1.5 text-sm text-[var(--tx-muted)] hover:text-[var(--tx-primary)] transition-colors"
+                className="hidden xl:inline-flex items-center gap-1.5 text-sm text-[var(--tx-secondary)] hover:text-ubuntu-orange transition-colors"
               >
                 Launchpad <ExternalLink size={13} />
               </a>
@@ -155,12 +155,12 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                       </div>
                       <div className="hidden xl:block">
                         <p className="text-sm text-[var(--tx-primary)] font-medium leading-tight">{user.displayName || user.username}</p>
-                        <p className="text-[10px] text-[var(--tx-dim)] leading-tight">@{user.username}</p>
+                        <p className="text-xs text-[var(--tx-dim)] leading-tight">@{user.username}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => { logout(); router.push('/') }}
-                      className="p-2 rounded-lg text-[var(--tx-muted)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-card-hover)] transition-colors"
+                      className="p-2 rounded-lg text-[var(--tx-secondary)] hover:text-[var(--tx-primary)] hover:bg-[var(--surface-card-hover)] transition-colors"
                       title={t('auth_logout', 'Logout')}
                       aria-label={t('auth_logout', 'Logout')}
                     >

@@ -23,14 +23,14 @@ export default function OpenSourceSection() {
         <Github className="text-[var(--tx-muted)] shrink-0" size={22} aria-hidden="true" />
         <div className="min-w-0">
           <h3 className="font-semibold text-[var(--tx-primary)]">{t('dashboard_open_source', 'Open Source Project')}</h3>
-          <p className="text-sm text-[var(--tx-secondary)]">{t('dashboard_contribute_cta', 'Contribute on GitHub — star, fork, and help translate Ubuntu')}</p>
+          <p className="text-sm text-[var(--tx-muted)]">{t('dashboard_contribute_cta', 'Contribute on GitHub — star, fork, and help translate Ubuntu')}</p>
         </div>
       </div>
       <a
         href={GITHUB_REPO_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 text-sm text-ubuntu-orange hover:underline font-medium shrink-0"
+        className="inline-flex items-center gap-2 text-sm text-ubuntu-orange-text hover:underline font-medium shrink-0"
       >
         {t('dashboard_view_github', 'View on GitHub')}
         <ExternalLink size={14} />

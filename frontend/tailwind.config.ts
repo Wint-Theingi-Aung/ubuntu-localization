@@ -12,6 +12,7 @@ const config: Config = {
       colors: {
         ubuntu: {
           orange: '#E95420',
+          'orange-text': 'var(--ubuntu-orange-text)',
           aubergine: '#772953',
           'warm-grey': '#AEA79F',
           'cool-grey': '#333333',

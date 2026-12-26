@@ -218,7 +218,7 @@ export default function Dashboard() {
       <section>
         <div className="flex items-center gap-3 mb-4 flex-wrap">
           <div className="min-w-0">
-            <p className="text-xs font-semibold tracking-[0.16em] uppercase text-ubuntu-orange mb-2">Launchpad</p>
+            <p className="text-xs font-semibold tracking-[0.16em] uppercase text-ubuntu-orange-text mb-2">Launchpad</p>
             <h2 className="text-xl sm:text-2xl font-bold text-[var(--tx-primary)]">{t('dashboard_translation_progress', 'Translation Progress')} ({UBUNTU_RELEASE})</h2>
           </div>
           {statsLoading && <Loader2 size={18} className="animate-spin text-ubuntu-orange shrink-0" />}
@@ -235,7 +235,7 @@ export default function Dashboard() {
         </div>
 
         <div className="border border-[var(--border-theme)] rounded-2xl overflow-hidden bg-[var(--surface-card)]/40">
-          <div className="hidden md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_auto] gap-4 px-5 py-3 border-b border-[var(--border-theme)] text-[11px] font-semibold uppercase tracking-wider text-[var(--tx-dim)] bg-[var(--surface-overlay)]">
+          <div className="hidden md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_auto] gap-4 px-5 py-3 border-b border-[var(--border-theme)] text-[11px] font-semibold uppercase tracking-wider text-[var(--tx-muted)] bg-[var(--surface-overlay)]">
             <span>{t('sidebar_interface_language', 'Interface Language')}</span>
             <span>{t('dashboard_translation_progress', 'Translation Progress')}</span>
             <span>{t('dashboard_templates', 'Templates')}</span>
@@ -256,13 +256,13 @@ export default function Dashboard() {
                     <span className="font-semibold text-[var(--tx-primary)]">{l.name}</span>
                     <span className="text-sm text-[var(--tx-secondary)] font-myanmar">{l.native}</span>
                     {l.source === 'live' && (
-                      <span className="badge-green text-[10px]" title={`Fresh data from Launchpad${l.stats?.fetchedAt ? `, fetched at ${l.stats.fetchedAt}` : ''}.`}>live</span>
+                      <span className="badge-green text-xs" title={`Fresh data from Launchpad${l.stats?.fetchedAt ? `, fetched at ${l.stats.fetchedAt}` : ''}.`}>live</span>
                     )}
                     {l.source === 'cached' && (
-                      <span className="badge-yellow text-[10px]" title={`Live Launchpad refresh failed. Showing the last successful fetch${l.stats?.fetchedAt ? ` from ${l.stats.fetchedAt}` : ''}.`}>cached</span>
+                      <span className="badge-yellow text-xs" title={`Live Launchpad refresh failed. Showing the last successful fetch${l.stats?.fetchedAt ? ` from ${l.stats.fetchedAt}` : ''}.`}>cached</span>
                     )}
                     {l.source === 'unavailable' && (
-                      <span className="badge-red text-[10px]" title="Launchpad returned no data for this language and nothing has been cached yet.">no data</span>
+                      <span className="badge-red text-xs" title="Launchpad returned no data for this language and nothing has been cached yet.">no data</span>
                     )}
                   </div>
                   <p className="text-xs text-[var(--tx-dim)] mt-1">
@@ -295,7 +295,7 @@ export default function Dashboard() {
                     href={lpLanguageUrl(l.code)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm text-ubuntu-orange hover:underline"
+                    className="inline-flex items-center gap-1.5 text-sm text-ubuntu-orange-text hover:underline font-medium"
                     title={`${t('dashboard_view_launchpad', 'View on Launchpad')} — ${l.name}`}
                   >
                     {t('dashboard_view_launchpad', 'View on Launchpad')}
@@ -311,14 +311,14 @@ export default function Dashboard() {
       {/* Workflow strip */}
       <section className="py-1" aria-label={t('workflow_title', 'Workflow')}>
         <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
-          <h2 className="text-sm font-semibold tracking-[0.16em] uppercase text-ubuntu-orange">{t('workflow_title', 'Workflow')}</h2>
+          <h2 className="text-sm font-semibold tracking-[0.16em] uppercase text-ubuntu-orange-text">{t('workflow_title', 'Workflow')}</h2>
           <p className="text-sm text-[var(--tx-muted)]">{t('workflow_subtitle', 'From .po file to Launchpad-ready export.')}</p>
         </div>
         <ol className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-0">
           {workflowSteps.map((step, idx) => (
             <li key={step.title} className={`min-w-0 ${idx > 0 ? 'md:border-l md:border-[var(--border-theme)] md:pl-5' : ''} ${idx < workflowSteps.length - 1 ? 'md:pr-5' : ''}`}>
               <Link href={step.href} className="group flex items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ubuntu-orange/60">
-                <span className="w-7 h-7 rounded-full border border-ubuntu-orange/35 text-ubuntu-orange flex items-center justify-center text-xs font-semibold bg-ubuntu-orange/5 shrink-0">
+                <span className="w-7 h-7 rounded-full border border-ubuntu-orange/35 text-ubuntu-orange-text flex items-center justify-center text-xs font-semibold bg-ubuntu-orange/5 shrink-0">
                   {idx + 1}
                 </span>
                 <step.icon size={15} className="text-[var(--tx-dim)] group-hover:text-ubuntu-orange transition-colors shrink-0" aria-hidden="true" />
