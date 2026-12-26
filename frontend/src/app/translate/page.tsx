@@ -921,7 +921,7 @@ export default function TranslatePage() {
                             <div className="space-y-2">
                               {entry.msgstr_plural.map((form, formIndex) => (
                                 <div key={formIndex}>
-                                  <p className="text-[10px] text-[var(--tx-dim)] mb-1">
+                                  <p className="text-xs text-[var(--tx-dim)] mb-1">
                                     {t('translation_plural_form', 'Plural form')} {formIndex}
                                   </p>
                                   <textarea
@@ -956,11 +956,11 @@ export default function TranslatePage() {
                       {entry.status === 'reviewing' && (
                         <div className="flex items-center gap-2 mt-2 ml-auto">
                           {formatErrors[entry.index] ? (
-                            <span className="text-[10px] text-red-400 flex items-center gap-1">
+                            <span className="text-xs text-red-400 flex items-center gap-1">
                               <AlertCircle size={10} />{t('translation_format_mismatch', 'Format mismatch — review before confirming')}
                             </span>
                           ) : (
-                            <span className="text-[10px] text-emerald-400 flex items-center gap-1">
+                            <span className="text-xs text-emerald-400 flex items-center gap-1">
                               <Sparkles size={10} />{t('translation_ai_generated', 'AI-generated \u2014 edit to refine')}
                             </span>
                           )}
@@ -1101,7 +1101,7 @@ export default function TranslatePage() {
                                 <div className="space-y-2">
                                   {entry.msgstr_plural.map((form, formIndex) => (
                                     <div key={formIndex}>
-                                      <p className="text-[10px] text-[var(--tx-dim)] mb-1">
+                                      <p className="text-xs text-[var(--tx-dim)] mb-1">
                                         {t('translation_plural_form', 'Plural form')} {formIndex}
                                       </p>
                                       <textarea

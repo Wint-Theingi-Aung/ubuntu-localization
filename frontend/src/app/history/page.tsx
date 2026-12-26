@@ -213,7 +213,7 @@ export default function HistoryPage() {
                   <p className="text-[var(--tx-primary)] font-medium text-sm">{mounted && entry.descriptionKey ? ti(entry.descriptionKey, entry.descriptionParams || {}, entry.description) : entry.description}</p>
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
                     <span className="text-xs text-[var(--tx-dim)]">{entry.user || t('history_user_you', 'You')}</span>
-                    {entry.language && <span className="badge-orange text-[10px]">{entry.language}</span>}
+                    {entry.language && <span className="badge-orange text-xs">{entry.language}</span>}
                   </div>
                 </div>
               </div>

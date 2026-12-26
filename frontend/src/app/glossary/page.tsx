@@ -105,7 +105,7 @@ function SuggestionModal({ onClose }: SuggestionModalProps) {
           {langColumns.map(col => (
             <div key={col.code}>
               <label className="text-xs text-[var(--tx-dim)] mb-1 block">
-                <span className="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-overlay)] mr-1">{col.code.toUpperCase()}</span>
+                <span className="inline-block text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-overlay)] mr-1">{col.code.toUpperCase()}</span>
                 {t(col.labelKey, col.label)}
               </label>
               <input
@@ -235,7 +235,7 @@ function EditModal({ entry, onSave, onDelete, onClose }: EditModalProps) {
           {langColumns.map(col => (
             <div key={col.code}>
               <label className="text-xs text-[var(--tx-dim)] mb-1 block">
-                <span className="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-overlay)] mr-1">{col.code.toUpperCase()}</span>
+                <span className="inline-block text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-overlay)] mr-1">{col.code.toUpperCase()}</span>
                 {t(col.labelKey, col.label)}
               </label>
               <input
@@ -433,7 +433,7 @@ export default function GlossaryPage() {
               <stat.icon size={16} className={stat.color} />
               <span className={`text-lg font-bold ${stat.color}`}>{stat.count}</span>
             </div>
-            <p className="text-[10px] text-[var(--tx-dim)] mt-1">{stat.label}</p>
+            <p className="text-xs text-[var(--tx-dim)] mt-1">{stat.label}</p>
           </button>
         ))}
       </div>
@@ -450,7 +450,7 @@ export default function GlossaryPage() {
           {langColumns.slice(1).map(lang => (
             <button key={lang.code} onClick={() => { setSelectedLang(selectedLang === lang.code ? null : lang.code); setCurrentPage(1) }}
               className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${selectedLang === lang.code ? 'bg-ubuntu-orange text-white shadow-lg shadow-ubuntu-orange/20' : 'bg-[var(--surface-overlay)] text-[var(--tx-muted)] hover:text-[var(--tx-primary)]'}`}>
-              <span className="text-[10px] font-semibold opacity-70 mr-1">{lang.code.toUpperCase()}</span>{t(lang.labelKey, lang.label)}
+              <span className="text-xs font-semibold opacity-70 mr-1">{lang.code.toUpperCase()}</span>{t(lang.labelKey, lang.label)}
             </button>
           ))}
         </div>
@@ -464,7 +464,7 @@ export default function GlossaryPage() {
               <tr>
                 {langColumns.map(lang => (
                   <th key={lang.code} className={selectedLang && selectedLang !== lang.code ? 'hidden' : ''}>
-                    <span className="text-[10px] font-semibold opacity-70 mr-1">{lang.code.toUpperCase()}</span>{t(lang.labelKey, lang.label)}
+                    <span className="text-xs font-semibold opacity-70 mr-1">{lang.code.toUpperCase()}</span>{t(lang.labelKey, lang.label)}
                   </th>
                 ))}
                 <th className="w-24">{t('glossary_status', 'Status')}</th>

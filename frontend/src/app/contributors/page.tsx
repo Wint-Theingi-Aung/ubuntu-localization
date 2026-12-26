@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import SearchInput from '@/components/SearchInput'
 import Pagination from '@/components/Pagination'
-import { Users, ExternalLink, Github, Globe, Star, Award, AlertTriangle, RefreshCw, Loader2 } from 'lucide-react'
+import { Users, ExternalLink, Globe, Star, Award, AlertTriangle, RefreshCw, Loader2 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { LP_MYANMAR_TEAM } from '@/lib/constants'
 import contributorsData from '@/data/contributors.json'
@@ -230,7 +230,7 @@ export default function ContributorsPage() {
                           {contributor.display_name.charAt(0).toUpperCase()}
                         </span>
                       </div>
-                      <span className="absolute -top-2 -left-2 min-w-[1.5rem] h-6 px-1.5 rounded-full bg-[var(--surface-overlay)] border border-[var(--border)] text-[10px] font-bold text-[var(--tx-secondary)] flex items-center justify-center">
+                      <span className="absolute -top-2 -left-2 min-w-[1.5rem] h-6 px-1.5 rounded-full bg-[var(--surface-overlay)] border border-[var(--border)] text-xs font-bold text-[var(--tx-secondary)] flex items-center justify-center">
                         #{rank}
                       </span>
                     </div>
@@ -260,13 +260,13 @@ export default function ContributorsPage() {
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {contributor.language_codes.map((code: string) => (
-                      <span key={code} className={`${langBadgeMap[code] || 'badge-blue'} text-[10px]`}>
+                      <span key={code} className={`${langBadgeMap[code] || 'badge-blue'} text-xs`}>
                         {langNameMap[code] || code}
                       </span>
                     ))}
                   </div>
                   {contributor.teams.length > 0 && (
-                    <p className="mt-2 text-[10px] text-[var(--tx-faint)] truncate">
+                    <p className="mt-2 text-xs text-[var(--tx-faint)] truncate">
                       {contributor.teams.slice(0, 3).join(' • ')}
                     </p>
                   )}
@@ -287,18 +287,6 @@ export default function ContributorsPage() {
         </>
       )}
 
-      <div className="glass-card p-6 text-center">
-        <h3 className="font-semibold text-[var(--tx-primary)] mb-2">{t('contributors_want_to_contribute', 'Want to contribute?')}</h3>
-        <p className="text-sm text-[var(--tx-muted)] mb-4">{t('contributors_cta', "Help translate Ubuntu into Burmese, Shan, Mon, or S'gaw Karen")}</p>
-        <div className="flex justify-center gap-3">
-          <a href="https://github.com/Wint-Theingi-Aung/ubuntu-localization" target="_blank" rel="noopener noreferrer" className="btn-outline inline-flex items-center gap-2">
-            <Github size={16} />{t('contributors_view_github', 'View on GitHub')}<ExternalLink size={14} />
-          </a>
-          <a href={teamUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex items-center gap-2">
-            <Globe size={16} />{t('contributors_launchpad', 'Launchpad')}<ExternalLink size={14} />
-          </a>
-        </div>
-      </div>
     </div>
   )
 }

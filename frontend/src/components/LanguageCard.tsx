@@ -38,7 +38,7 @@ export default function LanguageCard({
             <h3 className="font-bold text-lg text-[var(--tx-primary)]">{name}</h3>
             {source === 'live' && (
               <span
-                className="badge-green text-[10px]"
+                className="badge-green text-xs"
                 title={`Fresh data from Launchpad${fetchedAt ? `, fetched at ${fetchedAt}` : ''}.`}
               >
                 live
@@ -46,7 +46,7 @@ export default function LanguageCard({
             )}
             {source === 'cached' && (
               <span
-                className="badge-yellow text-[10px]"
+                className="badge-yellow text-xs"
                 title={`Live Launchpad refresh failed. Showing the last successful fetch${fetchedAt ? ` from ${fetchedAt}` : ''}.`}
               >
                 cached
@@ -54,7 +54,7 @@ export default function LanguageCard({
             )}
             {source === 'unavailable' && (
               <span
-                className="badge-red text-[10px]"
+                className="badge-red text-xs"
                 title="Launchpad returned no data for this language and nothing has been cached yet."
               >
                 no data

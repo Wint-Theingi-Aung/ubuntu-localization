@@ -239,10 +239,10 @@ export default function TemplatesPage() {
                   </div>
                 </td>
                 <td data-label={t('templates_category', 'Category')}>
-                  <span className="badge-blue text-[10px] whitespace-normal break-words leading-tight">{pkg.category}</span>
+                  <span className="badge-blue text-xs whitespace-normal break-words leading-tight">{pkg.category}</span>
                 </td>
                 <td data-label={t('templates_priority', 'Priority')}>
-                  <span className={`${priorityColors[pkg.priority]} text-[10px]`}>{pkg.priority}</span>
+                  <span className={`${priorityColors[pkg.priority]} text-xs`}>{pkg.priority}</span>
                 </td>
                 <td data-label={t('templates_untranslated', 'Untranslated')} className="font-mono text-xs">
                   {pkg.metrics ? (

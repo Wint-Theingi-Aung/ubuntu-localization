@@ -342,7 +342,7 @@ export default function AdminGlossaryPage() {
           <Clock size={14} className="text-amber-400" />
           Pending Reviews
           {pendingCount > 0 && (
-            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amber-400/30 text-amber-300">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-xs bg-amber-400/30 text-amber-300">
               {pendingCount}
             </span>
           )}
@@ -411,10 +411,10 @@ export default function AdminGlossaryPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <code className="text-sm font-mono text-[var(--tx-primary)]">{s.en}</code>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded ${sd.className}`}>
+                          <span className={`text-xs px-1.5 py-0.5 rounded ${sd.className}`}>
                             {sd.label}
                           </span>
-                          <span className="text-[10px] text-[var(--tx-faint)] px-1.5 py-0.5 rounded bg-[var(--surface-overlay)]">
+                          <span className="text-xs text-[var(--tx-faint)] px-1.5 py-0.5 rounded bg-[var(--surface-overlay)]">
                             {actionDisplay(s.action)}
                           </span>
                         </div>
@@ -432,7 +432,7 @@ export default function AdminGlossaryPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                           {languageFields.map(col => (
                             <div key={col.key}>
-                              <label className="text-[10px] text-[var(--tx-faint)] uppercase tracking-wider font-semibold mb-1 block">
+                              <label className="text-xs text-[var(--tx-faint)] uppercase tracking-wider font-semibold mb-1 block">
                                 {col.label}
                               </label>
                               <div className="input-field w-full text-sm bg-[var(--surface-overlay)] min-h-[2rem] flex items-center">
@@ -444,14 +444,14 @@ export default function AdminGlossaryPage() {
 
                         {s.note && (
                           <div>
-                            <label className="text-[10px] text-[var(--tx-faint)] uppercase tracking-wider font-semibold mb-1 block">Note</label>
+                            <label className="text-xs text-[var(--tx-faint)] uppercase tracking-wider font-semibold mb-1 block">Note</label>
                             <p className="text-sm text-[var(--tx-secondary)]">{s.note}</p>
                           </div>
                         )}
 
                         {s.reviewNote && (
                           <div>
-                            <label className="text-[10px] text-[var(--tx-faint)] uppercase tracking-wider font-semibold mb-1 block">Review Note</label>
+                            <label className="text-xs text-[var(--tx-faint)] uppercase tracking-wider font-semibold mb-1 block">Review Note</label>
                             <p className="text-sm text-[var(--tx-secondary)]">{s.reviewNote}</p>
                           </div>
                         )}
@@ -510,7 +510,7 @@ export default function AdminGlossaryPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <code className="text-sm font-mono text-[var(--tx-primary)]">{entry.termEn}</code>
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded ${
+                      <span className={`text-xs px-1.5 py-0.5 rounded ${
                         entry.action === 'approved' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
                       }`}>
                         {entry.action === 'approved' ? 'Approved' : 'Rejected'}
@@ -577,7 +577,7 @@ export default function AdminGlossaryPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {languageFields.map(col => (
                 <div key={col.key}>
-                  <label className="text-[10px] text-[var(--tx-faint)] uppercase tracking-wider font-semibold mb-1 block">
+                  <label className="text-xs text-[var(--tx-faint)] uppercase tracking-wider font-semibold mb-1 block">
                     {col.label}
                   </label>
                   <input
@@ -591,7 +591,7 @@ export default function AdminGlossaryPage() {
             </div>
 
             <div>
-              <label className="text-[10px] text-[var(--tx-faint)] uppercase tracking-wider font-semibold mb-1 block">Note</label>
+              <label className="text-xs text-[var(--tx-faint)] uppercase tracking-wider font-semibold mb-1 block">Note</label>
               <input
                 type="text"
                 value={showEditModal.note}

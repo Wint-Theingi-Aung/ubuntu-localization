@@ -84,7 +84,7 @@ export default function GuidePage() {
                   : 'bg-[var(--surface-overlay)] text-[var(--tx-dim)] border border-[var(--border-light)] hover:text-[var(--tx-muted)]'
               }`}
             >
-              <span className="w-5 h-5 rounded-md bg-[var(--surface-overlay)] flex items-center justify-center text-[10px] font-bold">
+              <span className="w-5 h-5 rounded-md bg-[var(--surface-overlay)] flex items-center justify-center text-xs font-bold">
                 {idx + 1}
               </span>
               {ch.title}
