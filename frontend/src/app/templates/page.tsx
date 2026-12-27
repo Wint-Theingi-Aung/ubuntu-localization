@@ -6,6 +6,7 @@ import Pagination from '@/components/Pagination'
 import { ExternalLink, Package, ArrowUpDown, Filter, Loader2 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { lpTranslateUrl, LANGUAGES, UI_LANGUAGES } from '@/lib/constants'
+import { formatStatusPercent } from '@/lib/stats-display'
 import templatesData from '@/data/templates.json'
 import type { TranslationTemplate } from '@/lib/types'
 
@@ -272,7 +273,7 @@ export default function TemplatesPage() {
                         />
                       </div>
                       <span className={`text-[11px] font-mono font-semibold ${pkg.metrics.completionPct >= 50 ? 'text-green-400' : pkg.metrics.completionPct >= 20 ? 'text-yellow-400' : 'text-red-400'}`}>
-                        {pkg.metrics.status ?? `${pkg.metrics.completionPct}%`}
+                        {formatStatusPercent(pkg.metrics.status, pkg.metrics.completionPct)}
                       </span>
                     </div>
                   ) : (
@@ -339,7 +340,7 @@ export default function TemplatesPage() {
                     />
                   </div>
                   <span className={`font-mono font-semibold ${pkg.metrics.completionPct >= 50 ? 'text-green-400' : pkg.metrics.completionPct >= 20 ? 'text-yellow-400' : 'text-red-400'}`}>
-                    {pkg.metrics.status ?? `${pkg.metrics.completionPct}%`}
+                    {formatStatusPercent(pkg.metrics.status, pkg.metrics.completionPct)}
                   </span>
                 </div>
                 <span className="font-mono font-semibold text-sky-400">

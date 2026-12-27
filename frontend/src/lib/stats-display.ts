@@ -12,6 +12,20 @@ export function formatStatValue(value: number | null | undefined): string {
   return String(value)
 }
 
+/**
+ * Format a template status percentage for display with exactly one decimal
+ * place. Launchpad may report high-precision strings (e.g.
+ * "16.363636363636363%"), while computed metrics carry two decimals
+ * (e.g. "16.36%"); both become "16.4%". Non-numeric status strings are
+ * returned unchanged. Underlying stored values are never modified.
+ */
+export function formatStatusPercent(status: string | undefined, completionPct: number): string {
+  const raw = status ?? `${completionPct}%`
+  const match = raw.trim().match(/^(-?\d+(?:\.\d+)?)%$/)
+  if (!match) return raw
+  return `${Number(match[1]).toFixed(1)}%`
+}
+
 /** Human-readable source label for a statistic card. */
 export function provenanceLabel(
   provenance: StatProvenance,
