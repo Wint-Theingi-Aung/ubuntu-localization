@@ -55,6 +55,13 @@ export interface BatchValidationOptions {
    * back onto entries safely.
    */
   allowPartial?: boolean
+  /**
+   * Required number of plural forms, keyed by entry index. A plural result
+   * whose `translated_plural` array does not have exactly this many non-empty
+   * strings is never applied — it is reported through `failedIndexes` in
+   * partial mode, or rejected with an error in strict mode.
+   */
+  requiredPluralForms?: Map<number, number>
 }
 
 /** Minimal entry shape needed to decide review eligibility. */
@@ -108,6 +115,7 @@ export function validateBatchResponse(
   options: BatchValidationOptions = {},
 ): BatchValidationResult {
   const allowPartial = options.allowPartial === true
+  const requiredPluralForms = options.requiredPluralForms
 
   if (!response || !Array.isArray(response)) {
     return { ok: false, error: 'Invalid translation response: expected an array' }
@@ -173,12 +181,17 @@ export function validateBatchResponse(
     const hasPlural = Array.isArray(t.translated_plural)
     if (hasPlural) {
       const forms = t.translated_plural as string[]
-      if (forms.length === 0 || forms.some(f => typeof f !== 'string' || f.trim().length === 0)) {
+      const required = requiredPluralForms?.get(t.index)
+      const incomplete =
+        forms.length === 0 ||
+        forms.some(f => typeof f !== 'string' || f.trim().length === 0) ||
+        (required !== undefined && forms.length !== required)
+      if (incomplete) {
+        const detail = required !== undefined
+          ? `Plural translation for index ${t.index} has ${forms.length} form(s); expected ${required} non-empty form(s).`
+          : `Empty plural translation for index ${t.index}.`
         if (!allowPartial) {
-          return {
-            ok: false,
-            error: `Empty plural translation for index ${t.index}. No translations applied.`,
-          }
+          return { ok: false, error: `${detail} No translations applied.` }
         }
         failedIndexes.push(t.index)
         continue
@@ -1285,6 +1298,18 @@ export interface TranslateBatchOptions {
   sleep?: (ms: number) => Promise<void>
 }
 
+/** Plural-only call options: bounded attempts and an overall budget. */
+export interface PluralTranslateOptions {
+  attemptTimeoutMs?: number
+  maxAttempts?: number
+  /** Overall time budget shared by all plural entries in one API request. */
+  totalTimeoutMs?: number
+  fetchImpl?: typeof fetch
+  sleep?: (ms: number) => Promise<void>
+  /** Test clock; defaults to Date.now. */
+  now?: () => number
+}
+
 /** An upstream failure that decides whether a chunk is worth retrying. */
 class TranslationError extends Error {
   kind: BatchFailureKind
@@ -1673,7 +1698,8 @@ export async function translatePluralEntry(
   targetLang: string,
   langCode: string,
   glossaryTerms?: GlossaryTerm[],
-  options: Pick<TranslateBatchOptions, 'attemptTimeoutMs' | 'fetchImpl' | 'maxAttempts' | 'sleep'> = {},
+  options: PluralTranslateOptions = {},
+  sharedDeadline?: number,
 ): Promise<PluralBatchResult> {
   const apiKey = process.env.GOOGLE_API_KEY
   if (!apiKey) {
@@ -1681,8 +1707,10 @@ export async function translatePluralEntry(
   }
 
   const nplurals = Math.max(1, entry.nplurals || 1)
-  const maxAttempts = Math.max(1, options.maxAttempts ?? 2)
-  const attemptTimeoutMs = options.attemptTimeoutMs ?? 45_000
+  const maxAttempts = Math.max(1, options.maxAttempts ?? 3)
+  const attemptTimeoutMs = options.attemptTimeoutMs ?? 20_000
+  const now = options.now ?? (() => Date.now())
+  const deadline = sharedDeadline ?? now() + (options.totalTimeoutMs ?? 75_000)
   const fetchImpl: typeof fetch = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init))
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)))
 
@@ -1690,23 +1718,34 @@ export async function translatePluralEntry(
   const langInfo = LANGUAGES[langCode] || LANGUAGES.my
   const scriptName = langInfo.script
 
-  let lastReason = 'the model did not return plural forms'
-  let lastKind: BatchFailureKind = 'untranslated'
+  let lastReason = 'the translation budget for this request ran out; please retry'
+  let lastKind: BatchFailureKind = 'error'
+  let correctiveLines: string[] = []
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    if (attempt > 1) await sleep(400 * 2 ** (attempt - 2))
+    if (attempt > 1) {
+      if (now() >= deadline) break
+      await sleep(400 * 2 ** (attempt - 2))
+    }
+    if (now() >= deadline) break
+
+    // Never start an attempt that cannot finish before the shared deadline.
+    const remaining = deadline - now()
+    const timeoutMs = Math.max(1, Math.min(attemptTimeoutMs, remaining))
 
     const userText = [
       `Translate this plural message into ${targetLang}.`,
       `Return ONLY a JSON object: {"forms":["...", ...]} with exactly ${nplurals} translated form(s) in order msgstr[0]..msgstr[${nplurals - 1}].`,
       `Every form must be written in ${targetLang} (${scriptName}) and preserve placeholders/markup/newlines exactly.`,
+      `Never omit a form and never return an empty string: all ${nplurals} form(s) must hold distinct, complete translations.`,
       `Singular msgid: ${JSON.stringify(entry.msgid)}`,
       `Plural msgid_plural: ${JSON.stringify(entry.msgid_plural)}`,
       `nplurals: ${nplurals}`,
+      ...correctiveLines,
     ].join('\n')
 
     const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), attemptTimeoutMs)
+    const timeout = setTimeout(() => controller.abort(), timeoutMs)
     let response: Response
     try {
       response = await fetchImpl(
@@ -1735,8 +1774,8 @@ export async function translatePluralEntry(
       )
     } catch (err) {
       clearTimeout(timeout)
-      if (controller.signal.aborted) {
-        lastReason = `Gemini API timed out after ${Math.round(attemptTimeoutMs / 1000)}s. Please try again.`
+      if (controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) {
+        lastReason = `Gemini API timed out after ${Math.round(timeoutMs / 1000)}s. Please try again.`
         lastKind = 'error'
         continue
       }
@@ -1781,17 +1820,27 @@ export async function translatePluralEntry(
 
     const forms = formsRaw.map(v => (typeof v === 'string' ? v : ''))
     if (forms.length !== nplurals || forms.some(f => f.trim().length === 0)) {
-      lastReason = `Gemini returned ${forms.length} plural form(s); expected ${nplurals}`
+      const emptyForms = forms
+        .map((f, i) => (f.trim().length === 0 ? i : -1))
+        .filter(i => i >= 0)
+      lastReason = emptyForms.length > 0
+        ? `Gemini returned empty plural form(s) [${emptyForms.join(', ')}]; expected ${nplurals} non-empty form(s)`
+        : `Gemini returned ${forms.length} plural form(s); expected ${nplurals}`
       lastKind = 'untranslated'
+      correctiveLines = [
+        `A previous attempt returned ${lastReason}. Every msgstr[0]..msgstr[${nplurals - 1}] slot must be filled with a complete translation; do not omit any form or leave any string empty.`,
+      ]
       continue
     }
 
     const issues: string[] = []
+    const languageIssues = new Set<SlotIssue>()
     for (let i = 0; i < forms.length; i++) {
       const source = i === 0 ? entry.msgid : (entry.msgid_plural || entry.msgid)
       const verdict = judgeSlot(source, forms[i], langCode, { glossaryTerms })
       if (!verdict.usable) {
         issues.push(`form ${i}: ${verdict.reason}`)
+        if (verdict.issue) languageIssues.add(verdict.issue)
         continue
       }
       const formatIssue = describeTranslationIssues(source, forms[i], langCode)
@@ -1800,12 +1849,25 @@ export async function translatePluralEntry(
     if (issues.length > 0) {
       lastReason = issues[0]
       lastKind = 'untranslated'
+      if (languageIssues.size > 0) {
+        correctiveLines = correctiveLinesFor(
+          Array.from(languageIssues),
+          langCode,
+          targetLang,
+          scriptName,
+        ).concat(
+          `All ${nplurals} plural forms must be complete, non-empty translations in ${targetLang} (${scriptName}).`,
+        )
+      }
       continue
     }
 
     return { index: entry.index, msgid: entry.msgid, forms }
   }
 
+  if (now() >= deadline && lastKind === 'error' && lastReason.startsWith('Gemini API timed out')) {
+    lastReason += ' The translation budget for this request was reached; please retry.'
+  }
   return { index: entry.index, msgid: entry.msgid, forms: null, reason: lastReason, kind: lastKind }
 }
 

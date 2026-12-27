@@ -79,6 +79,9 @@ export async function POST(request: NextRequest) {
     const singularFailureByPosition = new Map(singularResult.failures.map(f => [f.index, f]))
 
     // Translate plural entries individually so each required form is produced.
+    // All plural entries share one budget below the frontend's 90s request
+    // timeout, so multiple retrying entries cannot overrun it.
+    const pluralDeadline = Date.now() + 75_000
     const pluralResults = new Map<number, Awaited<ReturnType<typeof translatePluralEntry>>>()
     for (const pos of pluralPositions) {
       const e = entries[pos] as ReqEntry
@@ -89,6 +92,8 @@ export async function POST(request: NextRequest) {
         langName,
         langCode,
         glossaryTerms,
+        { totalTimeoutMs: 75_000 },
+        pluralDeadline,
       )
       pluralResults.set(pos, result)
     }
@@ -107,11 +112,18 @@ export async function POST(request: NextRequest) {
     entries.forEach((entry: ReqEntry, i: number) => {
       if (isPluralEntry(entry)) {
         const pr = pluralResults.get(i)
-        if (!pr || !pr.forms || pr.forms.length === 0) {
+        const nplurals = Math.max(1, Math.min(10, Math.floor(
+          typeof entry.nplurals === 'number' && entry.nplurals > 0 ? entry.nplurals : 1,
+        )))
+        if (
+          !pr || !Array.isArray(pr.forms) || pr.forms.length !== nplurals ||
+          pr.forms.some(f => typeof f !== 'string' || f.trim().length === 0)
+        ) {
           failed.push(entry.index)
           failureReasons.push({
             index: entry.index,
-            reason: pr?.reason || 'no usable plural translation was returned',
+            reason: pr?.reason ||
+              `incomplete plural translation: got ${pr?.forms?.length ?? 0} form(s), expected ${nplurals} non-empty form(s)`,
             kind: pr?.kind || 'untranslated',
           })
           return

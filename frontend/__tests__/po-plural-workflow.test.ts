@@ -42,12 +42,14 @@ describe('PO plural workflow (end-to-end)', () => {
     expect(entryHasCompleteTranslation(next[0])).toBe(true)
   })
 
-  it('keeps incomplete plural drafts unconfirmable/unexportable', () => {
+  it('keeps incomplete plural drafts pending, unconfirmable and unexportable', () => {
     const parsed = parsePoFile(pluralPo, 'files.po')
     const entries = buildSessionEntries(parsed.all_entries)
     const next = applyDraftTranslations(entries, new Map([[0, { msgstr: '%d ဖိုင်', msgstr_plural: ['%d ဖိုင်', ''] }]]))
 
-    expect(next[0].status).toBe('reviewing')
+    expect(next[0].status).toBe('pending')
+    expect(next[0].msgstr).toBe('')
+    expect(next[0].msgstr_plural).toEqual(['', ''])
     expect(entryHasCompleteTranslation(next[0])).toBe(false)
 
     const partition = partitionExportEntries([{ ...next[0], status: 'confirmed' } as never])
@@ -77,12 +79,18 @@ describe('PO plural workflow (end-to-end)', () => {
     expect(issues[0]).toContain('%d')
   })
 
-  it('manual plural-form edit can complete an incomplete plural', () => {
+  it('manual plural-form edits can complete a pending plural entry', () => {
     const parsed = parsePoFile(pluralPo, 'files.po')
     const entries = buildSessionEntries(parsed.all_entries)
-    const drafted = applyDraftTranslations(entries, new Map([[0, { msgstr: '%d ဖိုင်', msgstr_plural: ['%d ဖိုင်', ''] }]]))
-    const edited = applyManualPluralTranslation(drafted, 0, 1, '%d ဖိုင်များ')
+    const edited = applyManualPluralTranslation(
+      applyManualPluralTranslation(entries, 0, 0, '%d ဖိုင်'),
+      0,
+      1,
+      '%d ဖိုင်များ',
+    )
     expect(edited[0].msgstr_plural).toEqual(['%d ဖိုင်', '%d ဖိုင်များ'])
+    expect(edited[0].msgstr).toBe('%d ဖိုင်')
+    expect(edited[0].status).toBe('reviewing')
     expect(entryHasCompleteTranslation(edited[0])).toBe(true)
   })
 

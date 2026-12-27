@@ -289,7 +289,18 @@ export default function TranslatePage() {
       // Partial responses are accepted: each result carries its own index, so
       // a string the model skipped simply stays pending instead of wiping out
       // the translations that did arrive.
-      const validation = validateBatchResponse(data.translations, requested, { allowPartial: true })
+      // Plural entries must receive every form required by the PO file's
+      // Plural-Forms header; an incomplete plural is a failure, not a draft.
+      const requiredPluralForms = new Map<number, number>()
+      for (const e of batch) {
+        if (Array.isArray(e.msgstr_plural)) {
+          requiredPluralForms.set(e.index, e.msgstr_plural.length)
+        }
+      }
+      const validation = validateBatchResponse(data.translations, requested, {
+        allowPartial: true,
+        requiredPluralForms,
+      })
       if (!validation.ok) return validation.error || 'Invalid translation response'
 
       // A superseded session must not receive this response.

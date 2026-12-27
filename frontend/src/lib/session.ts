@@ -254,13 +254,16 @@ export function applyDraftTranslations(
     const translatedPlural = typeof draft === 'string' ? undefined : draft.msgstr_plural
 
     if (Array.isArray(entry.msgstr_plural)) {
-      const nextForms = Array.isArray(translatedPlural) && translatedPlural.length > 0
-        ? entry.msgstr_plural.map((_, i) => translatedPlural[i] ?? '')
-        : entry.msgstr_plural.map((form, i) => (i === 0 ? translated : form))
+      const expectedForms = entry.msgstr_plural.length
+      const completePlural =
+        Array.isArray(translatedPlural) &&
+        translatedPlural.length === expectedForms &&
+        translatedPlural.every(form => form.trim().length > 0)
+      if (!completePlural) return entry
       return {
         ...entry,
-        msgstr: nextForms[0] || translated,
-        msgstr_plural: nextForms,
+        msgstr: translatedPlural[0],
+        msgstr_plural: [...translatedPlural],
         status: 'reviewing' as const,
       }
     }
