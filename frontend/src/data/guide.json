@@ -4,7 +4,7 @@
       {
         "id": "getting-started",
         "title": "Getting Started",
-        "sectionCount": 3,
+        "sectionCount": 2,
         "sections": [
           {
             "id": "overview",
@@ -27,20 +27,6 @@
               "Join your language team on Launchpad (e.g. Ubuntu Burmese LoCo)",
               "Any .po file — export from Launchpad or use your own gettext project",
               "Web browser — Chrome, Firefox, or Edge recommended"
-            ]
-          },
-          {
-            "id": "quick-start",
-            "title": "Quick Start Guide",
-            "content": "Follow these steps to translate your first .po file. You can use files from Launchpad or any gettext-based project.",
-            "tips": [
-              "1. Go to the Translate page (left sidebar)",
-              "2. Upload a .po file (drag & drop or click to browse)",
-              "3. Select your target language from the dropdown",
-              "4. Click 'AI Translate' to auto-translate with Gemini",
-              "5. Review and manually edit any translations",
-              "6. Export the translated .po file",
-              "7. Upload back to Launchpad or use in your project"
             ]
           }
         ]
@@ -152,7 +138,7 @@
       {
         "id": "getting-started",
         "title": "စတင်အသုံးပြုခြင်း",
-        "sectionCount": 2,
+        "sectionCount": 1,
         "sections": [
           {
             "id": "overview",
@@ -162,20 +148,6 @@
               "Ubuntu သည် Launchpad ကို ဘာသာပြန်ဆိုရာတွင် အသုံးပြုသည်",
               ".po ဖိုင်များတွင် ဘာသာပြန်ဆိုနိုင်သော စာသားစုများ ပါဝင်သည်",
               "စာသားစုတစ်ခုချင်းစီတွင် မူရင်းဘာသာစကားနှင့် ပြန်ဆိုမည့် ဘာသာစကားဟူ၍ ပါရှိသည်။"
-            ]
-          },
-          {
-            "id": "quick-start",
-            "title": "အမြန်စတင်နည်း",
-            "content": "ဘာသာပြန်ဆိုခြင်းကို စတင်ရန် အောက်ပါအဆင့်များကို လုပ်ဆောင်ပါ။ ပထမ ဘာသာပြန် စာမျက်နှာသို့ သွားပါ။ ထို့နောက် Launchpad မှ .po ဖိုင် ထည့်သွင်းပါ။ ပြန်ဆိုမည့်ဘာသာစကား ရွေးချယ်ပြီး ဘာသာပြန် ခလုတ်ကို နှိပ်ပါ။ ဘာသာပြန်ချက်များကို ပြန်လည်သုံးသပ်ပြီး လိုအပ်ပါက ပြင်ဆင်ပါ။ နောက်ဆုံးတွင် ဘာသာပြန်ပြီးသော .po ဖိုင်ကို ထုတ်ယူပြီး Launchpad သို့ ပြန်လည်ထည့်သွင်းပါ။",
-            "tips": [
-              "၁။ ဘာသာပြန် စာမျက်နှာသို့ သွားပါ",
-              "၂။ Launchpad မှ .po ဖိုင် ထည့်သွင်းပါ",
-              "၃။ ပစ်မှတ် ဘာသာစကား ရွေးချယ်ပါ",
-              "၄။ ဘာသာပြန် နှိပ်ပါ",
-              "၅။ ပြန်လည်သုံးသပ်ပြီး ပြင်ဆင်ပါ",
-              "၆။ ဘာသာပြန်ပြီးသော .po ဖိုင် ထုတ်ယူပါ",
-              "၇။ Launchpad သို့ ပြန်လည်ထည့်သွင်းပါ"
             ]
           }
         ]
@@ -287,7 +259,7 @@
       {
         "id": "getting-started",
         "title": "တႄႇၸႂ်ႉတိုဝ်း",
-        "sectionCount": 2,
+        "sectionCount": 1,
         "sections": [
           {
             "id": "overview",
@@ -297,20 +269,6 @@
               "Ubuntu ၸႂ်ႉ Launchpad တႃႇပိၼ်ႇၽႃႇသႃႇ",
               "ၾၢႆႇ .po ၶဝ်ႈပႃး ၶေႃႈၵႂၢမ်းပိၼ်ႇလႆႈ",
               "ၶေႃႈၵႂၢမ်းၵူႈဢၼ် မီးငဝ်ႈ (ဢင်းၵိတ်း) လႄႈ ၽၢႆႇပိၼ်ႇ"
-            ]
-          },
-          {
-            "id": "quick-start",
-            "title": "လၢႆးႁဵတ်းႁႂ်ႈၽႂ်း",
-            "content": "ၸွမ်းလူၺ်ႈ လၢႆးၸိူဝ်းၼႆႉ တႃႇတႄႇပိၼ်ႇၽႃႇသႃႇ Ubuntu ၸူး ၽႃႇသႃႇၸဝ်ႈၵဝ်ႇ။",
-            "tips": [
-              "1. ၵႂႃႇတီႈ ၼႃႈလိၵ်ႈပိၼ်ႇ",
-              "2. လူတ်ႇၶိုၼ်ႈ ၾၢႆႇ .po တီႈ Launchpad",
-              "3. လိူၵ်ႈ ၽႃႇသႃႇတႃႇပိၼ်ႇ",
-              "4. ၵျိပ်ႉ AI Translate",
-              "5. တူၺ်းၶိုၼ်းသေ မႄးထတ်းၶေႃႈပိၼ်ႇ",
-              "6. ဢွၵ်ႇၾၢႆႇ .po ဢၼ်ပိၼ်ႇယဝ်ႉ",
-              "7. လူတ်ႇၶိုၼ်ႈၶိုၼ်း Launchpad"
             ]
           }
         ]
@@ -422,7 +380,7 @@
       {
         "id": "getting-started",
         "title": "စကၠောန်",
-        "sectionCount": 2,
+        "sectionCount": 1,
         "sections": [
           {
             "id": "overview",
@@ -432,20 +390,6 @@
               "Ubuntu စကာ Launchpad ပြန်ဘာသာ",
               "ဝှာင် .po မပံၚ်လိက်ဟွံပြန်ဏီ",
               "လိက်တမ်ဂှ် အၚ်လိက် (မူရင်း) ပါ ဘာသာဗှ်ေပါ"
-            ]
-          },
-          {
-            "id": "quick-start",
-            "title": "လၟေၚ်စကၠောန်ပြဟ်",
-            "content": "သွက်ပြန်ဘာသာ Ubuntu ပ္ဍဲဘာသာနွံဂှ် — ကမၠောန်အဆင့်ဂှ်ကို လိုက်နာစမ။",
-            "tips": [
-              "1. အာပ္ဍဲ မုက်လိက်ပြန်ဘာသာ",
-              "2. ပၠောပ်ဝှာင် .po နူ Launchpad",
-              "3. ယဝ်ဟွံတီဘာသာ",
-              "4. ဍဵု AI ကၠာဲဘာသာ",
-              "5. စမ်ရံၚ်ပါ ပလေဝ်လိက်ပြန်",
-              "6. တိတ်ဝှာင် .po သွက်ဒေါင်လုဒ်",
-              "7. ပလံၚ်ပြန် Launchpad"
             ]
           }
         ]
@@ -557,7 +501,7 @@
       {
         "id": "getting-started",
         "title": "တၢ်စမၤတၢ်",
-        "sectionCount": 2,
+        "sectionCount": 1,
         "sections": [
           {
             "id": "overview",
@@ -567,20 +511,6 @@
               "Ubuntu တဖၣ် တၢ်ကွဲးကျဲၤအတၢ် Launchpad ကို စိးထီၣ်လဲၣ်",
               ".po လံာ်တိၣ်တွင် ကွဲးကျဲၤနိုၣ် စာသားတိၣ် ပါဝင်လဲၣ်",
               "စာသားတၢ်လီၢ်တဖၣ် မူရင်း (အံကလံ) နူ ပစ်မှတ် ပါဝင်လဲၣ်"
-            ]
-          },
-          {
-            "id": "quick-start",
-            "title": "တၢ်မၤတၢ်ခဲအါထီၣ်",
-            "content": "ကညီကျိာ်န့ၢ် Ubuntu ကွဲးကျဲၤ စမၤတၢ်အတၢ် အောက်ပါ အဆင့်တိၣ်ကို လိုက်မၤပါ။",
-            "tips": [
-              "၁။ တၢ်ကွဲးကျဲၤ ကဘျံကို သွားပါ",
-              "၂။ Launchpad မ့ၢ် .po လံာ် ဒီထံပါ",
-              "၃။ ပစ်မှတ် ဘာသာစကား ရွေးပါ",
-              "၄။ AI ကွဲးကျဲၤ ဒုးကို နှိပ်ပါ",
-              "၅။ ပြန်ကွၢ်ပြီး သီထီၣ်ပါ",
-              "၆။ ကွဲးကျဲၤပြီး .po လံာ် ဟဲထပါ",
-              "၇။ Launchpad ကို ပြန်ဒီထံပါ"
             ]
           }
         ]

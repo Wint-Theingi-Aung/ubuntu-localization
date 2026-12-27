@@ -129,7 +129,6 @@ npm start
 | `/glossary/` | Standardized translation terms |
 | `/glossary/history/` | Glossary change history |
 | `/guide/` | Interactive translator guide |
-| `/guide/quickref/` | Condensed quick-reference sheet |
 | `/get-started/` | Onboarding walkthrough for new translators |
 | `/contributors/` | Contributor rankings |
 | `/history/` | Translation activity history (uploads, translations, exports) |
